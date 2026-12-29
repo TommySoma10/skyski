@@ -67,7 +67,24 @@ function score(s,p){
 }
 function near(w,l,st){let c=0,t=0;for(const L in w){t+=w[L];const d=Math.min(...l.map(x=>Math.abs(x-L)),999);c+=w[L]*(d<=st*.15?1:d<=st*.6?.85:d<=st*1.15?.5:d<=st*1.75?.2:0)}return c/t}
 const flexOf=s=>keys(s.fl||{}).map(Number).sort((a,b)=>b-a);
-const lenCover=s=>near(SEG[s.seg].lens,lensOf(s),kind(s)==='ski'?7:kind(s)==='boot'?1:5), flexCover=s=>kind(s)==='boot'?near(SEG[s.seg].fl,flexOf(s),10):1;
+/* Chi compra una misura: pochi clienti cercano anche misure oltre la gamma tipica o a metà tra due */
+const LMK={};
+function lenMk(seg){
+  if(LMK[seg])return LMK[seg];
+  const w=SEG[seg].lens,l=keys(w).map(Number).sort((a,b)=>a-b),n=l.length,df={ski:7,boot:1,pole:5}[SEG[seg].k],lo=n>1?l[1]-l[0]:df,hi=n>1?l[n-1]-l[n-2]:df,pts=[],rare=[];
+  l.forEach((L,i)=>{const a=(i?L-l[i-1]:lo)/2,b=(i<n-1?l[i+1]-L:hi)/2;[-.9,-.6,-.3,0,.3,.6,.9].forEach((f,j)=>pts.push([L+f*(f<0?a:b),w[L]*[1,2,3,4,3,2,1][j]/16]))});
+  for(const [L,q,g,e] of [[l[0]-lo,.4,-1,l[0]],[l[0]-2*lo,.12,-1,l[0]],[l[n-1]+hi,.4,1,l[n-1]],[l[n-1]+2*hi,.12,1,l[n-1]]])if(L>0)rare.push({L,w:q*w[e],g,st:g<0?lo:hi});
+  return LMK[seg]={w,pts,rare,a:l[0],b:l[n-1]};
+}
+function lenShare(s){
+  const k=lenMk(s.seg),l=lensOf(s),o={};let ex=0;l.forEach(x=>o[x]=0);
+  const nr=(L,a)=>a.reduce((p,x)=>Math.abs(x-L)<Math.abs(p-L)?x:p,a[0]);
+  for(const [L,q] of k.pts)if(l.length)o[nr(L,l)]+=q;
+  for(const x of l)if(x>k.a&&x<k.b&&!(x in k.w))ex+=o[x]*.12;
+  for(const z of k.rare){const a=l.filter(x=>z.g<0?x<k.a:x>k.b);if(!a.length)continue;const x=nr(z.L,a),d=Math.abs(x-z.L)/z.st,q=z.w*(d<=.2?1:d<=.6?.7:d<=1.05?.3:0);o[x]+=q;ex+=q}
+  return {o,ex};
+}
+const lenCover=s=>near(SEG[s.seg].lens,lensOf(s),kind(s)==='ski'?7:kind(s)==='boot'?1:5)+lenShare(s).ex, flexCover=s=>kind(s)==='boot'?near(SEG[s.seg].fl,flexOf(s),10):1;
 /* Volumi dello scarpone: larghezza della pianta in mm sul 26.5 */
 const VOL={LV:{n:'LV, volume basso',a:90,b:98,d:'Piede stretto, massima precisione'},MV:{n:'MV, volume medio',a:99,b:101,d:'La via di mezzo, il più richiesto'},HV:{n:'HV, volume alto',a:102,b:106,d:'Piede largo e collo alto'}};
 const volOf=l=>l<=98?'LV':l<=101?'MV':'HV';
@@ -78,7 +95,7 @@ function volWeights(s){const h=vols(s),q=VSH[s.seg],o={};h.forEach(v=>o[v]=0);ke
 const volCover=s=>kind(s)==='boot'?sum(Object.values(volWeights(s)),x=>x):1;
 const coverage=s=>lenCover(s)*(.35+.65*flexCover(s))*(kind(s)==='boot'?.55+.6*volCover(s):1);
 const spread=(w,l)=>{const o={};l.forEach(x=>o[x]=0);for(const L in w){const b=l.reduce((a,x)=>Math.abs(x-L)<Math.abs(a-L)?x:a,l[0]);if(b)o[b]+=w[L]}const t=sum(l,x=>o[x])||1;l.forEach(x=>o[x]/=t);return o};
-const refWeights=s=>spread(SEG[s.seg].lens,lensOf(s)), flexWeights=s=>spread(SEG[s.seg].fl,flexOf(s));
+const refWeights=s=>{const {o}=lenShare(s),t=sum(Object.values(o),x=>x)||1;for(const L in o)o[L]/=t;return o}, flexWeights=s=>spread(SEG[s.seg].fl,flexOf(s));
 function stack(s){const b=P('bind',s.bind);return 17+P('plate',s.plate).h+(b.h||19)}
 function fis(s,ev){
   const F=FIS[ev],g=s.pub==='w'?'w':'m',o=[];
@@ -115,6 +132,19 @@ function labor(s){const k=kind(s);if(k==='boot')return .72*P('b_con',s.b_con).la
 const outCost=s=>unitCost(s).tot*1.12+62*labor(s);
 const mouldEach=s=>({ski:s.seg==='jr'?1800:3200,boot:s.seg==='bkd'?3400:6200,pole:700}[kind(s)])*(kind(s)==='boot'&&owned('stampi')?.5:1);
 const mouldCost=s=>lensOf(s).length*mouldEach(s)*(kind(s)==='boot'?1+.45*(vols(s).length-1):1)+(kind(s)==='boot'?flexOf(s).length*1500:0);
+/* Misure, flex e volumi aggiunti a un prodotto già pronto o in vendita: lo stampo arriva il mese dopo */
+const VMM={LV:98,MV:100,HV:103}, ADDK={len:'lens',fl:'fl',vol:'vol'};
+const addCost=(m,k)=>k==='fl'?1500:k==='vol'?lensOf(m).length*mouldEach(m)*.45:mouldEach(m)*(kind(m)==='boot'?1+.45*(vols(m).length-1):1);
+const hasAdd=(m,k,v)=>v in (m[ADDK[k]]||{})||(m.add||[]).some(a=>a.k===k&&String(a.v)===String(v));
+const putAdd=(m,k,v)=>{(m[ADDK[k]]=m[ADDK[k]]||{})[v]=k==='len'?0:k==='fl'?1:VMM[v]};
+const addName=(m,k,v)=>k==='fl'?'flex '+v:k==='vol'?'volume '+v:String(v).replace('.',',')+(kind(m)==='boot'?'':' cm');
+/* quanta richiesta in più porta, rispetto a oggi */
+function addGain(m,k,v){const c={...m,lens:{...m.lens},fl:{...m.fl},vol:m.vol&&{...m.vol}};for(const a of m.add||[])putAdd(c,a.k,a.v);const a=coverage(c);putAdd(c,k,v);return coverage(c)/a-1}
+function startAdd(m,k,v){
+  if(hasAdd(m,k,v))return false;if(m.st==='pronto'){putAdd(m,k,v);return true}
+  const c=addCost(m,k);if(m.st!=='vendita'||G.cash<c)return false;
+  spend('Stampi '+m.name,c,'mat',48,'st');(m.add=m.add||[]).push({k,v,t:1});return true;
+}
 const protoCost=s=>kind(s)==='boot'?8500+flexOf(s).length*600:kind(s)==='pole'?1800+lensOf(s).length*100:4500+lensOf(s).length*400+(P('lam',s.lam).c>50?1500:0);
 const home=()=>REG[G.co.hq], exVat=(p,r)=>p/(1+(r?REG[r]:home()).vat), wholesale=(p,r)=>exVat(p,r)*(G.wh||.6);
 /* Trasporto e dazi per paio venduto nel paese r */
@@ -271,7 +301,7 @@ function invest(){const v=value()*.1/.9*.93;G.cash+=v;G.cap+=v;G.share*=.9;if(!G
 const buyback=()=>value()*.1*1.08;
 function factoring(){const a=recvTot();G.recv=[];G.cash+=a*.968;G.pend['Sconto fatture']=(G.pend['Sconto fatture']||0)+a*.032;return a*.968}
 
-function addRev(m,r,ch,q,net){const a=q*net,k=kind(m);B.rev+=a;B.units+=q;B.rk[k]+=a;B.uk[k]+=q;B.reg[r]=(B.reg[r]||0)+q;B.rr[r]=(B.rr[r]||0)+a;B.ch[ch]+=a;m.rev+=a;m.ry=(m.ry||0)+a;m.uy=(m.uy||0)+q;m.sold+=q;G.year.units+=q;return a}
+function addRev(m,r,ch,q,net){const a=q*net,k=kind(m);B.rev+=a;B.units+=q;B.rk[k]+=a;B.uk[k]+=q;B.reg[r]=(B.reg[r]||0)+q;B.rr[r]=(B.rr[r]||0)+a;B.ch[ch]+=a;m.rev+=a;m.ry=(m.ry||0)+a;m.uy=(m.uy||0)+q;m.sold+=q;G.year.units+=q;const w=refWeights(m);m.sz=m.sz||{};for(const L in w)m.sz[L]=(m.sz[L]||0)+q*w[L];return a}
 function sell(m,q,net,r,ch,later){
   q=Math.min(q,m.stock);if(q<=0)return 0;const f=REG[r].cur==='EUR'?1:fxr(r),a=addRev(m,r,ch,q,net*f),c=q*(m.av||0);
   X('Costo del venduto',c);m.cy=(m.cy||0)+c;m.stock-=q;if(!m.stock)m.av=0;
@@ -295,6 +325,7 @@ function step(){
   if(G.res){G.res.left-=(1+Math.max(0,G.staff.eng-1)*.15)*(owned('lab')?1.25:1);if(G.res.left<=0){const k=G.res.id;G.tech[k]=1;G.res=null;if(k==='bio')G.rep=clamp(G.rep+8,0,100);say('Ricerca completata: '+TECH[k].n,TECH[k].d,'good')}}
   for(const m of G.models)if(m.st==='prototipo'&&--m.due<=0){m.st='pronto';say(`Il prototipo ${m.name} è pronto`,'Fallo provare prima del lancio: i negozi si fidano dei voti.','good')}
   for(const m of G.models)if(m.rn&&--m.rn<=0)renewed(m);
+  for(const m of G.models)if((m.add||[]).length){const ok=m.add.filter(a=>--a.t<=0);m.add=m.add.filter(a=>a.t>0);if(ok.length){ok.forEach(a=>putAdd(m,a.k,a.v));say(`${m.name}: ${ok.map(a=>addName(m,a.k,a.v)).join(', ')} in vendita`,'Gli stampi sono arrivati: da questo mese la fabbrica produce anche queste misure.','good')}}
   produce();
   if(mi===10||mi===4){const s=mi===4?'s':'n',v=G.snow[s]=rnd(.82,1.14);if(s==='n'||keys(G.open).some(south))say((s==='s'?'Emisfero sud: ':'')+(v>1.03?'grandi nevicate':v<.92?'poca neve':'inverno nella media'),v>1.03?'La domanda sale.':v<.92?'I negozi riordinano meno del solito.':'Domanda in linea con le previsioni.',v>1.03?'good':v<.92?'bad':'info');
     if(s==='n'&&v<.92&&G.ins.sn){const x=revOf(12)*.07;gain('Indennizzo assicurativo',x);say('L\'assicurazione neve paga','Ricevi '+Math.round(x).toLocaleString('it-IT')+' €.','good')}}
