@@ -14,6 +14,11 @@ Apri `index.html`: non serve installare nulla. La partita si salva da sola nel b
 - Gestire conto economico, stato patrimoniale, cassa prevista, prestiti, soci e assicurazioni.
 - Seguire un mercato che cambia: ogni anno i marchi rinnovano le gamme, in meglio o in peggio, lanciano e ritirano modelli, e cambiano i gusti.
 - Confrontare voto e prezzo dei rivali anno per anno e leggere le quote di mercato per paese e categoria.
+- Aggiungere misure, flex e volumi anche a un prodotto già in vendita, e vedere le paia vendute per ogni misura.
+- Decidere quante paia fare di ogni misura: una può finire mentre un'altra resta in magazzino.
+- Mettere fianco a fianco misure, peso e prezzo del proprio prodotto e di un modello vero.
+- Lanciare edizioni limitate numerate, anche firmate da un atleta, e aprire negozi propri in città, in stazione o outlet.
+- Giocare liberi o con uno di cinque scenari a scadenza, dall'azienda in crisi alla Coppa dei costruttori.
 - Rinnovare ogni anno i propri modelli tenendo nome e storia, con esito incerto.
 - Gestire i marchi acquisiti: prezzi, sviluppo, modelli da rinnovare, ritirare o creare.
 - Imparare con una prima stagione guidata, che si può chiudere quando si vuole.
@@ -28,15 +33,15 @@ Apri `index.html`: non serve installare nulla. La partita si salva da sola nel b
 | `js/resorts.js` | 3.404 comprensori e 300 scuole di sci |
 | `js/catalog.js` | Modelli inseriti a memoria |
 | `js/official.js` | Modelli con misure lette sui siti ufficiali |
-| `js/shops.js` | Misure e prezzi di listino letti nei negozi e su altri siti ufficiali. Catalogo totale: 1.054 sci, 470 scarponi e 625 bastoncini |
+| `js/shops.js` | Misure e prezzi di listino letti nei negozi e su altri siti ufficiali. Catalogo totale: 1.061 sci, 470 scarponi e 656 bastoncini |
 | `js/engine.js` | Motore economico e mercato |
 | `js/art.js` | Disegno dei prodotti |
 | `js/ui.js` | Schermate |
 
 ## Da sapere sui dati
 
-- 1.587 modelli su 2.149, segnati con ✓, hanno misure trovate online a dicembre 2026. Vengono dai siti ufficiali di Blizzard, Cober, Dalbello, Dynafit, Dynastar, Fischer, Hagan, K2, Lange, Leki, Line, Nordica, Ogasaka, Rossignol, Ski Trab, Stöckli, Swix, Tecnica, Van Deer e Völkl, e dalle schede dei negozi Snowcountry, Glisshop, SkiEssentials, Snow-How, Skicenter, Bergfreunde, Bergzeit, Sport Schuster e Barrabes.
-- 930 modelli partono da un prezzo di listino reale, a volte con l'attacco compreso. Gli altri prezzi, segnati con "circa", sono stimati.
+- 1.632 modelli su 2.187, segnati con ✓, hanno misure trovate online a dicembre 2026. Vengono dai siti ufficiali di Blizzard, Cober, Dalbello, Dynafit, Dynastar, Fischer, Hagan, K2, Lange, Leki, Line, Nordica, Ogasaka, Rossignol, Ski Trab, Stöckli, Swix, Tecnica, Van Deer e Völkl, e dalle schede dei negozi Snowcountry, Glisshop, SkiEssentials, Snow-How, Skicenter, Bergfreunde, Bergzeit, Sport Schuster e Barrabes.
+- 964 modelli partono da un prezzo di listino reale, a volte con l'attacco compreso. Gli altri prezzi, segnati con "circa", sono stimati.
 - Per gli scarponi Fischer, per i Lange e per alcuni altri senza misura dichiarata, la pianta in millimetri è ricavata dal volume (LV, MV, HV) o dalla stessa famiglia di modelli.
 - I modelli senza ✓ sono inseriti a memoria: nomi e misure possono contenere errori. Sono soprattutto marchi piccoli, come Moment, Icelantic, RMU, 4FRNT, J Skis, ON3P e Liberty, di cui non è stata trovata una fonte leggibile.
 - Voti, vendite, valori dei marchi, presenze nelle stazioni e costi sono simulati.
