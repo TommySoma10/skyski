@@ -67,12 +67,12 @@ Object.assign(PARTS,{
   v35:{n:'Velcro da 35 mm',c:2,g:25,m:{},d:'Essenziale.'},v45:{n:'Velcro da 45 mm',c:4,g:40,m:{power:2,hold:1},d:'Più sostegno.'},v50:{n:'Velcro da 50 mm race',c:6,g:50,m:{power:4,prec:2},d:'Largo, da gara.'},boo:{n:'Elastico Booster',c:15,g:60,m:{damp:9,power:3},d:'Rende il flex più progressivo.'}}},
  b_can:{n:'Canting',o:{no:{n:'Fisso',c:0,g:0,m:{},d:'Nessuna regolazione.'},s:{n:'Singolo',c:4,g:15,m:{comf:2,prec:2},d:'Regola il lato esterno del gambetto.'},d:{n:'Doppio',c:8,g:25,m:{comf:3,prec:5},d:'Regola entrambi i lati.'}}},
  p_mat:{n:'Materiale dell\'asta',o:{
-  a5:{n:'Alluminio 5083',c:5,g:310,lab:1,m:{dur:2,stiff:-5},d:'Economico, si piega prima di rompersi.'},
-  a7:{n:'Alluminio 7075 temprato',c:11,g:235,lab:1,m:{stiff:9,dur:9},d:'Il riferimento per pista e gare.'},
-  fg:{n:'Composito in fibra di vetro',c:10,g:270,lab:1.1,m:{dur:6,swing:4,stiff:-7},d:'Elastico, resiste alle botte.'},
-  hy:{n:'Alluminio e carbonio',c:20,g:185,lab:1.15,m:{stiff:11,swing:6,dur:5},d:'Carbonio sopra, alluminio sotto.'},
-  cf:{n:'Carbonio',c:31,g:135,lab:1.2,m:{stiff:15,swing:11,dur:-9},d:'Leggerissimo e rigido, teme le lamine.'},
-  ti:{n:'Titanal',c:26,g:200,lab:1.1,m:{stiff:12,dur:13},d:'Forte e sottile.'}}},
+  a5:{n:'Alluminio 5083',c:5,g:370,lab:1,m:{dur:2,stiff:-5},d:'Economico, si piega prima di rompersi.'},
+  a7:{n:'Alluminio 7075 temprato',c:11,g:350,lab:1,m:{stiff:9,dur:9},d:'Il riferimento per pista e gare.'},
+  fg:{n:'Composito in fibra di vetro',c:10,g:360,lab:1.1,m:{dur:6,swing:4,stiff:-7},d:'Elastico, resiste alle botte.'},
+  hy:{n:'Alluminio e carbonio',c:20,g:340,lab:1.15,m:{stiff:11,swing:6,dur:5},d:'Carbonio sopra, alluminio sotto.'},
+  cf:{n:'Carbonio',c:31,g:315,lab:1.2,m:{stiff:15,swing:11,dur:-9},d:'Leggero, rigido e svelto, teme le lamine.'},
+  ti:{n:'Titanal',c:26,g:335,lab:1.1,m:{stiff:12,dur:13},d:'Forte e sottile.'}}},
  p_sha:{n:'Forma dell\'asta',o:{
   st:{n:'Dritta',c:0,m:{swing:3},d:'Per tutto.'},gs:{n:'Curva da gigante',c:7,m:{aero:20,swing:-4,versa:-9},d:'Segue il busto in posizione raccolta.'},dh:{n:'Curva da velocità',c:9,m:{aero:30,swing:-9,versa:-15},d:'Pieghe marcate, per discesa e super-G.'}}},
  p_adj:{n:'Regolazione',o:{
@@ -140,7 +140,7 @@ const BC=[
 ];
 /* Bastoncini: [marchio, modello, categoria, prezzo € indicativo, componenti, peso g al paio, dati verificati online] */
 const PC=[
- ['leki','Venom SL 3D','psl',175,{p_mat:'cf',p_str:'trg'},297,1],['leki','WCR SL 3D','psl',165,{p_str:'trg'},286,1],['leki','WCR Lite SL 3D','psl',85,{p_str:'trg'}],['komperdell','Nationalteam SL','psl',130,{}],['komperdell','Nationalteam Carbon SL','psl',180,{p_mat:'cf'}],['swix','WC Pro SL Carbon','psl',170,{p_mat:'cf'}],['swix','WC Pro Slalom','psl',110,{}],['atomic','Redster X SL','psl',110,{}],['salomon','S/Race SL','psl',100,{}],['rossignol','Hero SL','psl',110,{}],['head','Worldcup Rebels SL','psl',110,{}],['fischer','RC4 SL','psl',100,{}],['kerma','Vector SL Team','psl',115,{}],['volkl','Racetiger SL','psl',110,{p_str:'trg'}],['scott','Race SL','psl',110,{}],
+ ['leki','Venom SL 3D','psl',175,{p_mat:'cf',p_str:'trg'},594,1],['leki','WCR SL 3D','psl',165,{p_str:'trg'},572,1],['leki','WCR Lite SL 3D','psl',85,{p_str:'trg'}],['komperdell','Nationalteam SL','psl',130,{}],['komperdell','Nationalteam Carbon SL','psl',180,{p_mat:'cf'}],['swix','WC Pro SL Carbon','psl',170,{p_mat:'cf'}],['swix','WC Pro Slalom','psl',110,{}],['atomic','Redster X SL','psl',110,{}],['salomon','S/Race SL','psl',100,{}],['rossignol','Hero SL','psl',110,{}],['head','Worldcup Rebels SL','psl',110,{}],['fischer','RC4 SL','psl',100,{}],['kerma','Vector SL Team','psl',115,{}],['volkl','Racetiger SL','psl',110,{p_str:'trg'}],['scott','Race SL','psl',110,{}],
  ['leki','Venom GS 3D','pgs',180,{p_mat:'cf',p_str:'trg'}],['leki','WCR GS 3D','pgs',165,{p_str:'trg'}],['komperdell','Nationalteam GS','pgs',130,{}],['swix','WC Pro GS','pgs',110,{}],['atomic','Redster X GS','pgs',110,{}],['salomon','S/Race GS','pgs',100,{}],['rossignol','Hero GS-SG','pgs',110,{}],['head','Worldcup Rebels GS','pgs',110,{}],['kerma','Vector GS Team','pgs',115,{}],['fischer','RC4 GS','pgs',100,{}],
  ['leki','Detect S','ppi',85,{p_str:'trg'},500,1],['leki','Spitfire 3D','ppi',130,{p_mat:'hy',p_str:'trg'}],['leki','Carbon 14 3D','ppi',160,{p_mat:'cf',p_str:'trg'}],['leki','Primacy','ppi',55,{}],['komperdell','Virtuoso','ppi',50,{}],['komperdell','Carbon Pure','ppi',110,{p_mat:'cf'}],['scott','Team Issue SRS','ppi',85,{p_str:'rel'},480,1],['scott','540','ppi',45,{}],['swix','Blackline Stingray','ppi',110,{p_mat:'cf'}],['swix','Blueline Barracuda','ppi',60,{}],['gabel','Carbon Classic SC','ppi',85,{p_mat:'cf'}],['gabel','GSC Classic','ppi',45,{}],
  ['cober','Eureka','ppi',45,{}],['masters','Pista','ppi',45,{}],['goode','G Series','ppi',130,{p_mat:'cf'}],['rossignol','Tactic','ppi',40,{p_mat:'a5'}],['rossignol','Tactic Carbon','ppi',80,{p_mat:'cf'}],['salomon','Arctic','ppi',40,{p_mat:'a5'}],['salomon','S/Pro','ppi',50,{}],['atomic','AMT','ppi',40,{p_mat:'a5'}],['atomic','Redster','ppi',60,{}],['head','Multi','ppi',40,{p_mat:'a5'}],['head','Classic','ppi',45,{}],['fischer','Unlimited','ppi',40,{p_mat:'a5'}],['volkl','Phantastick','ppi',60,{}],['nordica','Pista','ppi',40,{p_mat:'a5'}],['elan','Hotrod','ppi',40,{p_mat:'a5'}],['blizzard','Race 7001','ppi',50,{}],['k2','Power','ppi',50,{}],['kerma','Elite','ppi',50,{}],

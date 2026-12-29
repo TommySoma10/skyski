@@ -49,11 +49,11 @@ function perfBoot(s){
   const a={power:42+(f-100)*.36+n*1.6,hold:52-(l-99)*2.4,prec:44+(f-100)*.14-(l-99)*2.2+n*.8,comf:52+(l-99)*3.4-(f-100)*.15-n*1.8,ease:50-(f-100)*.17+(l-99)*1.3-n,warm:46+(l-99)*.6,light:clamp(112-(g-800)/19,4,99),walk:12,damp:44+clamp((g-1500)/60,-6,12),dur:56};
   addMods(a,s);return {a,g,d:{L:refLen(s)}};
 }
-/* Peso di un paio di bastoncini da 120 cm */
+/* Peso di un paio di bastoncini da 120 cm, tarato sui pesi veri letti nel catalogo */
 function poleWeight(s){if(s.g)return s.g;const L=refLen(s);let g=P('p_mat',s.p_mat).g*(L/120)*(s.dia/16);for(const k of ['p_adj','p_gri','p_str','p_bas','p_tip','p_gua'])g+=P(k,s[k]).g;return g}
 function perfPole(s){
   const g=poleWeight(s),t=s.dia-16;
-  const a={stiff:46+t*5,light:clamp(126-g/5.6,5,99),swing:clamp(66-(g-380)/9,25,78),grip:44,safe:40,aero:52-t*5,versa:36,dur:50+t*2.5};
+  const a={stiff:46+t*5,light:clamp(146-g/5.6,5,99),swing:clamp(66-(g-490)/9,25,78),grip:44,safe:40,aero:52-t*5,versa:36,dur:50+t*2.5};
   addMods(a,s);return {a,g,d:{L:refLen(s)}};
 }
 /* Punteggio 0-100: qualità pesate per quanto le misure sono centrate */

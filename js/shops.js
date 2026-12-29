@@ -1,5 +1,6 @@
 /* Misure e prezzi di listino letti a dicembre 2026 sui siti ufficiali di Cober, Hagan, Ogasaka, Ski Trab, Swix e Van Deer
    e nei negozi Snowcountry, Glisshop, SkiEssentials, Snow-How, Skicenter, Bergfreunde, Bergzeit, Sport Schuster e Barrabes. Completano js/official.js.
+   Bastoncini anche da Fischer, One Way, Rossignol, Dynastar, Volkl, K2, Line, Stockli, Alpiniste, XSPO, Speck Sports, Sportano, Ski Bartlett, Christy Sports e Snowinn.
    Sci: nome, lunghezza, punta, centro, coda, raggio, prezzo, lunghezze, listino trovato, peso di uno sci g.
    Scarponi: nome, flex, pianta mm, prezzo, chiusura, listino trovato, pianta trovata.
    Bastoncini: nome, prezzo, asta, peso al paio g, listino trovato. */
@@ -126,69 +127,108 @@ scarpa/bfr:4-Quattro GT W,110,101,650,,0,1;4-Quattro Pro LE,130,100,950,,1,1;4-Q
 scarpa/bto:4-QUATTRO GT Titan,100,101,650,,0,1;F1,95,102,670,,0,1;F1 LT,100,101,800,,0,0;F1 W,95,102,670,,0,1;F1 XT,110/100,100,830,,1,1;Gea RS,120,101,770,,0,0;Gea W,100,101,520,,0,1;Maestrale,115,102,650,,0,1
 sportiva/bfr:Sender W,130,97,750,,1,1
 sportiva/bto:Vega,120,102.5,650,,0,0`;
-const SHOP_P=`armada/pam:AK,60,a5,,0;Triad,40,a5,,1
-armada/pfs:Legion,60,a5,,1;Triad Tan,40,a5,,1
+const SHOP_P=`armada/pam:AK,60,a5,,0;Triad,40,a5,,1;AK Adjustable,160,a7,,0
+armada/pfs:Legion,60,a5,,1
 armada/pto:Carbon,140,cf,,1
-atomic/pam:BCT Touring,90,a5,,1
-atomic/pfs:Park,50,a5,,1
+atomic/pam:BCT Touring,90,a5,530,1
+atomic/pfs:Park,50,a5,340,1
 atomic/pgs:Redster GS Jr,50,a5,300,0
-atomic/pjr:Amt Jr,35,a5,,0;Light Eleve Jr,22,a5,,0;Pro Jr,35,a7,,0;Redster Jr,35,a5,300,0;Redster SG Jr,50,a5,,0
-atomic/ppi:AMT Carbon,60,cf,,0;AMT SQS W,60,a5,500,0;Cloud Lite,40,a5,,1;Redster,50,a5,510,1;Redster Carbon Ultra,120,cf,,1;Redster RS SQS,90,a5,,0;Redster X SQS,60,a5,520,0;Revent,50,a5,,1;Revent Carbon,90,cf,,1;Revent Carbon Ultra,120,cf,,1;Revent Lite,40,a5,,1;Savor QRS,70,a5,,0;Volant,200,cf,,1
-atomic/pto:Backland FR,110,a5,,0;BCT Touring Carbon SQS,200,cf,,0;BCT Ultra Qrs,190,a5,,0
+atomic/pjr:AMT Jr,35,a5,,0;Light Eleve Jr,22,a5,,0;Pro Jr,35,a7,,0;Redster Jr,35,a5,300,0;Redster SG Jr,50,a5,,0
+atomic/ppi:AMT Carbon,60,cf,,0;AMT SQS W,55,a5,500,1;Cloud Lite,40,a5,,1;Redster,50,a5,510,1;Redster Carbon Ultra,120,cf,420,1;Redster RS SQS,90,a5,,0;Redster X SQS,60,a5,520,0;Revent,50,a5,500,1;Revent Carbon,90,cf,480,1;Revent Carbon Ultra,120,cf,420,1;Revent Lite,40,a5,,1;Savor QRS,70,a5,,0;Volant,200,cf,,1
+atomic/pto:Backland FR,110,a5,,0;BCT Touring Carbon SQS,200,cf,,0;BCT Ultra QRS,190,a5,,0
 bd/pam:Expedition 2,100,a5,512,1
-bd/ppi:Trail Vista Flz Trekking,140,a5,,1
-bd/pto:Compactor,120,a5,588,0;Expedition,100,a5,532,0;Expedition 3,120,a5,520,1;Expedition 3P,120,a5,530,0;Expedition 3 Whippet Desert,150,a5,,1;Expedition Carbon Pro Whippet,180,cf,,1;Expedition Compactor,170,a5,568,1;Razor Carbon Pro,119,cf,524,0;Traverse 3,120,a5,570,1;Traverse Compactor,128,a5,588,0;Traverse Pro,130,a7,600,1;Whippet,130,a5,452,0
-blackcrows/pam:Meta,55,a5,,1;Meta Junius,35,a5,,1;Oxus,120,a5,,1
-blackcrows/ppi:Sector,130,a5,,1;Stans,100,cf,,1
-blackcrows/pto:Duos Freebird,160,a5,,1;Furtis,170,a5,,1;Oxus Freebird,130,a5,,1
+bd/pto:Compactor,120,a5,588,0;Expedition,100,a5,532,1;Expedition 3,120,a5,520,1;Expedition 3P,120,a5,530,1;Expedition Carbon Pro Whippet,180,cf,,1;Expedition Compactor,170,a5,568,1;Razor Carbon Pro,140,cf,524,1;Traverse 3,120,a5,570,1;Traverse Compactor,160,a5,588,1;Traverse Pro,130,a7,600,1;Whippet,130,a5,452,0
+blackcrows/pam:Meta,55,a5,480,1;Meta Junius,35,a5,,1;Oxus,120,a5,430,1
+blackcrows/pjr:Duos Junius,59,a7,380,1
+blackcrows/ppi:Sector,130,a5,,1;Stans,100,cf,460,1
+blackcrows/pto:Duos Freebird,160,a5,490,1;Furtis,170,a5,,1;Oxus Freebird,130,a5,500,1
+blizzard/ppi:Allmountain,45,a5,430,0;Viva Alight,24,a5,430,0
 cober/pgs:Eagle SG,115,a5,,0
 cober/pjr:Eagle Jr,15,a5,,0;Eagle SG Jr,15,a5,,0
 cober/ppi:Big Air,50,a5,,0;Bloom,50,a5,,0;Bolt,50,a5,,0;Champ,50,a5,,0;Crater,50,a5,,0;Dart,50,a5,,0;Descent Carbon,50,cf,,0;Dude,50,a5,,0;Eagle,50,a5,,0;Eagle Alu Carbon,50,hy,,0;Eagle DH,50,a5,,0;Explorer,50,a5,,0;Extreme,50,a5,,0;Frosty,50,a5,,0;Grommet,50,a5,,0;Hero,50,a5,,0;Icon,50,a5,,0;Independent,50,a5,,0;Keeper,50,a5,,0;Landscape,50,a5,,0;Leaf,50,a5,,0;PowBro,50,a5,,0;PowPow,50,a5,,0;PowStar XQS,50,a5,,0;Queen G,50,a5,,0;Rebel,50,a5,,0;Subzero,50,a5,,0;Thunder,50,a5,,0;XL,50,a5,,0;XL Piggie,50,a5,,0
 cober/pto:Ace XQS,130,a5,,0;Adventure,130,a5,,0;Adventure Carbon,130,cf,,0;Atmosphere,130,a5,,0;Brave,130,a5,,0;Freedom,130,a5,,0;Glacier,130,a5,,0;Storm,130,a5,,0
+elan/pam:Ripstick Rod,51,a5,,0
+elan/pgs:Speedrod,38,hy,,0
+elan/ppi:Hotrod,28,a5,,0;Carbon Rod,60,cf,,0
+elan/pto:Tour Carbon Rod,130,cf,,0
 faction/pjr:Prodigy Jr,40,a5,,1
-faction/ppi:Dancer,60,a5,,1;Faction,70,a5,,1;Faction Lite W,40,a5,,1;Lite,40,a5,,1;Lite Jaune,40,a5,,1;Lite Noir,40,a5,,1;Prodigy,50,a5,,1
-gabel/ppi:Carbon Force FLK,160,cf,,0;FLD Carbon,140,cf,,0;FR-3 EF,85,a5,,0;Vertigo FL,65,a5,,0;Viper 3S R,160,a5,,0;Viper 3S TR,160,a5,,0;X 1.35,58,a5,,0
-gabel/pto:Mont Blanc Tour,80,a5,,0;Vertigo Lite Tour FL,60,a5,,0
+faction/ppi:Dancer,60,a5,,1;Faction,70,a5,,1;Faction Lite W,40,a5,,1;Lite,40,a5,420,1;Prodigy,50,a5,440,1
+faction/pto:Agent,90,a7,643,1
+fischer/pjr:Sprint Jr,28,a5,,0
+fischer/ppi:RC4 Noize,60,a7,516,1;The Curv,45,a5,500,1;Lite,36,a5,,0
+fischer/pto:Transalp Carbon Vario 2,140,cf,514,0
+gabel/pgs:HS-R,52,a7,500,0;GS Carbon Race,110,cf,476,0
+gabel/pjr:R Fast Jr,46,a5,370,0
+gabel/ppi:Carbon Force FLK,160,cf,,0;FLD Carbon,140,cf,,0;FR-3 EF,85,a5,,0;Vertigo FL,65,a5,,0;Viper 3S R,160,a5,,0;Viper 3S TR,160,a5,,0;X 1.35,58,a5,,0;CVX,36,a7,434,0;Ivory,25,a7,,0;R Alux,40,a5,474,0;Speed,27,a7,460,0;Carbon Cross,63,cf,486,0;Carbon Le Chic,56,cf,486,0
+gabel/psl:NT Lite SL-R,47,a7,,0;SLK,161,hy,576,0;Carbon R,115,cf,,0
+gabel/pto:Mont Blanc Tour,80,a5,,0;Vertigo Lite Tour FL,60,a5,,0;Trail Tour F.L Carbon EF,76,cf,,0
+goode/pam:FreeRide,60,hy,,0
+goode/ppi:G-Carbon,120,cf,530,0;Pure Carbon,160,cf,540,0;G-Max Classic,75,hy,650,0;SuperMax,62,hy,650,0
+grivel/pto:Condor Evo Ski Vario,95,a7,658,0
 hagan/pto:Stock Tour,89,a5,,1;Stock Ultra,119,a5,,1
-head/ppi:Frontside,45,a5,,1;Frontside Carbon Black Speed,45,cf,,1;Joy,35,a5,,1;Multi Black Speed,35,a5,,1;Multi Black Speed Blue Bleu Black Speed,35,a5,,1;Supershape,25,a5,,1
-head/psl:Worldcup SL Speed,80,a5,,1;Worldcup SL White Black Speed,80,a5,,1
+head/pam:Kore Freeride,70,a5,,1
+head/pgs:Worldcup SG,90,a7,,1;Worldcup Rebels Carbon,145,cf,,1
+head/pjr:Worldcup SL Jr,55,a5,,1;Worldcup SG Jr,55,a5,,1;Supershape Team Jr,30,a5,,1;Joy Girl Jr,26,a5,,0
+head/ppi:Frontside,45,a5,,1;Joy,35,a5,,1;Multi,35,a5,,1;Multi Performance,35,a5,,1;Monster Team,30,a5,,1;Supershape Frontside,45,a5,,1;Frontside Carbon,45,cf,,1;Porsche Carbon,150,cf,,0
+head/psl:Worldcup SL,80,a7,,1
 head/pto:Crux Aluminium,115,a5,,1;Crux Carbon,160,cf,,1;Kore Free Tour,115,a5,,1
-k2/pam:Freeride 16 Strazz,70,a5,,1;Freeride 18,80,a5,,1
-k2/pjr:Decoy,30,a5,,1;Sprout Jr,40,a5,,1
-k2/ppi:Charm,30,a5,,1;Power Alu,40,a5,,1;Power Carbon,120,cf,,1;Style Alu,40,a5,,1
+k2/pam:Freeride 18,80,a5,,1;Flipjaw Freeride,100,a5,,1
+k2/pfs:Style Composite,50,hy,,1
+k2/pjr:Decoy,30,a5,,1;Sprout Jr,40,a5,,1;Girls Sprout Jr,40,a5,,1;Boys Sprout Jr,40,a5,,1
+k2/ppi:Charm,30,a5,,1;Power Alu,40,a5,,1;Power Carbon,120,cf,,1;Style Alu,40,a5,,1;Power Composite,50,hy,,1;Comp 16,55,a5,,0
+k2/pto:Lockjaw Carbon,125,cf,,1;Lockjaw Carbon Plus,150,cf,,1;Swift Stick,150,a5,,1
+kastle/ppi:Mogul CA,89,cf,380,1;Piste CA100,89,cf,,1
+kerma/pgs:Speed GS-SG SR,60,a7,480,1
+kerma/pjr:Speed GS-SG Jr,45,a7,360,1;Speed SL Jr,45,a7,,0;Speed Team Jr,20,a5,330,1;Vector Team Jr,25,a5,330,1;Legend Girl Team,19,a5,,1
+kerma/ppi:Vector,30,a5,510,1;Speed,35,a5,,1;Elite 4 W,40,a5,440,1;Elite 2 W,30,a5,440,1;Vector Hybrid 12,110,hy,500,0
+kerma/psl:Speed SL SR,60,a7,490,1
 kerma/pto:Vertical,90,a5,,1
-komperdell/pgs:National Team Alu 18mm,90,a5,,1;Nationalteam Carbon GS 12 3,144,cf,,0;National Team Super-G Alu 18mm,100,a5,,1
-komperdell/pjr:Blue Smash Jr,50,a5,,0;Bright Jr,30,a5,,1;Champ Jr,36,a5,,0;Evergreen Jr,30,a5,,1;Green Smash Jr,50,a5,,0;Nationalteam Carbon Jr,76,cf,,0;Nationalteam Jr,63,a5,,0;Pink Smash Jr,45,a5,,0;Really Jr,30,a5,,1;Red Peak Jr,30,a5,,1;S Big Art Vario Jr,90,a5,,0
-komperdell/ppi:Alpine Schnapspole,90,a5,,1;Big Art Fat Carbon,135,cf,,0;Carbon Bamboo,150,cf,,1;Carbon C7,110,cf,,1;Carbon C7 W,110,cf,,1;Carbone Pure,90,cf,,1;Carbon Speed,90,cf,,1;Ebony Carbon,80,cf,,1;FXP Carbon Ultra,200,cf,,0;Nationalteam 18 Mm,81,a5,,0;Nationalteam Alu Profi 19 Mm,88,a5,,0;Nationalteam Carbon,99,cf,,0;Sidewinder Ti,70,a5,,1;Team Carbon,110,cf,,1;Victory,27,a5,,0;Victory Ti,50,a5,,1
-komperdell/pto:Big Art Titanal Vario,130,a5,,1;Carbon Bamboo Vario,190,cf,,1;Carbon C2 Ultralight W,170,cf,,1;Carbon C7 Ascent,170,cf,,0;Contour Titanal 2 Foam,100,a5,,0;Free Touring Thermo Adventure,85,a5,,0;Ivory Carbon,72,cf,,0;Speed Trail FXP,105,a5,594,0;T2 Thermo Adventure,67,a5,,0
-line/pam:Wallischtick,70,a5,,1
-line/pfs:Pin,50,a5,,1
-line/pto:Slider 100-130cm,120,a5,,1
+komperdell/pgs:National Team Alu 18mm,90,a5,,1;Nationalteam Carbon GS 12 3,160,cf,,1;National Team Super-G Alu 18mm,100,a5,,1
+komperdell/pjr:Blue Smash Jr,50,a5,,1;Bright Jr,30,a5,,1;Champ Jr,40,a5,,1;Evergreen Jr,30,a5,,1;Green Smash Jr,50,a5,,1;Nationalteam Carbon Jr,90,cf,,1;Nationalteam Jr,70,a5,,1;Pink Smash Jr,50,a5,,1;Really Jr,30,a5,,1;Red Peak Jr,30,a5,,1;S Big Art Vario Jr,100,a5,,1
+komperdell/ppi:Alpine Schnapspole,90,a5,,1;Big Art Fat Carbon,150,cf,,1;Carbon Bamboo,150,cf,,1;Carbon C7,110,cf,,1;Carbon C7 W,110,cf,,1;Carbon Speed,90,cf,,1;Ebony Carbon,80,cf,,1;FXP Carbon Ultra,200,cf,,0;Nationalteam 18 Mm,90,a5,,1;Nationalteam Alu Profi 19 Mm,110,a5,,1;Nationalteam Carbon,110,cf,,1;Sidewinder Ti,70,a5,,1;Team Carbon,110,cf,,1;Victory,30,a5,,1;Victory Ti,50,a5,,1;Carbon Pure,90,cf,,1
+komperdell/pto:Big Art Titanal Vario,130,a5,,1;Carbon Bamboo Vario,190,cf,,1;Carbon C2 Ultralight W,170,cf,,1;Carbon C7 Ascent,170,cf,,0;Contour Titanal 2 Foam,100,a5,,1;Free Touring Thermo Adventure,85,a5,,1;Ivory Carbon,80,cf,,1;Speed Trail FXP,170,a5,594,1;T2 Thermo Adventure,75,a5,,1
+line/pam:Wallischtick,70,a5,,1;Hairpin,70,a5,390,0
+line/pfs:Pin,50,a5,,1;Tac,40,a5,350,1
+majesty/ppi:Adventure Fixed,47,a5,,0;Adventure Fixed W,47,a5,,0
 majesty/pto:Scepter,100,a5,,1;Scepter Telescopic,120,a5,,1;Touring Scepter Carbon,160,hy,,1
 movement/ppi:Branded Alu,40,a5,,1;Slash One,99,a5,,1
 nordica/pam:Freeride Pro,90,a7,,1
-nordica/pgs:Dobermann Race,60,a7,,1
-nordica/ppi:Alpine Ti Bright 16Mm,50,a5,,1;Alpine Ti Dark 16mm,50,a5,,1;Primo Uni,25,a5,,1
-rossignol/pjr:Electra Jr,25,a5,,1;Hero Jr,30,a5,330,1;Hero SL Jr,60,a5,360,1
-rossignol/ppi:Electra,30,a5,,1;Electra Premium Carbon Clip W,85,cf,,0;Electra Premium Clip,65,a5,,1;Electra SVG,50,a5,,1;Hero Cak,110,a5,500,0;Hero Carbon Kevlar,190,cf,,0;Tactic Carbon Clip,100,cf,,1;Tactic Clip,65,a5,,1;Tactic Plus,50,a5,,1;Tactic Plus Rainbow,45,a5,,1
-rossignol/pto:Escaper Pro,90,a7,,1;Escaper Telescopic,117,a5,580,0
+nordica/pgs:Dobermann Race,60,a7,,1;Dobermann Multigara,100,a7,,0
+nordica/ppi:Primo Uni,25,a5,,1;Alpine Ti,50,a7,390,1
+oneway/pam:FR 13 Comp,85,hy,464,1;FR 18 Free,120,a7,,1;FR 18 Pro,100,a7,560,1;FR Carbon Vario Pro,130,hy,,1
+oneway/pjr:RD 13 Carbon Jr,90,cf,452,1
+oneway/ppi:GT 11 Carbon,130,cf,516,1;GT 13 Carbon Mag,90,cf,444,0;GT 13 Comp,80,hy,456,1;GT 14,60,a7,496,1;GT 16,40,a5,500,1;GTX 14,80,a7,570,1
+oneway/psl:RD 13 Carbon Pro,120,cf,,1;RD 16 SL,54,a7,,0
+oneway/pto:TR Vario 2,110,a7,,1;TR Vario,130,a7,,1;TR Carbon Vario,160,hy,530,1;TR Carbon Vario X,190,cf,,1
+rossignol/pfs:Stove,40,a5,,1
+rossignol/pjr:Electra Jr,25,a5,330,1;Hero Jr,30,a5,330,1;Hero SL Jr,60,a5,360,1
+rossignol/ppi:Electra,30,a5,,1;Electra Premium Carbon Clip W,100,cf,,1;Electra Premium Clip,65,a5,,1;Electra SVG,50,a5,440,1;Hero Carbon Kevlar,220,cf,,1;Tactic Carbon Clip,100,cf,,1;Tactic Clip,65,a5,,1;Tactic Plus,50,a5,520,1;Electra Safety,45,a5,,1
 salomon/pgs:Equipe Alu Race,90,a7,,1
-salomon/pjr:Brigade Jr,30,a5,,1;Equipe Alu Jr,38,a5,360,0;Equipe Alu Race Jr,45,a7,,1;Kaloo Jr,25,a5,,1;Polar Jr,35,a5,,1;Steep Vario Jr,60,a5,360,1
-salomon/ppi:Equipe Alu,81,a5,480,0;Equipe Carbon,110,cf,400,0;Hacker,40,a5,,0;Hacker S3,38,a5,,0;Polar,40,a5,,1;Polar Access,35,a5,,1;Polar Prime Carbon Ergo S3,102,cf,,0;Polar Prime Ergo S3,81,a5,540,0;Polar Pro,50,a7,,1;Polar Pro S3,65,a7,,1;Steep,40,a5,,1;Steep Pro S3,70,a7,550,1
+salomon/pjr:Brigade Jr,30,a5,,1;Equipe Alu Jr,45,a5,360,1;Equipe Alu Race Jr,45,a7,,1;Kaloo Jr,25,a5,,1;Polar Jr,35,a5,,1;Steep Vario Jr,60,a5,360,1
+salomon/ppi:Equipe Alu,90,a5,480,1;Equipe Carbon,130,cf,400,1;Hacker,40,a5,,1;Hacker S3,95,a5,,1;Polar,40,a5,460,1;Polar Access,35,a5,460,1;Polar Prime Carbon Ergo S3,120,cf,,1;Polar Prime Ergo S3,90,a5,540,1;Polar Pro,50,a7,500,1;Polar Pro S3,65,a7,,1;Steep,40,a5,500,1;Steep Pro S3,70,a7,550,1
 salomon/pto:Quest Alu Vario,90,a5,,1;Steep Prime Vario S3,180,cf,640,1;Steep Pro Vario S3,160,hy,640,1;Steep Vario S3,120,a5,570,1
-scott/pjr:Element Jr,30,a5,,1
-scott/ppi:540 Pro,35,a7,,1;Kira,50,a5,,1;Koko,35,a5,,1;Koko W,40,a5,,1;Sea,55,a5,,1;Sun Valley Retro,60,a5,,1
-scott/pto:Aluguide,100,a5,542,1;Free 18,80,a5,440,1
+scott/pam:Free 18,80,a5,440,1;Riot 18,60,a7,490,0
+scott/pfs:Decree Re-Entry,45,a5,,0
+scott/pjr:Element Jr,30,a5,,1;Team Issue GS Jr,40,a5,,0;Team Issue Jr,35,a5,,0
+scott/ppi:540 Pro,35,a7,440,1;Koko,35,a5,,1;Koko W,40,a5,,1;Sea,55,a5,460,1;Kira,50,a5,480,1;Pro Taper SRS,60,hy,420,0;Pure SRS,65,a5,,0;Origin,49,a7,,0;Sun,50,a5,460,0;Sun Valley,60,a7,,1
+scott/pto:Aluguide,100,a5,542,1
+stockli/pgs:Carbon Race WRT,169,cf,,1;Carbon Race WRT Vario,139,cf,,1;Carbon Race Blue Vario,139,cf,,1
+stockli/pjr:Performance Jr,25,a5,,1;Team Performance,25,a5,,1
+stockli/ppi:Alu Comp,59,a5,,1;Carbon,109,cf,,1;Carbon Comp,89,cf,,1;Carbon Motion,109,cf,,1;Carbon Orea,129,cf,,1;Carbon Pro,109,cf,,1
+stockli/pto:Carbon Tour Vario,179,cf,,1
 swix/pgs:WC Pro SG Carbon,180,cf,,1
 swix/pjr:Blueline Barracuda Jr,45,a5,,1;Greenline Mamba Jr,30,a5,,1;WC Pro SG Jr,70,a7,,1;WC Pro SL Jr,70,a7,,1
 swix/ppi:Blackline Stingray Carbon,100,cf,,1;Blueline Barracuda,65,a5,,1;Greenline Mamba,40,a5,,1;Redline Phoenix Aluminium,70,a5,,1;Redline Phoenix Carbon,80,cf,,1;WC Pro DH Carbon,220,cf,,1;WC Pro Downhill,100,a7,,1;WC Pro Super-G,100,a7,,1;Whiteline Leopard,70,a5,,1
 swix/psl:WC Pro Slalom,85,a7,,1;WC Pro SL Carbon,160,cf,,1
-swix/pto:I1 ECO Touring,70,a5,,1;I2 Touring,50,a5,,1;Mountain Explorer,180,a5,,1;Mountain Extreme,160,a5,,1;Mountain Tourer,100,a5,,1;Sonic R1 Extended,180,a5,,1;Sonic R1 Trekking,180,a5,,1;Sonic R2,150,a5,,1;Swix Sonic R3,110,a5,,1
+swix/pto:I1 ECO Touring,70,a5,,1;I2 Touring,50,a5,,1;Mountain Explorer,180,a5,,1;Mountain Extreme,160,a5,,1;Mountain Tourer,100,a5,,1;Sonic R1 Extended,180,a5,,1;Sonic R2,150,a5,,1;Sonic R3,110,a5,,1
 trab/pjr:Gara Aero 80 Jr,89,cf,,1
 trab/pto:Bormio 16/14/12,75,a5,,1;Bormio Compact,80,a5,,1;Carbon Speed,149,cf,,1;Evo 3.0,70,a5,,1;Gara Plus,70,a5,,1;Gara Pro,90,a7,,1;Maestro.2,80,a5,,1;Magico 16/14 Carbon,140,cf,,1;Ortles Alu,100,hy,,1;Ortles Carbon,170,cf,,1;Sprint Alu,100,a5,,1;Sprint Carbon,150,cf,,1;Stelvio .2,75,a5,,1;Stelvio Life,100,a5,,1
-volkl/pjr:Phantastick Jr,35,a5,,1
-volkl/ppi:Phantastick 16mm,45,a5,,1
-volkl/pto:Touristick AC Adjust,130,cf,,1
+volkl/pgs:Speedstick Carbon,110,cf,,1
+volkl/pjr:Phantastick Jr,35,a5,,1;Phantastick Kids,18,a5,,1;Speedstick Jr,28,a5,,1;Speedstick Kids,23,a5,,0
+volkl/ppi:Phantastick 16mm,45,a5,,1;Phantastick 18mm,55,a7,,1;Phantastick Carbon,90,cf,,1;Phantastick W,45,a5,,1;Phantastick III,32,a7,,0;Phantastick III W,33,a7,,0
+volkl/pto:Touristick AC Adjust,130,cf,,1;Touristick AA,110,a7,,1
+wedze/pam:FR Vario,48,a5,,1
+wedze/ppi:Boost 100 Safety,17,a5,485,1;Boost 500 Safety,25,a5,471,1;Boost 900 Safety,35,a7,,1
 zag/pto:North Vario,120,a5,,1;South,80,a5,,1`;
 /* Listini dei modelli già letti sui siti ufficiali, e nomi scritti a memoria sostituiti da quelli veri */
 const SHOP_X=`boot/atomic:Backland XTD Carbon,800;Hawx Magna,360;Hawx Magna BOA,460;Hawx Prime,460;Hawx Prime BOA,500;Hawx Prime XTD BOA,800;Hawx Ultra BOA,500
@@ -202,13 +242,14 @@ boot/nordica:HF,550;Hf S,570;Hf S W,500;Hf W,500;Promachine 3,500;Promachine 3 S
 boot/rossignol:Alltrack BOA W,510;Alltrack HV,440;Alltrack HV BOA,610;Alltrack Pro BOA W,460;Alltrack Pro MV BOA,560;Alltrack Pro W,390;Alltrack W,330;Hero World Cup MV,620;Hi-Speed Elite LV,550;Hi-speed Pro MV BOA,620;Speed HV,310;Track HV,360;Track W,320;Vizion 4b Elite LV,650;Vizion 4b Elite W,560;Vizion 4b HV,570;Vizion 4b Pro MV,570;Vizion 4b Pro W,460;Vizion 4b W,460
 boot/scarpa:Maestrale RS,750
 boot/tecnica:Mach BOA HV,500;Mach BOA HV W,500;Mach BOA MV,500;Mach BOA MV Dual,750;Mach BOA MV W,500;Mach Sport LV,400;Mach Sport LV W,350;Mach Sport MV,420;Mach Sport MV W,420;Mach1 HV W,470;Mach1 MV TD2,560;Zero G Decoy Pro,850;Zero G Decoy W,700;Zero G Peak,800;Zero G Peak Carbon,950;Zero G Peak W,800;Zero G Tour Pro,800;Zero G Tour Pro W,800;Zero G Tour Scout,700;Zero G Tour Scout W,700
-pole/bd:Expedition Carbon Pro,200
-pole/dynafit:Free Vario,170;Speed Vario,150;Tour Vario,150
-pole/k2:Flipjaw,100
-pole/komperdell:Big Art Carbon Vario,170;Carbon C2 Ultralight,170
-pole/leki:Airfoil 14 Tr,100;Artena Airfoil 3D,100;Carbon 12 Tr,140;Carbon 14 3D W,120;Carbon 14 Tr,120;Detect S,90;Pitch Back,60;Stella S,85;Voltec Tr,70;WCR Evo Lite GS Tr,85;WCR Pro GS Tr,120;WCR Pro SL Tr,105;Wyldbird Tr,100
-pole/line:Paintbrush,110
-pole/rossignol:Escaper Tour Telescopic Carbon,160;Hero Carbon,140;Hero SL,80;Tactic,30;Tactic Jr,25
+pole/bd:Expedition Carbon Pro,200;Traverse,70
+pole/dynafit:Blacklight Pro,140;DNA,130;Free Vario,170;Mezzalama,120;Speed Vario,150;Tour,75;Tour Vario,150
+pole/dynastar:Elite 2 W,30;Elite 4,40;Speed Gs-sg Jr,60;Speed Gs-sg SR,80;Speed SL Jr,60;Speed SL SR,80;Vector,30;Vector 4,40
+pole/k2:Flipjaw,100;Freeride 16,35;Mindbender,90;Style Carbon,72
+pole/komperdell:Big Art Carbon Vario,170;Carbon C2 Ultralight,170;Free Touring TI,100
+pole/leki:Airfoil 14 Tr,100;Artena Airfoil 3D,100;Carbon 12 Tr,140;Carbon 14 3D W,120;Carbon 14 Tr,120;Detect S,90;Elite Lady W,60;Hot Shot,100;Mezza Train,90;Neolite,45;Neolite 14 Composite,70;Neolite Airfoil,70;Neolite Airfoil W,70;Neolite Carbon,90;Pitch Back,60;Qntm,35;Stella S,85;Venom GS Tr,170;Venom SL Tr,180;Voltec Lite Tr,85;Voltec Tr,70;WCR Evo Lite GS Tr,85;WCR Evo Lite SL Tr,75;WCR GS Carbon Tr,180;WCR Pro GS Tr,120;WCR Pro Lite GS Tr,120;WCR Pro Lite SL Tr,105;WCR Pro SL Tr,105;WCR Sg/dh Tr,120;Wyldbird Tr,100
+pole/line:Get Up,40;Paintbrush,110;Slider,120
+pole/rossignol:Electra W,30;Escaper Pro Safety,80;Escaper Tour Telescopic Carbon,160;Hero Cak,220;Hero Carbon,140;Hero SL,80;Tactic,30;Tactic Jr,25;Telescopic Jr,55
 pole/scott:Team Issue SRS,100
 pole/volkl:Speedstick,60
 ski/atomic:Bent 110,700;Redster Q9.8 Revoshock S,1200
@@ -229,13 +270,36 @@ const SHOP_D=`boot/atomic:B-Tech Magna;Backland Pro W;Backland Sport;Backland UL
 boot/head:Crux 110;Crux 115 W;Edge BOA LV e MV;Edge BOA MV W;Edge LYT HV;Edge LYT HV W;Edge LYT MV;Edge LYT MV W;Edge LYT RX HV;Edge TLT;FX GT;Formula LV BOA;Formula MV BOA;Formula MV BOA W;Formula RS;Formula RS W;J3  J2 e J1;Joy J3;Kore;Kore 2 W;Kore RS;Kore RS BOA;Kore Tour 1;Kore W;Next Edge XP;Raptor 140 S RS;Raptor 50 e 80 RS;Raptor 60;Raptor RS;Raptor WCR;Raptor WCR 110 SC;Raptor WCR 120 LV;Raptor WCR 3 e 2;Vector RS;Z3 e Z2
 boot/salomon:MTN Summit;MTN Summit Sport W;QST Access;QST Access W;QST Access X;QST Pro;S/Lab X-Alp;S/Pro Alpha Hike;S/Pro Alpha Hike W;S/Pro HV;S/Pro HV BOA;S/Pro HV W;S/Pro MV;S/Pro MV W;S/Pro Sport;S/Pro Sport W;S/Race;S/Race 110 SC;S/Race 60 T e 50;S/Race 90  70 e 60 T;S/Race Lab;S/Race2 130 e 110;Select HV Cruise;Select HV Cruise W;Select LV Vision;Select Wide Cruise;Shift Pro;Shift Pro W;T3  T2 e T1;X Access Wide
 boot/scarpa:4-Quattro GT;Alien;Alien 1.0;Alien 4.0;Alien RS;F1 GT;F1 GT W;Gea;Maestrale XT;Quattro XT W
+pole/armada:Triad Tan
 pole/atomic:AMT;AMT Jr Girl;AMT Junior;AMT SQS;BCT Freeride;BCT Freeride SQS;BCT Freestyle;BCT Mountain;Backland Carbon Foldable;Backland Superlight;Backland Tour;Backland Tour W;Cloud;Cloud Q;Hawx Jr;Redster GS;Redster Q;Redster SL;Redster SL Jr;Redster X;Redster X GS;Redster X SG;Redster X SL;Redster X SL Carbon;Savor
-pole/bd:Boundary Pro;Carbon Compactor;Distance Carbon FLZ Tour;Fixed Length Carbon;Razor Carbon;Traverse WR 2;Vapor 2;Vapor Carbon
+pole/bd:Boundary Pro;Carbon Compactor;Distance Carbon FLZ Tour;Expedition 3 Whippet Desert;Fixed Length Carbon;Razor Carbon;Trail Vista Flz Trekking;Traverse WR 2;Vapor 2;Vapor Carbon
+pole/blackcrows:Duos Vario
+pole/blizzard:Viva Allmountain
 pole/cober:Carbon Force;Carbon Tour;Eureka;Fast;Freeride Raptor;Joystick Cober;Kid Star;Sixty;Tour Light;World Cup GS;World Cup SL
-pole/komperdell:Alpine Universal;Ascent Peak;Big Mountain;Blackcomb;Booster Speed Carbon;Carbon 9.8;Carbon Expedition Tour;Carbon Pure;Champ Junior;Champion Carbon;Clearance Lady;Contour Titanal;Descent Ti;Expedition Vario 4;Fatso Carbon;Free Fatso;Junior Smash;Nationalteam Carbon GS;Nationalteam Carbon SL;Nationalteam DH;Nationalteam GS;Nationalteam GS Junior;Nationalteam Junior;Nationalteam SL;Nationalteam SL Junior;Nationalteam Super-G;Nationalteam Titanal SL;Nightmare;Offence Carbon;Punch Slalom Cover;Rebelution;Rebelution Junior;Speed Carbon Foldable;Stiletto;Stiletto Tour;Thermo Ascent TI;Titanal Reflex;Virtuoso;Virtuoso Ti
+pole/dynafit:DNA Race;Free Vario Lite;Radical Vario;Tour Vario 2;Youngstar Pole
+pole/dynastar:Cham Pole;M-Pro Pole;Speed GS;Speed Pole;Speed SL
+pole/elan:Ibex Carbon;Ripstick Pole
+pole/faction:Agent Pole;Lite Jaune;Lite Noir;Prodigy Pole
+pole/fischer:RC One Pole;RC4 GS;RC4 GS Jr;RC4 Pro;RC4 Pro Jr;RC4 SG;RC4 SL;RC4 SL Carbon;RC4 SL Jr;RC4 Speedstick;Ranger Jr;Ranger Pole;Transalp Carbon Pole;Transalp Vario;Transalp Variolite;Unlimited;Unlimited W
+pole/gabel:GSR World Cup;HS-R;Snake;Speed Red
+pole/goode:7.4 Composite;Freeride G;G Series;Vapor
+pole/grivel:Trail Vario Ski
+pole/head:Freeride Pole;Frontside Carbon Black Speed;Kore;Monster;Multi Black Speed;Multi Black Speed Blue Bleu Black Speed;Supershape;Supershape Pole;Supershape Team;Worldcup GS Junior;Worldcup Rebels GS;Worldcup Rebels SL;Worldcup SL Carbon;Worldcup SL Junior;Worldcup SL Speed;Worldcup SL White Black Speed
+pole/k2:FlipJaw 120;Flipjaw;Freeride 16 Strazz;Freeride Flipjaw;Freestyle;Power;Power 7 Flash;Power Aluminum;Power SL;Sprout;Sprout W;Style;Style 7;Style Jr
+pole/kastle:CPM;PX Carbon
+pole/kerma:Elite;Speed Team;Vector Carbon;Vector DH-SG;Vector GS Jr;Vector GS Team;Vector SL Jr;Vector SL Team;Vector Team Junior
+pole/komperdell:Alpine Universal;Ascent Peak;Big Mountain;Blackcomb;Booster Speed Carbon;Carbon 9.8;Carbon Expedition Tour;Carbone Pure;Champ Junior;Champion Carbon;Clearance Lady;Contour Titanal;Descent Ti;Expedition Vario 4;Fatso Carbon;Free Fatso;Junior Smash;Nationalteam Carbon GS;Nationalteam Carbon SL;Nationalteam DH;Nationalteam GS;Nationalteam GS Junior;Nationalteam Junior;Nationalteam SL;Nationalteam SL Junior;Nationalteam Super-G;Nationalteam Titanal SL;Nightmare;Offence Carbon;Punch Slalom Cover;Rebelution;Rebelution Junior;Speed Carbon Foldable;Stiletto;Stiletto Tour;Thermo Ascent TI;Titanal Reflex;Virtuoso;Virtuoso Ti
+pole/line:Dart;Grip Stick;Pollards Paint Brush;Slider 100-130cm;Tac;Transalp Stick;Vision Carbon;Whip
+pole/nordica:Alpine Ti Bright 16Mm;Alpine Ti Dark 16mm;Dobermann GS;Dobermann SL
+pole/oneway:Carbon Alpine;Junior Alpine;MTN;RD GS;RD SL
+pole/rossignol:Black Ops Safety;Electra Junior;Electra Premium;Electra Premium Carbon R-clip;Escaper Carbon;Escaper Pro;Escaper Telescopic;Escaper Touring;Experience Junior;Experience Pole;Freeride Pro;Freeride Pro Safety;Hero Cak;Hero DH;Hero GS Carbon;Hero GS Junior;Hero Junior;Hero Junior Safety;Hero SL Carbon;Hero SL Junior;Stove Pipe;Stove Pipe Park;Strato 70 Pole;Stratos;Tactic Alu Safety;Tactic Carbon;Tactic Carbon R-clip;Tactic Junior;Tactic Plus Rainbow;Tactic Pro;Tactic Pro Safety;Trixie Pole
 pole/salomon:Arctic;Arctic Junior;Arctic Lady;Arctic S3;Depart;Extend;Hacker Junior;Juice;Kaloo Junior;MTN Alu;MTN Alu S3;MTN Carbon;MTN Carbon S3;MTN Outdoor;Northern;Polar S3;QST;S/Lab X-Alp Pole;S/Max;S/Pro;S/Race Carbon;S/Race GS;S/Race GS Junior;S/Race Junior;S/Race SG;S/Race SL;S/Race SL Junior;Shiva;Shiva Junior;Steep Sense;Street;X North
-pole/swix:Blackline Falcon;Blackline SL;Blackline Stingray;Blueline Free;Blueline Wolverine;Excalibur;Excalibur Pro;JR Techline;Mountain Carbon Vario;Nevada;Phantom Jr;Sonic Backcountry;Sonic R1;Sonic Tour TBS;Techline Junior;Techline Phantom;Techline Team GS;Techline Team SL;Techlite Composite;Techlite Performance;Triac Tour;WC Pro GS;WC Pro GS Carbon;WC Pro SG
+pole/scott:Decree;Free 18;Pure;Sun Valley Retro;Team Issue Junior
+pole/stockli:Classic Carbon;Laser Pole;Stormrider Pole
+pole/swix:Blackline Falcon;Blackline SL;Blackline Stingray;Blueline Free;Blueline Wolverine;Excalibur;Excalibur Pro;JR Techline;Mountain Carbon Vario;Nevada;Phantom Jr;Sonic Backcountry;Sonic R1;Sonic R1 Trekking;Sonic Tour TBS;Swix Sonic R3;Techline Junior;Techline Phantom;Techline Team GS;Techline Team SL;Techlite Composite;Techlite Performance;Triac Tour;WC Pro GS;WC Pro GS Carbon;WC Pro SG
 pole/trab:Gara Aero;Maestro;Mistico;Piuma Evo;Titanal 3
+pole/volkl:Deacon Stick;Freestick;Phantastick;Phantastick Free;Racetiger GS;Racetiger SL;Revolt Pole;Rise Vario;Speedstick Carbon;Touring Phantastick
+pole/wedze:Boost 100;Boost 500;Boost 900;Pole FR 500
 ski/armada:ARV 116 JJ;ARV 96;ARW 112;BDOG;Bantam;Bubba;Declivity 102 Ti;Declivity 108 Ti;Declivity 88 C;Declivity X;EDollo Mini;Edollo;Kirti;Reliance 102 Ti;Reliance 82 Ti;Reliance 88 C;Reliance 92 Ti;Tantrum
 ski/atomic:Backland 80;Backland 85 UL;Backland UL 65;Cloud Q14 Revoshock S;Cloud Q8;Cloud Q9;Maven 93 C;Maven Girl;Maverick 83;Maverick 88 Ti;Maverick 95 Ti;Punx 7;Redster G9 FIS;Redster G9 FIS J-RP2;Redster G9 RS;Redster J4;Redster Q4;Redster Q8 Revoshock C;Redster Q9i Revoshock S;Redster S9 FIS J-RP2;Redster S9i Revoshock S;Redster SG FIS;Redster X9 WB
 ski/bdski:Helio Carbon 104;Helio Carbon 115;Helio Recon 105;Helio Recon 88;Helio Recon 95;Impulse 104;Impulse 98
