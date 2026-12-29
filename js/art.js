@@ -49,10 +49,6 @@ function pattern(k,L,H,c,id){
   }return '';
 }
 const STAMP={stella:'M0-50 14-16 50-15 21 7 31 42 0 21-31 42-21 7-50-15-14-16Z',saetta:'M10-50-30 8-4 8-12 50 30-12 4-12Z',vetta:'M-50 38-12-38 4-10 14-26 50 38ZM-12-38-24-14-14-18-8-8 2-14Z',fiocco:'M-4-50h8v32l22-22 6 6-28 28v2h2l28-28 6 6-22 22h32v8h-32l22 22-6 6-28-28h-2v2l28 28-6 6-22-22v32h-8v-32l-22 22-6-6 28-28v-2h-2l-28 28-6-6 22-22h-32v-8h32l-22-22 6-6 28 28h2v-2l-28-28 6-6 22 22Z',fiamma:'M0-50C10-24 34-14 30 16 28 38 12 50 0 50-18 50-32 36-30 14-28 0-18-6-16-22-8-14-6-6-4 0 4-14 4-32 0-50Z',goccia:'M0-50C22-14 32 0 32 18A32 32 0 0 1-32 18C-32 0-22-14 0-50Z',cerchio:'M0-46A46 46 0 1 1 0 46 46 46 0 1 1 0-46M0-26A26 26 0 1 0 0 26 26 26 0 1 0 0-26',rombo:'M0-50 28 0 0 50-28 0Z',cuore:'M0 44C-58 4-46-40-20-40-8-40 0-30 0-22 0-30 8-40 20-40 46-40 58 4 0 44Z'};
-const LOGOS={m:'M-46 34-16-34 2 0 14-20 46 34Z',x:'M-44-34h26L2-8 22-34h24L14 4 44 36H18L0 14-18 36h-26L-12 4Z',o:'M0-40A40 40 0 1 1 0 40 40 40 0 1 1 0-40M-26 14 0-24 26 14Z',s:'M40-34-26-34-44-8 16-8 8 4-34 4-46 30 26 30 44 2-14 2-6-10 28-10Z',v:'M-46-34h24L0 10 22-34h24L8 38H-8Z',f:STAMP.fiocco,e:'M-50-10-10-22 0-34 10-22 50-10 18 0 8 34 0 18-8 34-18 0Z',l:STAMP.saetta};
-const logo=(k,c)=>`<path d="${LOGOS[k]||LOGOS.m}" fill="${c}" fill-rule="evenodd"/>`;
-
-const FONTS={bc:['Barlow Condensed','font-weight="800" font-style="italic"',.5],an:['Anton','',.5],or:['Orbitron','font-weight="900"',.86],pm:['Permanent Marker','',.66],pf:['Playfair Display','font-weight="800"',.7],rm:['Rubik Mono One','',.86]};
 const ZONE={tutto:'Ovunque',av:'Davanti',ce:'Centro',di:'Dietro',es:'Alle estremità'};
 const cols=g=>{const l=[g.c2,g.c3,...(g.x||[])].map(esc),f=i=>l[((i%l.length)+l.length)%l.length];f.n=l.length;f.a=esc(g.c1);return f};
 const mark=(t,L)=>t.k==='s'?`<path d="${STAMP[t.s]||STAMP.stella}" fill="${esc(t.c)}" fill-rule="evenodd" transform="translate(${t.x/1000*L} ${t.y}) scale(${t.z/50}) rotate(${t.r===undefined?-90:t.r})"/>`
@@ -61,12 +57,12 @@ const mark=(t,L)=>t.k==='s'?`<path d="${STAMP[t.s]||STAMP.stella}" fill="${esc(t
 function space(m){
   const k=kind(m);if(k==='boot')return {k,L:600,H:320,fs:58,mw:190,mn:88,lz:.62,up:0};
   if(k==='pole'){const L=refLen(m)*10;return {k,L,H:m.dia*KP/2,fs:m.dia*KP*.62,mw:L*.24,mn:L*.24,lz:m.dia*KP/125,up:-90}}
-  const d=dims(m,refLen(m));return {k,L:d.L*10,H:Math.max(d.tip,d.tail)*KW/2+2,fs:Math.min(d.waist*KW*.6,96),mw:d.L*10*.25,mn:d.L*10*.2,lz:d.waist*KW/150,up:-90,d};
+  const d=dims(m,refLen(m));return {k,L:d.L*10,H:Math.max(d.tip,d.tail)*KW/2+2,fs:Math.min(d.waist*KW*.6,96),mw:d.L*10*.2,mn:d.L*10*.2,lz:d.waist*KW/150,up:-90,d};
 }
 /* Il cuore comune: tutto ciò che si stampa sulla superficie */
 function art(m,S,id,o={}){
   let g=m.gfx;if(o.inv)g={...g,c1:g.c2,c2:g.c1,to:'',txt:g.txt.toLowerCase()===g.c2.toLowerCase()?g.c1:g.txt,lc:g.lc.toLowerCase()===g.c2.toLowerCase()?g.c1:g.lc,cu:g.cu===g.c1?g.c2:g.cu};
-  const {L,H}=S,c=cols(g),F=FONTS[g.f]||FONTS.bc,lay=(k,sc,rot,op,z,i)=>{if(!k||k==='tinta')return '';
+  const {L,H}=S,c=cols(g),F=fontOf(g.f),lay=(k,sc,rot,op,z,i)=>{if(!k||k==='tinta')return '';
     const zs={av:[[0,.34]],ce:[[.33,.34]],di:[[.66,.34]],es:[[0,.22],[.78,.22]]}[z],q=`${id}z${i}`,t=`translate(${L/2} 0) rotate(${rot}) scale(${sc/100*(g.fl?-1:1)} ${sc/100}) translate(${-L/2} 0)`;
     return `${zs?`<clipPath id="${q}">${zs.map(([a,b])=>`<rect x="${L*a}" y="${-H}" width="${L*b}" height="${2*H}"/>`).join('')}</clipPath>`:''}<g ${zs?`clip-path="url(#${q})"`:''} opacity="${op/100}"><g transform="${t}">${pattern(k,L,H,i?Object.assign(j=>c(j+1),{n:c.n,a:c.a}):c,id+i)}</g></g>`};
   const co=(G&&!o.co?G.co.name:o.co||'').toUpperCase(),nm=m.name.toUpperCase(),tc=esc(g.txt),out=esc(g.to||g.c1);
@@ -74,7 +70,7 @@ function art(m,S,id,o={}){
     if(key&&g.mode==='rip'){const w=t.length*F[2]*fs+fs*1.2,n=Math.min(40,Math.ceil(L/w)+1);return Array.from({length:n},(_,i)=>at(w*(i+.3),Y)).join('')}
     return at(x/100*L,Y,g.mode==='ver'?-90:0)};
   const lk=g.lk||(G&&!o.logo?G.co.logo:o.logo),lc=esc(g.lc||g.txt),bad={cer:'<circle r="62"/>',scu:'<path d="M-56-60H56V8Q50 50 0 72Q-50 50-56 8z"/>',qua:'<rect x="-60" y="-56" width="120" height="112" rx="14"/>'}[g.lb];
-  const im=lk==='img'&&g.img,lo=g.lk==='no'?'':Array.from({length:g.ln||1},(_,i)=>`<g transform="translate(${((g.lx+i*(S.k==='boot'?20:(g.lz/100)*13))/100*L).toFixed(1)} ${g.ly/100*H}) scale(${(S.lz*g.lz/100).toFixed(3)}) rotate(${g.lr})">${bad?`<g fill="${lc}">${bad}</g><g transform="scale(.74)">`:''}${im?`<image href="${esc(g.img)}" x="-60" y="-60" width="120" height="120"/>`:logo(lk==='img'?'m':lk,bad?esc(g.c1):lc)}${bad?'</g>':''}</g>`).join('');
+  const im=lk==='img'&&g.img,lo=g.lk==='no'?'':Array.from({length:g.ln||1},(_,i)=>`<g transform="translate(${((g.lx+i*(S.k==='boot'?20:(g.lz/100)*13))/100*L).toFixed(1)} ${g.ly/100*H}) scale(${(S.lz*g.lz/100).toFixed(3)}) rotate(${g.lr})">${bad?`<g fill="${lc}">${bad}</g><g transform="scale(.74)">`:''}${im?`<image href="${esc(g.img)}" x="-60" y="-60" width="120" height="120"/>`:logo(lk==='img'?'m':lk,bad?esc(g.c1):lc,co,g.f)}${bad?'</g>':''}</g>`).join('');
   return `<rect y="${-H}" width="${L}" height="${2*H}" fill="${esc(g.c1)}"/>${o.under||''}${lay(g.pat,g.ps,g.pr,g.po,g.pz,0)}${lay(g.p2,g.ps,g.pr,g.o2,g.z2,1)}${(g.st||[]).map(t=>mark(t,L)).join('')}
   ${o.text===0?'':`<g font-family="'${F[0]}','Barlow Condensed',sans-serif" ${F[1]} fill="${tc}" stroke="${out}" stroke-linejoin="round" paint-order="stroke">${g.sb?text(co,g.bx,g.by,g.bs,1):''}${g.sm?text(nm,g.mx,g.my,g.mz):''}</g>${lo}`}`;
 }
@@ -92,11 +88,6 @@ function skiG(s,o={}){
 }
 /* Scala fissa: uno sci più corto si vede più corto */
 const boxL=m=>{const k=kind(m);return k==='pole'?(m.seg==='pjr'||m.seg==='pfs'?1250:1560):m.seg==='jr'?1560:m.seg==='sp'||m.seg==='gs'?2230:2000};
-function skiPair(s){
-  const S=space(s),d=S.d,L=S.L,W=Math.max(boxL(s),L+20),h=Math.max(d.tip,d.tail)*KW,y=h*.5+58,gap=h+18,g=s.gfx,[xt,xw,xe]=shapeX(L,s),R=dims({...s,...PRE[s.seg]},refLen(s)),col='var(--ink)';
-  const dim=(x,v,n)=>`<g stroke="${col}" stroke-width="2.5"><path d="M${x} ${y-v*KW/2-10}V${y-h/2-22}M${x-9} ${y-v*KW/2-4}h18"/></g><text x="${x}" y="${y-h/2-30}" text-anchor="middle" font-size="30" font-weight="700" fill="${col}">${n} ${nf1(v)} mm</text>`;
-  return `<svg class="big3" viewBox="-14 0 ${W+28} ${y+gap+h/2+12}" role="img" aria-label="Vista dall'alto di ${esc(s.name)}, larghezze ingrandite"><g transform="translate(0 ${y})">${skiG(s)}</g><g transform="translate(0 ${y+gap})">${skiG(s,{inv:g.mir==='inv',text:1,flip:g.mir==='spe'})}</g>${dim(xt+(xt<150?70:0),d.tip,'Punta')}${dim(xw,d.waist,'Centro')}${dim(xe-90,d.tail,'Coda')}</svg>`;
-}
 const nf1=v=>(+v).toLocaleString('it-IT',{maximumFractionDigits:1});
 /* Sagoma tecnica: larghezze ×4, tratteggio = misure tipiche della categoria */
 function shapeSvg(s){
@@ -111,7 +102,7 @@ function sizesSvg(s){
   let y=6;return `<svg viewBox="-10 0 ${W} ${l.reduce((a,x)=>{const d=dims(s,x);return a+Math.max(d.tip,d.tail)*1.3+16},14)}" role="img" aria-label="Lunghezze in scala">${l.map(x=>{const d=dims(s,x),h=Math.max(d.tip,d.tail)*1.3,o=`<g transform="translate(0 ${y+h/2})"><path d="${outline(d,s,1.3)}" fill="${esc(s.gfx.c1)}" stroke="var(--ink)" stroke-width="3"/><text x="${x*10+22}" y="14" font-size="42" font-weight="700" fill="var(--ink)">${x} cm</text></g>`;y+=h+16;return o}).join('')}</svg>`;
 }
 /* Soletta vista da sotto */
-function baseSvg(s){const S=space(s),d=S.d,L=S.L,p=outline(d,s),id='b'+(++uid),h=Math.max(d.tip,d.tail)*KW+14,g=s.gfx,F=FONTS[g.f]||FONTS.bc,co=(G?G.co.name:'').toUpperCase(),fs=Math.min(d.waist*KW*.8,L*.62/(co.length*F[2]+.1));
+function baseSvg(s){const S=space(s),d=S.d,L=S.L,p=outline(d,s),id='b'+(++uid),h=Math.max(d.tip,d.tail)*KW+14,g=s.gfx,F=fontOf(g.f),co=(G?G.co.name:'').toUpperCase(),fs=Math.min(d.waist*KW*.8,L*.62/(co.length*F[2]+.1));
   return `<svg viewBox="-10 ${-h/2} ${boxL(s)+20} ${h}" role="img" aria-label="Soletta"><clipPath id="${id}"><path d="${p}"/></clipPath><path d="${p}" fill="${esc(g.cb)}"/><g clip-path="url(#${id})"><path d="M${L*.12} 0H${L}" stroke="#000" stroke-opacity=".35" stroke-width="12"/><text x="${L*.52}" y="${fs*.35}" text-anchor="middle" font-family="'${F[0]}',sans-serif" ${F[1]} font-size="${fs}" fill="${esc(g.c2)}" stroke="${esc(g.cb)}" stroke-width="${fs*.1}" paint-order="stroke">${esc(co)}</text></g><path d="${p}" fill="none" stroke="#9aa4ab" stroke-width="7"/></svg>`}
 /* Profilo laterale, altezza esagerata per leggere ponte e rocker */
 function sideSvg(s){
@@ -180,7 +171,6 @@ function flexSvg(m){
 }
 /* Numero più grande, scarpone più grande */
 const bootScale=m=>bsl(refLen(m))/bsl(26.5);
-function bootStage(m){const k=bootScale(m),g=m.gfx;return `<svg class="big3 boot" viewBox="0 -330 1180 650" role="img" aria-label="Scarpone ${esc(m.name)} visto di lato"><path d="M0 306H1180V320H0z" fill="var(--snow)"/><g transform="translate(30 ${302-302*k}) scale(${k})">${bootG(m)}</g><g transform="translate(600 ${302-302*k}) scale(${k})">${bootG(m,{inv:g.mir==='inv'})}</g></svg>`}
 
 /* ---- Bastoncino: impugnatura a sinistra ---- */
 const bend=(m,L)=>m.p_sha==='gs'?x=>x<L*.3?0:-34*Math.sin(Math.PI*Math.pow((x-L*.3)/(L*.7),.9))*(L/1200):m.p_sha==='dh'?x=>x<L*.22?0:(-62*Math.sin(Math.PI*(x-L*.22)/(L*.78))+16*Math.sin(2*Math.PI*(x-L*.22)/(L*.78)))*(L/1200):()=>0;
@@ -201,7 +191,6 @@ function poleG(m,o={}){
   return `<g>${m.p_gua==='hand'?`<path d="M-12 -44C-70 -150 60 -176 170 -122L196 -36" fill="none" stroke="#1a1d20" stroke-width="28" stroke-linecap="round"/><path d="M-12 -44C-70 -150 60 -176 170 -122L196 -36" fill="none" stroke="${esc(g.c2)}" stroke-width="16" stroke-linecap="round"/>`:''}${body}
   <path d="M${L-48} ${f(L-48)-H*.62}L${L-14} ${f(L-20)-7}L${L} ${f(L)}L${L-14} ${f(L-20)+7}L${L-48} ${f(L-48)+H*.62}z" fill="${m.p_tip==='st'?'#9aa4ab':'#4a5157'}" ${ln}/>${m.p_tip==='fx'?`<rect x="${L-64}" y="${f(L-60)-H*.66}" width="20" height="${H*1.32}" fill="#ffe14a"/>`:''}${bas}${m.p_adj==='t2'?j(L*.5):m.p_adj==='t3'?j(L*.5)+j(L*.75):m.p_adj==='fo'?[.4,.68].map(q=>`<rect x="${L*q-16}" y="${f(L*q)-H-5}" width="32" height="${2*H+10}" rx="4" fill="#1a1d20" ${ln}/>`).join(''):''}${strap}${grip}</g>`;
 }
-function polePair(m){const S=space(m),W=Math.max(boxL(m),S.L+60),hd=m.p_gua==='hand'?165:m.p_sha==='dh'?100:70,R=Math.max(60,P('p_bas',m.p_bas).r*1.9),gp=Math.max(R*2+18,m.p_gua==='hand'?250:m.p_str==='no'?120:165);return `<svg class="big3" viewBox="-60 0 ${W+90} ${hd+gp+175}" role="img" aria-label="Bastoncini ${esc(m.name)}"><g transform="translate(0 ${hd})">${poleG(m)}</g><g transform="translate(0 ${hd+gp})">${poleG(m,{inv:m.gfx.mir==='inv'})}</g></svg>`}
 /* Sezione dell'asta: diametro e spessore in scala 12:1 */
 function tubeSvg(m){
   const r=m.dia*4.2,t={a5:1.35,a7:1.15,fg:1.9,hy:1.3,cf:1.5,ti:.95}[m.p_mat]*7,c={a5:'#b9c3cc',a7:'#8f9ba5',fg:'#d8e6de',hy:'#8f9ba5',cf:'#23272b',ti:'#c9b9a2'}[m.p_mat],ti=m.dia*KP;
@@ -212,7 +201,6 @@ function basketSvg(m){const b=P('p_bas',m.p_bas),r=b.r*1.45;return `<svg viewBox
 
 /* ---- Viste comuni ---- */
 const prodG=(m,o)=>({ski:skiG,boot:bootG,pole:poleG})[kind(m)](m,o);
-const prodStage=m=>({ski:skiPair,boot:bootStage,pole:polePair})[kind(m)](m);
 const VIEWS={ski:m=>[['Di lato',sideSvg(m)],['Sezione',crossSvg(m)],['Soletta',baseSvg(m)]],boot:m=>[['Pianta',lastSvg(m)],['Risposta alla spinta',flexSvg(m)]],pole:m=>[['Asta',tubeSvg(m)],['Rotella',basketSvg(m)]]};
 function thumb(m){const k=kind(m);if(k==='boot')return `<svg class="tb" viewBox="20 -330 460 650" role="img" aria-label="${esc(m.name)}">${bootG(m)}</svg>`;
   const S=space(m);if(k==='ski'){const h=S.H*2+14;return `<svg class="tl" viewBox="-10 ${-h/2} ${boxL(m)+20} ${h}" role="img" aria-label="${esc(m.name)}">${skiG(m)}</svg>`}

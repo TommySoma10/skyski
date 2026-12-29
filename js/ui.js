@@ -2,7 +2,7 @@
 {
 const $=s=>document.querySelector(s), KEY='builtski-1', nf=(x,d=0)=>(+x||0).toLocaleString('it-IT',{useGrouping:'always',maximumFractionDigits:d,minimumFractionDigits:d}), eu=x=>nf(Math.round(x))+'\u00a0€', keu=x=>Math.abs(x)>=1e6?nf(x/1e6,2)+'\u00a0M€':eu(x), pc=(x,d=0)=>nf(x*100,d)+'%', v1=x=>nf(x,1);
 let U={dg:'l',tab:'sede',mid:0,step:'idea',kd:'ski',seg:'pi',cmp:-1,gx:'col',tool:'p',tc:'#111111',tw:14,ts:'stella',mir:0,view:0,mz:'ap',tk:'shop',tm:0,tr:'',tz:'',tn:15,sk:'r',sr:'',sq:'',pg:1,sl:0,sy:1,ft:'sin',zp:0,cme:0,sr2:'',sz2:'',la:2e5,lt:'mutuo',ak:''};
-let NEW={name:'Nevaio',color:'#d8232a',logo:'m',hq:'it',diff:'atelier',focus:'ski',sc:''};
+let NEW={name:'Nevaio',color:'#d8232a',logo:'m',f:'bc',hq:'it',diff:'atelier',focus:'ski',sc:''};
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 const mixW=(h,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*(1-k)+255*k).toString(16).padStart(2,'0')).join('');
 function paint(c){const r=document.documentElement.style;r.setProperty('--b',c);r.setProperty('--b2',mixW(c,.45));r.setProperty('--bt',lum(c)>.36?'#14181b':'#fff')}
@@ -24,7 +24,10 @@ const poor=c=>G.cash<c?'Cassa insufficiente':'';
 const CONT={Alpi:['it','at','fr','ch','de','si'],Europa:keys(REG).filter(r=>REG[r].bloc==='eu'||['gb','rs','ba','me','mk','ua'].includes(r)),Americhe:['us','ca','cl','ar'],'Asia e Medio Oriente':['jp','kr','cn','ge','am','az','kz','kg','uz','ir','lb','in','tr'],'Oceania e Africa':['au','nz','ma']};
 
 /* Avvio */
-const heroM=(seg,name,o)=>({...PRE[seg],seg,name,shape:'round',lens:{[{pi:174,bpi:26.5,ppi:120}[seg]]:0},fl:{120:1},gfx:{...GF0,...GFK[SEG[seg].k],c1:'#ffffff',c2:NEW.color,c3:'#14181b',txt:'#14181b',pat:'vette',...o}});
+const heroM=(seg,name,o)=>({...PRE[seg],seg,name,shape:'round',lens:{[{pi:174,bpi:26.5,ppi:120}[seg]]:0},fl:{120:1},gfx:{...GF0,...GFK[SEG[seg].k],c1:'#ffffff',c2:NEW.color,c3:'#14181b',txt:'#14181b',pat:'vette',f:NEW.f,...o}});
+/* Scelta di simbolo e carattere: la stessa per azienda e prodotti. a è l'azione, k la proprietà */
+const logoUI=(cur,a,k,n,f,first='',last='')=>`${first}${LOGOG.map(([t,d],i)=>`<div class="stackv" style="gap:6px"><small class="mut">${t}</small><div class="row" style="gap:8px">${keys(d).map(q=>`<button class="opt lg" data-a="${a}" ${k?`data-k="${k}"`:''} data-v="${q}" aria-label="${d[q]}" title="${d[q]}" aria-pressed="${cur===q}"><svg viewBox="-52 -52 104 104">${logo(q,'currentColor',n,f)}</svg></button>`).join('')}${i===LOGOG.length-1?last:''}</div></div>`).join('')}`;
+const fontUI=(cur,a,k,n)=>FONTG.map(([t,l])=>`<div class="stackv" style="gap:6px"><small class="mut">${t}</small><div class="chips">${l.map(f=>`<button class="chip fnt" data-a="${a}" ${k?`data-k="${k}"`:''} data-v="${f}" aria-pressed="${cur===f}"><span style="${esc(fontCss(f))};font-size:${clamp(190/((n||'BuiltSki').slice(0,12).length*FONTS[f][2]),11,21).toFixed(1)}px">${esc((n||'BuiltSki').slice(0,12).toUpperCase())}</span><small>${FONTS[f][0]}</small></button>`).join('')}</div></div>`).join('');
 const hero=()=>{const o={co:NEW.name||'BuiltSki',logo:NEW.logo};return `<svg class="hero" viewBox="-10 0 1980 640" aria-hidden="true"><g transform="translate(0 110)">${skiG(heroM('pi','Prima neve'),o)}</g><g transform="translate(20 330)">${skiG(heroM('pi','Prima neve',{c1:NEW.color,c2:'#ffffff',txt:'#ffffff',pat:'chev'}),o)}</g><g transform="translate(30 520)">${poleG(heroM('ppi','Ritmo',{c1:NEW.color,c2:'#ffffff',txt:'#ffffff',pat:'bande'}),o)}</g><g transform="translate(1500 330)">${bootG(heroM('bpi','Presa',{pat:'diag',c1:'#ffffff'}),o)}</g></svg>`};
 function vStart(){
   const h=HQ[NEW.hq],R=REG[NEW.hq];
@@ -32,9 +35,10 @@ function vStart(){
   <div id="hero">${hero()}</div>
   <div class="form"><div class="g2 eq"><div class="stackv"><div><label for="n-name">Nome dell'azienda</label><input type="text" id="n-name" maxlength="18" value="${esc(NEW.name)}"></div>
   <div class="row"><label for="n-col">Colore del marchio</label><input type="color" id="n-col" value="${NEW.color}">${['#d8232a','#0a4fd0','#00805a','#ffcf0a','#14181b','#e2559b'].map(c=>`<button class="sw" style="background:${c}" data-a="ncol" data-v="${c}" aria-label="Colore ${c}" aria-pressed="${c===NEW.color}"></button>`).join('')}</div></div>
-  <div class="stackv"><b>Logo</b><div class="row">${keys(LOGOS).map((k,i)=>`<button class="opt lg" data-a="nlogo" data-v="${k}" aria-label="Logo ${i+1}" aria-pressed="${k===NEW.logo}"><svg viewBox="-52 -52 104 104">${logo(k,'currentColor')}</svg></button>`).join('')}</div></div></div>
-  <div class="g2 eq"><div class="stackv"><div><label for="n-hq">Paese della fabbrica</label><select id="n-hq">${keys(HQ).map(k=>opt(k,`${REG[k].n}, ${h&&HQ[k].n}`,NEW.hq)).join('')}</select></div></div>
-  <div class="pan"><b>${h.n}, ${R.n}</b><p>${h.d}</p><small class="mut">Salari ×${nf(h.wage,2)}, qualità ${h.q<0?'−':'+'}${Math.abs(h.q)}${keys(h.b).map(k=>`, ${KIND[k].n.toLowerCase()} +${h.b[k]}`).join('')}. Imposte sugli utili ${pc(R.tax)}, IVA ${pc(R.vat,R.vat*100%1?1:0)}. Mercato interno: ${pc(R.s,1)} del totale.</small></div></div>
+  <div class="stackv"><div><label for="n-hq">Paese della fabbrica</label><select id="n-hq">${keys(HQ).map(k=>opt(k,`${REG[k].n}, ${h&&HQ[k].n}`,NEW.hq)).join('')}</select></div></div></div>
+  <div class="stackv"><b>Logo</b>${logoUI(NEW.logo,'nlogo','',NEW.name,NEW.f)}</div>
+  <div class="stackv"><b>Carattere del nome</b>${fontUI(NEW.f,'nfont','',NEW.name)}</div>
+  <div class="pan"><b>${h.n}, ${R.n}</b><p>${h.d}</p><small class="mut">Salari ×${nf(h.wage,2)}, qualità ${h.q<0?'−':'+'}${Math.abs(h.q)}${keys(h.b).map(k=>`, ${KIND[k].n.toLowerCase()} +${h.b[k]}`).join('')}. Imposte sugli utili ${pc(R.tax)}, IVA ${pc(R.vat,R.vat*100%1?1:0)}. Mercato interno: ${pc(R.s,1)} del totale.</small></div>
   <div class="stackv"><b>Primo prodotto</b><div class="opts">${[['ski','Sci','Il prodotto simbolo: margini buoni, macchinari per anime e presse.'],['boot','Scarponi','Pochi concorrenti forti, stampi costosi per ogni numero.'],['pole','Bastoncini','Fabbrica economica, ma si guadagna solo con i grandi volumi.']].map(([k,n,d])=>`<button class="opt" data-a="nfocus" data-v="${k}" aria-pressed="${k===NEW.focus}"><b>${n}</b><small>${d}</small></button>`).join('')}</div><small class="mut">Decide i macchinari iniziali. Gli altri prodotti si aggiungono quando vuoi.</small></div>
   <div class="stackv"><b>Come giochi</b><div class="opts"><button class="opt" data-a="nsc" data-v="" aria-pressed="${!NEW.sc}"><b>Partita libera</b><small>Nessuna scadenza: decidi tu dove arrivare.</small></button>${keys(SCN).map(k=>`<button class="opt" data-a="nsc" data-v="${k}" aria-pressed="${NEW.sc===k}"><b>${SCN[k].n}</b><small>${SCN[k].d}</small><i>Entro ${dateS(SCN[k].end-1).toLowerCase()}, parti da ${DIFF[SCN[k].diff].n.toLowerCase()}</i></button>`).join('')}</div></div>
   ${NEW.sc?'':`<div class="stackv"><b>Da dove parti</b><div class="opts">${keys(DIFF).map(k=>`<button class="opt" data-a="ndiff" data-v="${k}" aria-pressed="${k===NEW.diff}"><b>${DIFF[k].n}</b><small>${DIFF[k].d}</small></button>`).join('')}</div></div>`}
@@ -43,7 +47,7 @@ function vStart(){
 
 /* Testata */
 const TABS={sede:'Sede',atelier:'Atelier',coll:'Collezione',prove:'Prove',fab:'Fabbrica',merc:'Mercati',spon:'Sponsor',gare:'Gare',ric:'Ricerca',conc:'Concorrenti',acq:'Acquisizioni',fin:'Finanza'};
-const head=()=>`<header><div class="w"><div class="top"><div class="co big"><svg viewBox="-52 -44 104 88">${logo(G.co.logo,'currentColor')}</svg><span>${esc(G.co.name)}</span></div>
+const head=()=>`<header><div class="w"><div class="top"><div class="co big"><svg viewBox="-52 -44 104 88">${logo(G.co.logo,'currentColor',G.co.name,G.co.f)}</svg><span style="${esc(fontCss(G.co.f))}">${esc(G.co.name)}</span></div>
  <div class="kp"><b>${dateS()}</b><small>${FASI[mIdx()]}</small></div><div class="kp"><b>${keu(G.cash)}</b><small>in cassa</small></div>${bt('next','Avanti un mese','1','y',G.over?'Partita finita':'')}${bt('next','3 mesi','3','',G.over?'Partita finita':'').replace('class="bt "','class="bt" style="border-color:currentColor"')}</div>
  <nav aria-label="Reparti">${keys(TABS).map(k=>`<button data-a="tab" data-v="${k}" ${U.tab===k?'aria-current="page"':''}>${TABS[k]}</button>`).join('')}</nav></div></header>`;
 
@@ -99,7 +103,9 @@ function vSede(){
   <section class="stackv"><h2>Da fare</h2>${advice().map(([t,k])=>`<button class="opt" data-a="tab" data-v="${k}"><b>${esc(t)}</b><small>Vai a ${TABS[k]}</small></button>`).join('')||'<p>Tutto sotto controllo. Vai avanti di un mese.</p>'}
   ${h.length>1?`<h3>Cassa, ultimi ${h.length} mesi</h3>${cols2(h,x=>x.cash)}`:''}
   <h3>Traguardi: ${keys(G.goals).filter(k=>GOALS[k]).length} su ${keys(GOALS).length}</h3><div class="chips">${keys(GOALS).map(k=>`<span class="chip" style="cursor:default;min-height:0" aria-pressed="${!!G.goals[k]}">${GOALS[k][0]}</span>`).join('')}</div>
-  <div class="row">${bt('export','Salva o copia la partita')}${bt('reset','Nuova partita')}</div></section></div></main>`;
+  <div class="row">${bt('export','Salva o copia la partita')}${bt('reset','Nuova partita')}</div></section></div>
+  <section class="stackv"><h2>Il tuo marchio</h2><div class="row" style="gap:14px"><svg viewBox="-52 -52 104 104" width="72" height="72" aria-hidden="true" style="flex:none;color:var(--b)">${logo(G.co.logo,'currentColor',G.co.name,G.co.f)}</svg><span style="font-size:38px;line-height:1.2;overflow-wrap:anywhere;${esc(fontCss(G.co.f))}">${esc(G.co.name)}</span></div><div>${bt('brand',U.br?'Chiudi':'Cambia simbolo e carattere')}</div>
+  ${U.br?`<p class="sm mut">Il simbolo cambia subito su tutti i prodotti che usano quello del marchio. Il carattere vale per i prodotti nuovi e per le bozze.</p><h3>Simbolo</h3>${logoUI(G.co.logo,'colog','',G.co.name,G.co.f)}<h3>Carattere</h3>${fontUI(G.co.f||'bc','cofont','',G.co.name)}`:''}</section></main>`;
 }
 
 /* Atelier */
@@ -111,19 +117,29 @@ const locked=m=>m.st!=='bozza', canDraw=m=>!locked(m)||m.regfx;
 function vAtelier(){
   const m=cur();
   if(!m||U.view==='new')return `<main class="w stackv"><h1>Che cosa vuoi costruire?</h1>${kindChips('kd',U.kd)}<div class="opts">${segList(U.kd).map(k=>`<button class="opt" data-a="new" data-v="${k}"><b>${SEG[k].n}</b><small>${SEG[k].d}</small><i>Prezzo medio ${eu(segAvgPrice(k))}, ${nf(SEG[k].mix*100)}% del mercato</i></button>`).join('')}</div></main>`;
-  const mini=!['idea','cost'].includes(U.step)&&!(U.step==='gfx'&&['txt','logo','draw'].includes(U.gx));
-  return `<section class="stage"><div class="w" style="padding-block:18px 0"><div class="row" style="justify-content:space-between"><h1 id="mname">${esc(m.name)}</h1><div class="row"><select id="pick" aria-label="Scegli un prodotto" style="width:auto;max-width:230px">${G.models.map(x=>opt(x.id,`${x.name} (${KIND[kind(x)].n.toLowerCase()}, ${ST[x.st].toLowerCase()})`,m.id)).join('')}</select>${bt('newform','Nuovo prodotto')}</div></div><div id="stage">${stage(m)}</div></div></section>
-  <main class="w stackv"><div class="steps">${STEPS[kind(m)].map(([k,t])=>chip('step',k,t,U.step===k)).join('')}</div>${locked(m)?`<div class="pan row"><span>${ST[m.st]}: il progetto è bloccato${m.regfx?', ma la grafica si può ridisegnare fino a fine mese':''}.</span>${bt('clone','Crea una nuova versione',m.id)}</div>`:''}
-  <div class="g2"><section class="stackv" id="ctl">${mini?`<div class="mini ${U.step==='gfx'?'k':''} ${kind(m)}" id="mini">${miniV(m)}</div>`:''}${stepView(m)}</section><aside><div class="stats pan stackv" id="stats">${stats(m)}</div></aside></div></main>`;
+  const l=STEPS[kind(m)],n=l.findIndex(s=>s[0]===U.step),idea=U.step==='idea',figs=`<div class="figs ${U.step}" id="figs">${figsV(m)}</div>`;
+  return `<main class="w stackv"><div class="row" style="justify-content:space-between"><h1 id="mname">${esc(m.name)}</h1><div class="row"><select id="pick" aria-label="Scegli un prodotto" style="width:auto;max-width:230px">${G.models.map(x=>opt(x.id,`${x.name} (${KIND[kind(x)].n.toLowerCase()}, ${ST[x.st].toLowerCase()})`,m.id)).join('')}</select>${bt('newform','Nuovo prodotto')}</div></div><p id="descr">${descr(m)}</p>
+  <div class="steps">${l.map(([k,t])=>chip('step',k,t,U.step===k)).join('')}</div>${locked(m)?`<div class="pan row"><span>${ST[m.st]}: il progetto è bloccato${m.regfx?', ma la grafica si può ridisegnare fino a fine mese':''}.</span>${bt('clone','Crea una nuova versione',m.id)}</div>`:''}
+  <div class="at ${kind(m)}"><div class="side ${dragOn(m)?'mv':''}" id="side">${sideV(m)}</div><section class="stackv" id="ctl">${idea?'':figs}${stepView(m)}${idea?figs:''}<div class="row stepnav">${n?bt('step','Indietro: '+l[n-1][1],l[n-1][0]):''}${l[n+1]?bt('step','Avanti: '+l[n+1][1],l[n+1][0],'p'):''}</div></section><aside><div class="stats pan stackv" id="stats">${stats(m)}</div></aside></div></main>`;
 }
-const miniV=m=>U.step==='geo'&&kind(m)==='ski'?shapeSvg(m):thumb(m);
+/* Il prodotto sempre in vista, in verticale di fianco ai comandi. Nelle schede Scritte, Logo e Disegno si tocca direttamente */
+const dragOn=m=>U.step==='gfx'&&['txt','logo','draw'].includes(U.gx)&&canDraw(m);
+function sides(m){
+  const k=kind(m),inv=m.gfx.mir==='inv';
+  if(k==='boot')return [{vb:'20 -330 460 650',g:`<g class="rot">${bootG(m)}</g>`},...(inv?[{vb:'20 -330 460 650',g:`<g class="rot">${bootG(m,{inv})}</g>`}]:[])];
+  const S=space(m),L=Math.max(boxL(m),S.L+30),h=S.H*2+14,t=m.p_gua==='hand'?170:m.p_sha==='dh'?100:62,vb=k==='ski'?`${-h/2} -10 ${h} ${L+20}`:`-165 -60 ${165+t} ${L+80}`,f=k==='ski'?skiG:poleG;
+  return [{vb,g:`<g class="rot" transform="rotate(90)">${f(m)}</g>`},{vb,g:`<g class="rot" transform="rotate(90)">${f(m,{inv})}</g>`}];
+}
+const sideV=m=>sides(m).map((c,i)=>`<svg class="${dragOn(m)?'draw':''}" data-half="s${i}" viewBox="${c.vb}" role="img" aria-label="${esc(m.name)}${i?', il secondo del paio':''}">${c.g}</svg>`).join('');
+/* In ogni passo solo il disegno tecnico che serve lì; nell'idea ci sono tutti */
+const FIG={ski:{idea:[0,1,2],geo:['s',0],cos:[1],sol:[2],att:[0]},boot:{idea:[0,1],geo:[0],flex:[1]},pole:{idea:[0,1],geo:[0],rot:[1]}};
+const figsV=m=>{const k=kind(m),l=FIG[k][U.step];if(!l)return '';const V=VIEWS[k](m);return l.map(i=>i==='s'?['Sagoma',shapeSvg(m)]:V[i]).map(([t,s])=>`<figure><figcaption>${t}</figcaption>${s}</figure>`).join('')};
 function descr(m){
   const k=kind(m),p=perf(m,{own:1});
-  if(k==='ski'){const d=p.d;return `<b>${d.L} cm</b>, ${v1(d.tip)} / ${v1(d.waist)} / ${v1(d.tail)} mm, raggio <b>${v1(d.R)} m</b>, circa ${nf(Math.round(p.g/10)*10)} g per sci senza attacco. Larghezze ingrandite per leggere ogni millimetro.`}
+  if(k==='ski'){const d=p.d;return `<b>${d.L} cm</b>, ${v1(d.tip)} / ${v1(d.waist)} / ${v1(d.tail)} mm, raggio <b>${v1(d.R)} m</b>, circa ${nf(Math.round(p.g/10)*10)} g per sci senza attacco. Nel disegno le larghezze sono ingrandite.`}
   if(k==='boot')return `<b>Flex ${flexOf(m).join(', ')}</b>, pianta <b>${vols(m).map(v=>v+' '+m.vol[v]+' mm').join(', ')}</b>, inclinazione ${m.lean}°, suola da ${bsl(refLen(m))} mm nel numero ${v1(refLen(m))}, circa ${nf(Math.round(p.g/10)*10)} g l'uno.`;
   return `<b>${lensOf(m).join(', ')} cm</b>, asta da <b>${v1(m.dia)} mm</b>, circa ${nf(Math.round(p.g/5)*5)} g al paio. Diametro ingrandito nel disegno.`;
 }
-const stage=m=>`${prodStage(m)}<div class="views">${VIEWS[kind(m)](m).map(([t,s])=>`<figure><figcaption>${t}</figcaption>${s}</figure>`).join('')}</div><p class="sm" style="padding-bottom:12px">${descr(m)}</p>`;
 const voteBox=m=>{const v=vote(m),e=estVote(m);return v?`<span class="big" style="font-size:52px">${v1(v)}</span> <b>su 10</b><br><span class="mut">Voto dopo le prove, ${nf(Math.round(m.vn))} giudizi pesati</span>`:`<span class="big" style="font-size:44px">${v1(clamp(e-.6,1,10))}–${v1(clamp(e+.6,1,10))}</span> <b>su 10</b><br><span class="mut">Stima dei progettisti. Il voto vero arriva dalle prove.</span>`};
 const laborC=m=>wage('op')/PROD*labor(m);
 function stats(m){
@@ -181,12 +197,13 @@ function gfxView(m){
   if(gx==='pat')return nav+`<div class="opts" style="grid-template-columns:repeat(auto-fill,minmax(118px,1fr))">${keys(PATS).map(q=>`<button class="opt" data-a="pat" data-v="${q}" aria-pressed="${g.pat===q}"><svg viewBox="0 -90 420 180" style="width:100%;border-radius:4px"><rect y="-90" width="420" height="180" fill="${g.c1}"/>${pattern(q,420,90,cols(g),'t'+q)}</svg><b class="sm">${PATS[q]}</b></button>`).join('')}</div>
    ${two(gr('ps','Grandezza',g,60,260,5)+gr('pr','Rotazione',g,-90,90,5,v=>v+'°')+gr('po','Intensità',g,10,100,5)+gsel('pz','Dove',Z,g))}${gchk('fl','Capovolgi il motivo',g)}
    <h3>Secondo motivo, sopra il primo</h3>${two(gsel('p2','Motivo',[['','Nessuno'],...keys(PATS).filter(q=>q!=='tinta').map(q=>[q,PATS[q]])],g)+gsel('z2','Dove',Z,g)+gr('o2','Intensità',g,10,100,5))}`;
-  if(gx==='txt')return nav+`${dragUI(m)}<h3>Carattere</h3><div class="chips">${keys(FONTS).map(f=>`<button class="chip" data-a="gset" data-k="f" data-v="${f}" aria-pressed="${g.f===f}" style="font-family:'${FONTS[f][0]}'">${esc(G.co.name.slice(0,10))}</button>`).join('')}</div>
+  if(gx==='txt')return nav+`${dragUI(m)}<h3>Carattere</h3>${fontUI(g.f,'gset','f',G.co.name)}
    <div class="row">${col('txt','Colore',g.txt)}${col('to','Contorno',g.to||g.c1)}</div><div class="stackv" style="gap:9px"><h3>Nome del marchio</h3><div class="chips">${[['una','Una volta'],['rip','Ripetuto'],['ver','In verticale']].map(([v,n])=>`<button class="chip" data-a="gset" data-k="mode" data-v="${v}" aria-pressed="${g.mode===v}">${n}</button>`).join('')}</div>${gchk('sb','Mostra il nome del marchio',g)}${two(gr('bs','Grandezza',g,40,240,5)+gr('bx','Posizione orizzontale',g,0,100,1)+gr('by','Posizione verticale',g,-90,90,1))}</div>
    <div class="stackv" style="gap:9px"><h3>Nome del modello</h3>${gchk('sm','Mostra il nome del modello',g)}${two(gr('mz','Grandezza',g,40,240,5)+gr('mx','Posizione orizzontale',g,0,100,1)+gr('my','Posizione verticale',g,-90,90,1))}</div>`;
-  if(gx==='logo')return nav+`<div class="stackv" style="gap:9px"><h3>Che cosa mostrare</h3><div class="chips">${[['tutto','Simbolo e nomi'],['sim','Solo il simbolo vettoriale'],['nomi','Solo i nomi']].map(([v,n])=>chip('only',v,n,(g.lk==='no'?'nomi':g.sb||g.sm?'tutto':'sim')===v)).join('')}</div></div>${dragUI(m)}<div class="row">${[['','Marchio'],['no','Nessuno']].map(([v,n])=>`<button class="chip" data-a="gset" data-k="lk" data-v="${v}" aria-pressed="${g.lk===v}">${n}</button>`).join('')}${keys(LOGOS).map((q,i)=>`<button class="opt lg" data-a="gset" data-k="lk" data-v="${q}" aria-label="Simbolo ${i+1}" aria-pressed="${g.lk===q}"><svg viewBox="-52 -52 104 104">${logo(q,'currentColor')}</svg></button>`).join('')}${g.img?`<button class="opt lg" data-a="gset" data-k="lk" data-v="img" aria-label="La tua immagine" aria-pressed="${g.lk==='img'}"><img src="${esc(g.img)}" alt="" style="width:100%;height:100%;object-fit:contain"></button>`:''}</div>
+  if(gx==='logo')return nav+`<div class="stackv" style="gap:9px"><h3>Che cosa mostrare</h3><div class="chips">${[['tutto','Simbolo e nomi'],['sim','Solo il simbolo vettoriale'],['nomi','Solo i nomi']].map(([v,n])=>chip('only',v,n,(g.lk==='no'?'nomi':g.sb||g.sm?'tutto':'sim')===v)).join('')}</div></div>${dragUI(m)}<h3>Simbolo</h3><div class="chips">${[['','Quello del marchio'],['no','Nessuno']].map(([v,n])=>`<button class="chip" data-a="gset" data-k="lk" data-v="${v}" aria-pressed="${g.lk===v}">${n}</button>`).join('')}${g.img?`<button class="opt lg" data-a="gset" data-k="lk" data-v="img" aria-label="La tua immagine" aria-pressed="${g.lk==='img'}"><img src="${esc(g.img)}" alt="" style="width:100%;height:100%;object-fit:contain"></button>`:''}</div>${logoUI(g.lk,'gset','lk',G.co.name,g.f)}
+   <h3>Carattere delle scritte e delle iniziali</h3>${fontUI(g.f,'gset','f',G.co.name)}
    <div><label for="g-file">Carica il tuo logo</label><input type="file" id="g-file" accept="image/svg+xml,image/png,image/jpeg,image/webp" style="padding-block:8px;max-width:100%"><small class="mut">SVG o PNG con sfondo trasparente per il risultato migliore. Resta solo in questo browser.</small></div>
-   <div class="row">${col('lc','Colore del logo',g.lc||g.txt)}</div><div class="stackv" style="gap:9px"><h3>Sfondo del logo</h3><div class="chips">${[['no','Nessuno'],['cer','Cerchio'],['scu','Scudo'],['qua','Riquadro']].map(([v,n])=>`<button class="chip" data-a="gset" data-k="lb" data-v="${v}" aria-pressed="${g.lb===v}">${n}</button>`).join('')}</div></div>
+   <div class="row">${col('lc','Colore del logo',g.lc||g.txt)}</div>${k==='boot'?'':`<div class="stackv" style="gap:9px"><h3>Verso del simbolo</h3><div class="chips">${[[-90,`Dritto con ${k==='ski'?'lo sci':'il bastoncino'} in piedi`],[0,'Per il lungo']].map(([v,n])=>`<button class="chip" data-a="gnum" data-k="lr" data-v="${v}" aria-pressed="${+g.lr===v}">${n}</button>`).join('')}</div></div>`}<div class="stackv" style="gap:9px"><h3>Sfondo del logo</h3><div class="chips">${[['no','Nessuno'],['cer','Cerchio'],['scu','Scudo'],['qua','Riquadro']].map(([v,n])=>`<button class="chip" data-a="gset" data-k="lb" data-v="${v}" aria-pressed="${g.lb===v}">${n}</button>`).join('')}</div></div>
    ${two(gr('lz','Grandezza',g,40,300,5)+gr('lr','Rotazione',g,-180,180,5,v=>v+'°')+gr('lx','Posizione orizzontale',g,0,100,1)+gr('ly','Posizione verticale',g,-90,90,1)+gr('ln','Ripetizioni',g,1,7,1,v=>v))}`;
   if(gx==='draw')return nav+`<div class="chips">${chip('tool','p','Pennello',U.tool==='p')}${chip('tool','s','Timbro',U.tool==='s')}${chip('tool','e','Gomma',U.tool==='e')}${k==='boot'?'':chip('mir','','Simmetrico',U.mir)}${bt('undo','Annulla','','',g.st.length?'':'Nessun segno')}${bt('clear','Cancella tutto','','',g.st.length?'':'Nessun segno')}</div>
    ${U.tool==='s'?`<div class="row">${keys(STAMP).map(q=>`<button class="opt lg" data-a="stamp" data-v="${q}" aria-label="${q}" aria-pressed="${U.ts===q}"><svg viewBox="-52 -52 104 104"><path d="${STAMP[q]}" fill="currentColor" fill-rule="evenodd"/></svg></button>`).join('')}</div>`:''}
@@ -198,7 +215,7 @@ function gfxView(m){
    <h3>Colori dei componenti</h3><div class="row" style="gap:14px 22px">${PCOL[k].map(([q,n])=>col(q,n,g[q]||g.c1)).join('')}</div>
    <h3>Palette pronte</h3><div class="row">${PALS.map((p,i)=>`<button class="opt" style="flex-direction:row;gap:0;padding:6px" data-a="pal" data-v="${i}" aria-label="Palette ${i+1}">${p.map(c=>`<span style="background:${c};width:22px;height:32px"></span>`).join('')}</button>`).join('')}</div>`;
 }
-const dragUI=m=>`<div class="stackv" style="gap:9px"><h3>Trascina dove vuoi</h3><div class="chips">${[['l','Simbolo'],['b','Nome del marchio'],['m','Nome del modello']].map(([v,n])=>chip('dg',v,n,U.dg===v)).join('')}</div><div id="cv" class="${kind(m)} mv">${canv(m)}</div><small class="mut">Tocca o trascina sul prodotto per spostare l'elemento scelto. I cursori qui sotto servono per le rifiniture.</small></div>`;
+const dragUI=m=>`<div class="stackv" style="gap:9px"><h3>Che cosa sposti</h3><div class="chips">${[['l','Simbolo'],['b','Nome del marchio'],['m','Nome del modello']].map(([v,n])=>chip('dg',v,n,U.dg===v)).join('')}</div><small class="mut">Tocca o trascina ${kind(m)==='boot'?'sullo scarpone':'direttamente sul prodotto qui a fianco'}. I cursori più sotto servono per le rifiniture.</small></div>`;
 const PALS=[['#0b1d3a','#ff4d2e','#f7f3e8','#ffc52e'],['#f7f3e8','#0b6e4f','#14181b','#ffb400'],['#111111','#c7ff3d','#ffffff','#6d757c'],['#ff5fa2','#19c2d1','#ffffff','#23204f'],['#ffffff','#d8232a','#0a4fd0','#111111'],['#2b1a4f','#ff7a1a','#ffd9a0','#e2559b'],['#c9d6dc','#0e3b57','#ffffff','#ff5a36'],['#ffcf0a','#111111','#ffffff','#d8232a']];
 const canv=m=>canvases(m).map((c,i)=>`<svg class="draw" data-half="${i}" style="margin-bottom:8px" viewBox="${c.vb}">${c.g}</svg>`).join('');
 const TIP={grip:'prova Titanal, lamina race o angolo più chiuso',stab:'serve più rigidità, metallo o un raggio più lungo',agil:'accorcia il raggio o stringi il centro',float:'allarga il centro o aumenta il rocker',ease:'riduci rigidità e metallo',light:'scegli paulonia, carbonio o un attacco più leggero',pop:'frassino, bambù o carbonio danno più ritorno',damp:'aggiungi gomma o inserti viscoelastici',dur:'lamine più robuste o fianchetto dritto',glide:'passa a una soletta sinterizzata migliore'};
@@ -222,7 +239,7 @@ function costView(m){
   ${fb.length?`<div class="stackv" style="gap:6px"><h3>Regole FIS 2026/27</h3>${fb.map(x=>`<p><b class="${x.ok?'good':'bad'}">${FIS[x.e].n}: ${x.ok?'conforme':'non conforme'}</b> ${x.o.join('. ')}</p>`).join('')}</div>`:''}
   ${m.st==='bozza'?`<div class="pan stackv"><p>Prototipo: <b>${eu(protoCost(m))}</b>, ${pr>1?'due mesi':'un mese'}. Poi serviranno ${eu(mouldCost(m))} di stampi per il lancio. Dopo l'ordine il progetto non si modifica più.</p><div class="row">${bt('proto','Ordina il prototipo',m.id,'p',poor(protoCost(m)))}${bt('del','Elimina la bozza',m.id)}</div></div>`:''}`;
 }
-function live2(m){const s=(q,f)=>{const e=$(q);if(e)e.innerHTML=f(m)};s('#stage',stage);s('#mini',miniV);s('#stats',stats)}
+function live2(m){redraw(m);for(const [q,f] of [['#figs',figsV],['#descr',descr],['#stats',stats]]){const e=$(q);if(e)e.innerHTML=f(m)}}
 
 /* Collezione */
 const szN=(m,L)=>v1(+L).replace(',0','')+(kind(m)==='boot'?'':' cm');
@@ -488,14 +505,14 @@ const buy=(k,c,...x)=>G.cash>=c&&(spend(k,c,...x),true), top0=()=>scrollTo(0,0);
 const go=(m,step)=>{U.mid=m.id;U.tab='atelier';U.view=0;if(step)U.step=step;render();top0()};
 const uset=(k,v)=>{U[k]=v;render()};
 const ACT={
-  ncol(v){NEW.color=v;render()},nlogo(v){NEW.logo=v;render()},nfocus(v){NEW.focus=v;render()},ndiff(v){NEW.diff=v;render()},nsc(v){NEW.sc=SCN[v]?v:'';render()},
-  begin(){const n=NEW.name.trim()||'Nevaio';newGame({name:n,color:NEW.color,logo:NEW.logo,hq:NEW.hq,focus:NEW.focus},NEW.diff,NEW.sc);const f=NEW.focus,m=blank({ski:'pi',boot:'bpi',pole:'ppi'}[f],{ski:'Prima neve',boot:'Prima presa',pole:'Primo ritmo'}[f]);if(f==='ski')Object.assign(m.gfx,{pat:'vette',c1:'#ffffff',c2:NEW.color,c3:'#14181b',txt:'#14181b'});G.models.push(m);Object.assign(U,{zp:0,cme:0,sr2:'',sz2:'',bm:'',cv:'mod',qr:'',qg:'',mid:m.id,tab:'sede',view:0,step:'idea',kd:f,seg:m.seg,cmp:-1,tr:'',tz:'',sr:NEW.hq,sq:'',mz:'ap',ft:'sin'});render();top0()},
+  ncol(v){NEW.color=v;render()},nlogo(v){NEW.logo=v;render()},nfont(v){NEW.f=v;render()},brand(){U.br=!U.br;render()},colog(v){G.co.logo=v;render()},cofont(v){const o=G.co.f||'bc';G.co.f=v;for(const m of G.models)if(!locked(m)&&m.gfx.f===o)m.gfx.f=v;render()},nfocus(v){NEW.focus=v;render()},ndiff(v){NEW.diff=v;render()},nsc(v){NEW.sc=SCN[v]?v:'';render()},
+  begin(){const n=NEW.name.trim()||'Nevaio';newGame({name:n,color:NEW.color,logo:NEW.logo,f:NEW.f,hq:NEW.hq,focus:NEW.focus},NEW.diff,NEW.sc);const f=NEW.focus,m=blank({ski:'pi',boot:'bpi',pole:'ppi'}[f],{ski:'Prima neve',boot:'Prima presa',pole:'Primo ritmo'}[f]);if(f==='ski')Object.assign(m.gfx,{pat:'vette',c1:'#ffffff',c2:NEW.color,c3:'#14181b',txt:'#14181b'});G.models.push(m);Object.assign(U,{zp:0,cme:0,sr2:'',sz2:'',bm:'',cv:'mod',qr:'',qg:'',mid:m.id,tab:'sede',view:0,step:'idea',kd:f,seg:m.seg,cmp:-1,tr:'',tz:'',sr:NEW.hq,sq:'',mz:'ap',ft:'sin'});render();top0()},
   tab(v){$('#snack').textContent='';U.tab=v;U.view=0;render();top0()},
   next(v){let n=+v;const seen=new Set(G.news);for(const m of G.models)m.regfx=0;
     U.cmp=-1;while(n-->0&&!G.over){step();if(G.news.some(x=>!seen.has(x)&&x.k==='bad'))break}
     G.news.filter(x=>!seen.has(x)).slice(0,4).reverse().forEach(x=>snack(x.h));if(G.over)U.tab='sede';render()},
   kd(v){uset('kd',v)},new(v){const m=blank(v,KIND[SEG[v].k].one.replace(/^./,c=>c.toUpperCase())+' '+(G.models.filter(m=>kind(m)===SEG[v].k).length+1));G.models.push(m);go(m,'idea')},
-  newform(){U.view='new';render()},step(v){U.step=v;render()},
+  newform(){U.view='new';render()},step(v){U.step=v;render();const a=$('.at'),h=$('header'),o=getComputedStyle(h).position==='sticky'?h.offsetHeight:0,y=a?a.getBoundingClientRect().top-o-12:0;if(y<0)scrollBy(0,y)},
   part(v,k){const m=cur();if(locked(m))return;m[k]=isNaN(v)||v===''?v:+v;render()},
   mseg(v){const m=cur();if(locked(m)||m.seg===v)return;const b=blank(v,m.name);G.nid--;Object.assign(m,b,{id:m.id,gfx:m.gfx,pub:m.pub});render()},
   len(v){const m=cur();if(locked(m))return;if(v in m.lens){if(lensOf(m).length>1)delete m.lens[v]}else m.lens[v]=0;render()},
@@ -504,7 +521,7 @@ const ACT={
   mvol(v){const m=cur();if(!locked(m)){m.last=m.vol[v];render()}},
   ladd(){const m=cur(),[a,b,s]=LR[kind(m)],v=Math.round(+$('#l-new').value/s)*s;if(v>=a&&v<=b){m.lens[v]=0;render()}else snack(`Scegli una misura tra ${a} e ${b} cm`)},
   rauto(v){cur().lens[v]=0;render()},
-  gx(v){uset('gx',v)},pat(v){cur().gfx.pat=v;render()},gset(v,k){cur().gfx[k]=v;if(k==='lk'&&v!=='no'&&U.dg!=='l')U.dg='l';render()},pal(v){const p=PALS[v],g=cur().gfx;Object.assign(g,{c1:p[0],c2:p[1],c3:p[2],x:p.slice(3),txt:lum(p[0])>.4?'#111111':'#ffffff',to:'',lc:''});render()},
+  gx(v){uset('gx',v)},pat(v){cur().gfx.pat=v;render()},gnum(v,k){cur().gfx[k]=+v;render()},gset(v,k){cur().gfx[k]=v;if(k==='lk'&&v!=='no'&&U.dg!=='l')U.dg='l';render()},pal(v){const p=PALS[v],g=cur().gfx;Object.assign(g,{c1:p[0],c2:p[1],c3:p[2],x:p.slice(3),txt:lum(p[0])>.4?'#111111':'#ffffff',to:'',lc:''});render()},
   addc(){const x=cur().gfx.x;if(x.length<5)x.push(TC.find(c=>!x.includes(c)&&c!==cur().gfx.c1&&c!==cur().gfx.c2&&c!==cur().gfx.c3)||'#7a3fd1');render()},delc(v){cur().gfx.x.splice(+v,1);render()},
   only(v){const g=cur().gfx;if(v==='nomi'){g.lk='no';g.sb=g.sm=1}else{if(g.lk==='no')g.lk='';g.sb=g.sm=v==='tutto'?1:0;U.dg='l'}render()},dg(v){const g=cur().gfx;U.dg=v;if(v==='b')g.sb=1;if(v==='m')g.sm=1;if(v==='l'&&g.lk==='no')g.lk='';render()},
   tool(v){uset('tool',v)},mir(){uset('mir',!U.mir)},stamp(v){uset('ts',v)},tcol(v){uset('tc',v)},
@@ -570,7 +587,7 @@ function load(g){G=migrate(g);syncComp();U.mid=0;U.tab='sede';if(!U.sr)U.sr=G.co
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&ACT[b.dataset.a])return ACT[b.dataset.a](b.dataset.v,b.dataset.k);
   if(e.target.id==='map'&&MP){const r=e.target.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,n=MP.reduce((a,p)=>{const d=Math.hypot(p[0]-x,p[1]-y);return d<a[0]?[d,p[2]]:a},[26,null]);if(n[1]){U.sq=n[1][1];U.pg=1;if(U.sk==='s'){const s=SCHOOL.find(s=>s[2]===n[1][0]);U.sq=s?s[1]:''}$('#q-sq').value=U.sq;$('#spl').innerHTML=spList()}}});
-const cvs=m=>{const c=$('#cv');if(c)c.innerHTML=canv(m)};
+const cvs=redraw;
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
   if(t.id==='n-name'){NEW.name=t.value;$('#hero').innerHTML=hero();return}
   if(!G)return;const m=G.models.length&&U.tab==='atelier'?cur():null;
@@ -601,7 +618,7 @@ function upload(f){
   i.onload=()=>{const w=i.naturalWidth||300,h=i.naturalHeight||300,k=280/Math.max(w,h),c=document.createElement('canvas');c.width=c.height=280;c.getContext('2d').drawImage(i,(280-w*k)/2,(280-h*k)/2,w*k,h*k);URL.revokeObjectURL(u);const s=c.toDataURL('image/png');if(s.length>2.4e5)return snack('Immagine troppo complessa: prova con un logo più semplice');const g=cur().gfx;g.img=s;g.lk='img';U.dg='l';snack('Logo caricato: trascinalo dove vuoi');render()};i.src=u}
 /* Disegno a mano libera e trascinamento di logo e testi */
 let D=null;
-const pos=(svg,e)=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()),S=space(cur());return [Math.round(p.x/S.L*1e4)/10,Math.round(p.y*10)/10,S]};
+const pos=(svg,e)=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform((svg.querySelector('.rot')||svg).getScreenCTM().inverse()),S=space(cur());return [Math.round(p.x/S.L*1e4)/10,Math.round(p.y*10)/10,S]};
 function place(m,x,y,S){const g=m.gfx,a=Math.round(clamp(x/10,0,100)*10)/10,b=Math.round(clamp(y/S.H*100,-95,95)),k=U.dg;g[k+'x']=a;g[k+'y']=b;redraw(m);for(const [q,v] of [[k+'x',a],[k+'y',b]]){const r=$('#r-g_'+q);if(r){r.value=v;$('#o-g_'+q).textContent=v+'%'}}}
 document.addEventListener('pointerdown',e=>{const s=e.target.closest('.draw');if(!s||!G)return;const m=cur();if(!canDraw(m))return;e.preventDefault();const [x,y,S]=pos(s,e),st=m.gfx.st,g=Date.now();s.setPointerCapture?.(e.pointerId);
   if(U.gx!=='draw'){D={mv:1,s};place(m,x,y,S);return}
@@ -613,7 +630,7 @@ document.addEventListener('pointermove',e=>{if(!D)return;const m=cur(),s=documen
 for(const v of ['pointerup','pointercancel'])document.addEventListener(v,()=>{if(D){D=null;render()}});
 function erase(m,x,y,S){const q=S.L/1000,n=m.gfx.st.length;m.gfx.st=m.gfx.st.filter(t=>{if(t.k==='s')return Math.hypot((t.x-x)*q,t.y-y)>t.z;for(let i=0;i<t.p.length;i+=2)if(Math.hypot((t.p[i]-x)*q,t.p[i+1]-y)<t.w/2+7)return false;return true});if(m.gfx.st.length!==n)redraw(m)}
 /* Aggiorna solo il contenuto degli SVG: l'elemento con il puntatore catturato resta al suo posto */
-function redraw(m){const c=canvases(m);document.querySelectorAll('.draw').forEach((s,i)=>s.innerHTML=c[i].g);$('#stage').innerHTML=stage(m);const q=$('#mini');if(q)q.innerHTML=miniV(m)}
+function redraw(m){const put=(q,l,p)=>l.forEach((c,i)=>{const s=document.querySelector(`${q} [data-half="${p}${i}"]`);if(s){s.setAttribute('viewBox',c.vb);s.innerHTML=c.g}});put('#side',sides(m),'s');if($('#cv'))put('#cv',canvases(m),'')}
 addEventListener('resize',()=>{if(G&&U.tab==='spon')drawMap()});
 for(const v of ['pointerover','pointerdown'])document.addEventListener(v,e=>{const q=e.target.dataset?.read;if(q)e.target.closest('figure').querySelector('output').textContent=q});
 

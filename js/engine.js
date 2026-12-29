@@ -210,7 +210,7 @@ const GF0={c1:'#d8232a',c2:'#ffffff',c3:'#111111',x:[],pat:'diag',ps:100,pr:0,po
 /* Posizioni di partenza di testi e logo su ogni prodotto */
 const GFK={ski:{},boot:{pat:'sfuma',c3:'#23282c',bx:57,by:67,bs:100,mx:69,my:-9,mz:80,lx:69,ly:-30,cs:'#d9dfe3',cb:'#23282c',ct:'#23282c'},pole:{pat:'bande',bx:38,mx:72,lx:22,lz:85,cs:'#16191b',cb:'#16191b',ct:'#16191b'}};
 function blank(seg,name){
-  const k=SEG[seg].k,B=PRE[seg],m={id:G.nid++,name,seg,pub:'u',...B,lens:Object.fromEntries(keys(SEG[seg].lens).map(L=>[L,0])),st:'bozza',stock:0,av:0,plan:0,out:0,q:0,made:0,sold:0,rev:0,nov:1,due:0,medal:0,vn:0,vs:0,tr:{},gfx:{...GF0,...GFK[k],x:[],st:[],c1:G.co.color}};
+  const k=SEG[seg].k,B=PRE[seg],m={id:G.nid++,name,seg,pub:'u',...B,lens:Object.fromEntries(keys(SEG[seg].lens).map(L=>[L,0])),st:'bozza',stock:0,av:0,plan:0,out:0,q:0,made:0,sold:0,rev:0,nov:1,due:0,medal:0,vn:0,vs:0,tr:{},gfx:{...GF0,...GFK[k],x:[],st:[],c1:G.co.color,f:G.co.f||'bc'}};
   if(k==='ski')m.shape=B.plate==='gs'?'race':'round';
   if(k==='boot'){const f=keys(SEG[seg].fl).map(Number);m.fl=Object.fromEntries(f.map(x=>[x,1]));m.vol={[volOf(m.last)]:m.last}}
   if(seg==='bkd'){m.gfx.ly=-14;m.gfx.my=6;m.gfx.lz=80}
