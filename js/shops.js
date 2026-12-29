@@ -177,7 +177,7 @@ movement/bjr:Explorer Jr,90,99,400,,1,1
 movement/bto:Explorer,100,101,530,,1,1;Explorer W,90,99,530,,1,1;Carbon Pro,120,101,700,,1,0;Free Tour,115,101,630,,1,1;Free Tour W,105,99,630,,1,1;Performance,110,101,590,,1,1;Performance W,100,99,590,,1,1
 phaenom/bfr:FR 01,130,102,750,,0,1
 phaenom/bfs:FS 01,120/110/100,102,650,,0,1;FS 02,130/110/90,100,650,,0,1
-plum/bto:Race 400,120,99,1560,,1,1;Race Pro,120,100,1820,,1,0;Black,120,100,1700,,1,0;Mountain,110,100,1890,,1,0
+plum/bto:Race 400,120,100,1560,,1,0;Race Pro,120,100,1820,,1,0;Black,120,100,1700,,1,0;Mountain,110,100,1890,,1,0
 roxa/bam:R3 Ti IR,130/120/110,99,650,,1,1;R3 Ti W,115/105/95,99,600,,1,1;R/Fit Hike,90,102,500,,0,1;R/Fit Hike W,85,102,450,,0,1
 roxa/bea:R/Fit,120/100/90/80,102,400,,1,1
 roxa/bfs:Element,120/100,99,470,,1,1;Element W,95/85,99,470,,1,1;Trinity W,95,99,430,,0,1
