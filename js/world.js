@@ -108,3 +108,14 @@ const FIRM = {
  nolo:{n:'NoloNeve',t:'Rete di noleggi',c:1700e3,p:150e3,d:'Più richieste di fornitura e prove a metà prezzo.'},
  lab:{n:'Laboratorio Quota 3000',t:'Prove e materiali',c:1100e3,p:70e3,d:'Ricerca più veloce del 25%, qualità +3.'}
 };
+
+/* Negozi di proprietà: v = visite all'anno, st = addetti (stime di gioco) */
+const STK={cit:{n:'Negozio in città',v:19000,rent:4800,st:3,fit:95e3,d:'Aperto tutto l\'anno, vende soprattutto in autunno.'},sta:{n:'Boutique in stazione',v:0,rent:3000,st:2,fit:60e3,d:'In un comprensorio reale: lavora da dicembre a marzo.'},out:{n:'Outlet',v:20000,rent:3200,st:2,fit:40e3,d:'Vende a −38% solo prodotti vecchi o fuori catalogo. Pesa un poco sulla reputazione.'}};
+/* Scenari: end = mese entro cui riuscire, contando da gennaio 2027 */
+const SCN={
+ crisi:{n:'L\'azienda in crisi',diff:'marchio',end:40,d:'Erediti 2,9 milioni di debiti, una gamma vecchia e un magazzino sbagliato. Riporta i conti a posto.'},
+ coppa:{n:'La Coppa in cinque anni',diff:'marchio',end:63,d:'Atleti, sci omologati e punti: vinci la Coppa dei costruttori contro i grandi marchi.'},
+ milione:{n:'Dal garage al milione',diff:'garage',end:52,d:'Parti con una pressa sola e arriva a un milione di ricavi in un anno, senza cedere quote.'},
+ mondo:{n:'Venti paesi',diff:'atelier',end:40,d:'Apri venti paesi e vendi davvero in almeno quindici.'},
+ voti:{n:'Tripla eccellenza',diff:'atelier',end:40,d:'Sci, scarponi e bastoncini in vendita, tutti con voto 8,5 o più nelle prove, e 10.000 paia vendute.'}
+};

@@ -189,16 +189,18 @@ const effPrice=(p,s)=>p+(s.bind==='flat'?170:0);
 const segAvgPrice=seg=>{const k=G?G.t:-1;if(APC.k!==k||APC.g!==G)APC={k,g:G};return APC[seg]||(APC[seg]=sum(CPS[seg],c=>effPrice(cPrice(c),c.s))/CPS[seg].length)};
 
 /* Nuova partita */
-function newGame(co,diff){
+function newGame(co,diff,sc){
+  if(sc&&SCN[sc])diff=SCN[sc].diff;
   const D=DIFF[diff],h=co.hq;
   G={v:2,cv:CV0(),hs:{},qs:[],ct:0,tut:1,co,diff,t:0,cash:D.cash,cap:0,re:0,loans:[],pay:[],assets:[],taxp:0,loss:0,share:1,div:0,rep:50,supp:'eu',matk:1,wh:.6,pt:1,dt:1,hedge:0,ins:{},fx:{},aware:{},dealers:{},open:{[h]:1},models:[],nid:1,mach:{},staff:{op:D.op,eng:D.eng,sales:D.sales,mkt:D.mkt},
-    mk:{},tech:{},res:null,ath:[],pool:[],orders:[],recv:[],hist:[],news:[],comp:{},snow:{n:1,s:1},offers:[],deals:[],goals:{},last:null,cup:{b:{},races:[]},year:{rev:0,cost:0,units:0},years:[],over:0,debt:0,te:[],tr:[],sp:[],firms:{},own:{},bp:{},pend:{}};
+    mk:{},tech:{},res:null,ath:[],pool:[],orders:[],recv:[],hist:[],news:[],comp:{},st:[],ed:[],snow:{n:1,s:1},offers:[],deals:[],goals:{},last:null,cup:{b:{},races:[]},year:{rev:0,cost:0,units:0},years:[],over:0,debt:0,te:[],tr:[],sp:[],firms:{},own:{},bp:{},pend:{}};
   for(const r in REG){G.aware[r]=0;G.dealers[r]=0}for(const k in MKT)G.mk[k]=0;for(const k in MACH)G.mach[k]=diff==='marchio'?D.m[k]:0;
   if(diff!=='marchio'){const f=co.focus||'ski';if(f==='ski')for(const k in D.m)G.mach[k]=D.m[k];else for(const k in MACH)if(MACH[k].k===f)G.mach[k]=1}
   G.aware[h]=D.aw;G.dealers[h]=Math.min(D.dl,Math.round(REG[h].max*.5));
   if(diff==='marchio')for(const r of ['at','de','it','ch'])if(!G.open[r]){G.open[r]=1;G.aware[r]=D.aw*.6;G.dealers[r]=60}
   for(const k in G.mach)if(G.mach[k])G.assets.push({n:MACH[k].n,k,c:G.mach[k]*MACH[k].c*.6,left:96,tot:96,t:'mat'});
   syncComp();G.cap=equity();refreshPool();
+  if(sc&&SCN[sc]){G.sc={id:sc,end:SCN[sc].end,done:0};if(sc==='crisi'){setCrisis();return G}}
   say('Benvenuto nel mercato','A marzo i negozi firmano i preordini per l\'inverno. Hai due mesi per disegnare un prodotto e costruire il prototipo.','good');
   return G;
 }
@@ -266,7 +268,8 @@ function fixed(){
   /* nel garage il primo progettista sei tu: niente stipendio */
   const S=sum(keys(STAFF),k=>Math.max(0,G.staff[k]-(k==='eng'&&G.diff==='garage'?1:0))*wage(k)),m=sum(keys(MACH),k=>G.mach[k]*MACH[k].u),a=sum(G.ath,y=>y.cost/12),mk=sum(Object.values(G.mk),x=>x),rent=(G.diff==='garage'?2500:5000)+m,dl=sum(keys(G.open),r=>G.dealers[r]*9),sp=sum(G.sp,x=>spYear(x)/12);
   const rev=revOf(12)/12,ins=(G.ins.cr?rev*.004+60:0)+(G.ins.sn?rev*.012+250:0)+(G.ins.rc?rev*.004+120:0),it=interest();
-  return {staff:S,rent,ath:a,mk,dl,sp,ins,int:it,tot:S+rent+a+mk+dl+sp+ins+it};
+  const sto=sum(G.st||[],stCost);
+  return {staff:S,rent,ath:a,mk,dl,sp,ins,sto,int:it,tot:S+rent+a+mk+dl+sp+ins+sto+it};
 }
 /* ---- Contabilità per competenza. Attivo = passivo + patrimonio netto, verificato a ogni simulazione ---- */
 let B={cost:{}};
@@ -274,7 +277,7 @@ const X=(k,a)=>{if(a)B.cost[k]=(B.cost[k]||0)+a}, payX=(k,a)=>{G.cash-=a;X(k,a)}
 /* Spese decise dal giocatore tra un mese e l'altro. type: 'mat' o 'imm' = investimento ammortizzato */
 function spend(k,a,type,months,tag){G.cash-=a;if(type)G.assets.push({n:k,k:tag,c:a,left:months,tot:months,t:type});else G.pend[k]=(G.pend[k]||0)+a}
 const pendIn=(k,a)=>{G.pin=G.pin||{};G.pin[k]=(G.pin[k]||0)+a};
-const netA=a=>a.c*a.left/a.tot, stockVal=()=>sum(G.models,m=>m.stock*(m.av||0)), fixNet=t=>sum(G.assets.filter(a=>a.t===t),netA), partVal=()=>sum(Object.values(G.own),o=>o.paid)+sum(Object.values(G.firms),o=>o.paid);
+const netA=a=>a.c*a.left/a.tot, stockVal=()=>sum(G.models,m=>m.stock*(m.av||0))+sum(G.ed||[],e=>e.left*e.av), fixNet=t=>sum(G.assets.filter(a=>a.t===t),netA), partVal=()=>sum(Object.values(G.own),o=>o.paid)+sum(Object.values(G.firms),o=>o.paid);
 const debtTot=()=>sum(G.loans,l=>l.p), payTot=()=>sum(G.pay,p=>p.a), recvTot=()=>sum(G.recv,r=>r.a);
 /* costi e ricavi già pagati ma non ancora nel conto economico del mese */
 const pendNet=()=>sum(Object.values(G.pend||{}),x=>x)-sum(Object.values(G.pin||{}),x=>x);
@@ -301,19 +304,59 @@ function invest(){const v=value()*.1/.9*.93;G.cash+=v;G.cap+=v;G.share*=.9;if(!G
 const buyback=()=>value()*.1*1.08;
 function factoring(){const a=recvTot();G.recv=[];G.cash+=a*.968;G.pend['Sconto fatture']=(G.pend['Sconto fatture']||0)+a*.032;return a*.968}
 
-function addRev(m,r,ch,q,net){const a=q*net,k=kind(m);B.rev+=a;B.units+=q;B.rk[k]+=a;B.uk[k]+=q;B.reg[r]=(B.reg[r]||0)+q;B.rr[r]=(B.rr[r]||0)+a;B.ch[ch]+=a;m.rev+=a;m.ry=(m.ry||0)+a;m.uy=(m.uy||0)+q;m.sold+=q;G.year.units+=q;const w=refWeights(m);m.sz=m.sz||{};for(const L in w)m.sz[L]=(m.sz[L]||0)+q*w[L];return a}
+/* ---- Magazzino per misura: la somma di m.zs è sempre m.stock ---- */
+/* Divide q paia intere secondo i pesi w, senza perderne nessuna */
+function alloc(q,w){const l=keys(w),t=sum(l,k=>w[k]),o={};let c=0,u=Math.random(),a=Math.floor(u);l.forEach((k,i)=>{c+=t?w[k]/t*q:q/l.length;const b=Math.floor((i===l.length-1?q:c)+u);o[k]=b-a;a=b});return o}
+function zfix(m){
+  const l=lensOf(m).map(String),z=m.zs||{};
+  if(!m.zs||Math.abs(sum(Object.values(z),x=>x)-m.stock)>.01||keys(z).some(k=>!l.includes(k)))m.zs=alloc(m.stock,refWeights(m));
+  for(const k of l)m.zs[k]=m.zs[k]||0;return m.zs;
+}
+/* Quello che i clienti cercano davvero quest'anno: si scosta un po' dalle previsioni */
+const wantW=m=>{const w=refWeights(m),z=m.zt||{};for(const L in w)w[L]*=+z[L]||1;return w};
+const newTaste=m=>{m.zt={};for(const L of lensOf(m))m.zt[L]=Math.round(clamp(1+rnd(-.2,.2),.75,1.3)*100)/100;m.zl={};m.zy={}};
+/* Toglie n paia qualsiasi, in proporzione a quello che c'è */
+function takeAny(m,n){const z=zfix(m),o=alloc(n,z);for(const L in o){o[L]=Math.min(o[L],z[L]);z[L]-=o[L]}let r=n-sum(Object.values(o),x=>x);for(const L in z)if(r>0){const x=Math.min(r,z[L]);z[L]-=x;o[L]+=x;r-=x}return o}
+/* Vendita per misura: chi non trova la sua accetta quella vicina con probabilità sw, gli altri rinunciano */
+function takeSize(m,q,sw){
+  const z=zfix(m),l=lensOf(m),w=alloc(q,wantW(m)),o={};m.zl=m.zl||{};
+  l.forEach(L=>{const x=Math.min(w[L]||0,z[L]);o[L]=x;z[L]-=x});
+  l.forEach((L,i)=>{let miss=(w[L]||0)-o[L];if(miss<=0)return;let k=rint(miss*sw);for(const j of [i+1,i-1]){const N=l[j];if(N===undefined||k<=0)continue;const x=Math.min(k,z[N]);z[N]-=x;o[N]+=x;k-=x;miss-=x}if(miss>0)m.zl[L]=(m.zl[L]||0)+miss});
+  return o;
+}
+/* Pesi di produzione: automatici secondo le previsioni, oppure le paia scelte dal giocatore */
+const planW=m=>m.pz&&sum(lensOf(m),L=>+m.pz[L]||0)>0?Object.fromEntries(lensOf(m).map(L=>[L,+m.pz[L]||0])):null;
+function putStock(m,q){
+  const z=zfix(m),p=planW(m);let w=p;
+  if(!w){const r=refWeights(m),t=m.stock+q;w={};for(const L in r)w[L]=Math.max(0,t*r[L]-(z[L]||0));if(!sum(Object.values(w),x=>x))w=r}
+  const a=alloc(q,w);for(const L in a)z[L]=(z[L]||0)+a[L];
+}
+/* Passa dalla divisione automatica a quella manuale e viceversa */
+function sizeMode(m,man){if(!man){delete m.pz;return}m.pz=alloc(m.plan||0,refWeights(m))}
+function setPlan(m,v){m.plan=v;if(m.pz)m.pz=alloc(v,planW(m)||refWeights(m))}
+/* Piano suggerito dalle vendite: quello che si è venduto più quello che è mancato */
+function learnPlan(m){const w={};for(const L of lensOf(m))w[L]=(+(m.zy||{})[L]||0)+(+(m.zl||{})[L]||0);const t=sum(Object.values(w),x=>x);if(t<1)return false;for(const L in w)w[L]+=t*.01;m.pz=alloc(m.plan||0,w);return true}
+
+function addRev(m,r,ch,q,net,by){const a=q*net,k=kind(m);B.rev+=a;B.units+=q;B.rk[k]+=a;B.uk[k]+=q;B.reg[r]=(B.reg[r]||0)+q;B.rr[r]=(B.rr[r]||0)+a;B.ch[ch]+=a;m.rev+=a;m.ry=(m.ry||0)+a;m.uy=(m.uy||0)+q;m.sold+=q;G.year.units+=q;m.sz=m.sz||{};m.zy=m.zy||{};for(const L in by)if(by[L]){m.sz[L]=(m.sz[L]||0)+by[L];m.zy[L]=(m.zy[L]||0)+by[L]}return a}
 function sell(m,q,net,r,ch,later){
-  q=Math.min(q,m.stock);if(q<=0)return 0;const f=REG[r].cur==='EUR'?1:fxr(r),a=addRev(m,r,ch,q,net*f),c=q*(m.av||0);
+  q=Math.min(Math.floor(q),m.stock);if(q<=0)return 0;
+  const by=ch==='nolo'?takeAny(m,q):takeSize(m,q,ch==='shop'?.6:.35);q=sum(Object.values(by),x=>x);if(q<=0)return 0;
+  const f=REG[r].cur==='EUR'?1:fxr(r),a=addRev(m,r,ch,q,net*f,by),c=q*(m.av||0);
   X('Costo del venduto',c);m.cy=(m.cy||0)+c;m.stock-=q;if(!m.stock)m.av=0;
   payX('Trasporti e dazi',q*freight(r,kind(m),net));if(G.hedge&&f!==1)payX('Copertura cambi',a*.006);
   if(later)G.recv.push({t:G.t+later,a});else G.cash+=a;return q;
+}
+function dumpStock(m,L){
+  const z=zfix(m),n=L===undefined?m.stock:z[L]||0,a=n*exVat(m.price)*.34;if(!n)return 0;
+  G.cash+=a;pendIn('Svendite',a);G.pend['Costo del venduto']=(G.pend['Costo del venduto']||0)+n*m.av;m.sold+=n;G.year.units+=n;m.stock-=n;if(L===undefined)m.zs=null;else z[L]=0;if(!m.stock)m.av=0;zfix(m);
+  G.rep=clamp(G.rep-(L===undefined?1:.3),5,100);return a;
 }
 const rint=x=>Math.floor(x)+(Math.random()<x%1?1:0);
 const south=r=>!!REG[r].south, seasonIdx=r=>south(r)?(mIdx()+6)%12:mIdx();
 
 function step(){
   if(G.over)return;
-  const mi=mIdx();B={t:G.t,rev:0,units:0,cost:{},oth:{},reg:{},rr:{},rk:{ski:0,boot:0,pole:0},uk:{ski:0,boot:0,pole:0},ch:{shop:0,on:0,nolo:0},made:0,load:0,lost:0};
+  const mi=mIdx();B={t:G.t,rev:0,units:0,cost:{},oth:{},reg:{},rr:{},rk:{ski:0,boot:0,pole:0},uk:{ski:0,boot:0,pole:0},ch:{shop:0,on:0,nolo:0,sto:0},made:0,load:0,lost:0};
   for(const k in G.pend)X(k,G.pend[k]);for(const k in G.pin||{})income(k,G.pin[k]);G.pend={};G.pin={};
   /* incassi e pagamenti in scadenza */
   let col=0;G.recv=G.recv.filter(r=>r.t<=G.t?(col+=r.a,false):true);if(col){const bad=col*(G.ins.cr?.0012:.009)*rnd(.3,1.7);G.cash+=col-bad;X('Perdite su crediti',bad)}
@@ -325,7 +368,7 @@ function step(){
   if(G.res){G.res.left-=(1+Math.max(0,G.staff.eng-1)*.15)*(owned('lab')?1.25:1);if(G.res.left<=0){const k=G.res.id;G.tech[k]=1;G.res=null;if(k==='bio')G.rep=clamp(G.rep+8,0,100);say('Ricerca completata: '+TECH[k].n,TECH[k].d,'good')}}
   for(const m of G.models)if(m.st==='prototipo'&&--m.due<=0){m.st='pronto';say(`Il prototipo ${m.name} è pronto`,'Fallo provare prima del lancio: i negozi si fidano dei voti.','good')}
   for(const m of G.models)if(m.rn&&--m.rn<=0)renewed(m);
-  for(const m of G.models)if((m.add||[]).length){const ok=m.add.filter(a=>--a.t<=0);m.add=m.add.filter(a=>a.t>0);if(ok.length){ok.forEach(a=>putAdd(m,a.k,a.v));say(`${m.name}: ${ok.map(a=>addName(m,a.k,a.v)).join(', ')} in vendita`,'Gli stampi sono arrivati: da questo mese la fabbrica produce anche queste misure.','good')}}
+  for(const m of G.models)if((m.add||[]).length){const ok=m.add.filter(a=>--a.t<=0);m.add=m.add.filter(a=>a.t>0);if(ok.length){const pw=planW(m);ok.forEach(a=>putAdd(m,a.k,a.v));if(pw){const w=refWeights(m),t=sum(Object.values(pw),x=>x);for(const a of ok)if(a.k==='len')pw[a.v]=w[a.v]*t;m.pz=alloc(m.plan||0,pw)}zfix(m);say(`${m.name}: ${ok.map(a=>addName(m,a.k,a.v)).join(', ')} in vendita`,'Gli stampi sono arrivati: da questo mese la fabbrica produce anche queste misure.','good')}}
   produce();
   if(mi===10||mi===4){const s=mi===4?'s':'n',v=G.snow[s]=rnd(.82,1.14);if(s==='n'||keys(G.open).some(south))say((s==='s'?'Emisfero sud: ':'')+(v>1.03?'grandi nevicate':v<.92?'poca neve':'inverno nella media'),v>1.03?'La domanda sale.':v<.92?'I negozi riordinano meno del solito.':'Domanda in linea con le previsioni.',v>1.03?'good':v<.92?'bad':'info');
     if(s==='n'&&v<.92&&G.ins.sn){const x=revOf(12)*.07;gain('Indennizzo assicurativo',x);say('L\'assicurazione neve paga','Ricevi '+Math.round(x).toLocaleString('it-IT')+' €.','good')}}
@@ -334,21 +377,25 @@ function step(){
   if(mi>=8&&mi<=10)for(const o of G.orders){const m=model(o.m);if(m)o.s+=sell(m,o.q-o.s,o.n||wholesale(o.p,o.r),o.r,'shop',dt)}
   if(mi===11&&G.orders.length){const t=sum(G.orders,o=>o.q),s=sum(G.orders,o=>o.s),f=t?s/t:1;
     if(t){G.rep=clamp(G.rep+(f-.85)*12,5,100);say(f>.97?'Preordini consegnati tutti':`Consegnato il ${Math.round(f*100)}% dei preordini`,f>.85?'I negozianti si fidano di te.':'I negozianti rimasti senza merce non dimenticano: la reputazione cala.',f>.85?'good':'bad')}G.orders=[]}
+  const z0={};for(const m of live())for(const L in m.zl||{})z0[m.id+'|'+L]=m.zl[L];
   const sw=[.2,.08,0,0,0,0,0,0,0,.18,.27,.27],ow=[.18,.1,.05,.02,.01,.01,.01,.02,.06,.12,.19,.23];
   for(const r of keys(G.open)){const si=seasonIdx(r);
     for(const x of demand(r)){
       const pre=south(r)?1.02:x.m.pre===yrSeason()?.5:.7,qs=rint(x.shop*pre*sw[si]*rnd(.85,1.15)),qo=rint(x.on*ow[si]*rnd(.8,1.2));
       const s=sell(x.m,qs,wholesale(x.m.price,r),r,'shop',dt),o=sell(x.m,qo,exVat(x.m.price,r)*(G.tech.fit?1.08:1)-(kind(x.m)==='pole'?6:16),r,'on',0);B.lost+=qs+qo-s-o}}
-  if(B.lost>40)say(`Scaffali vuoti: ${B.lost.toLocaleString('it-IT')} vendite perse`,'La richiesta ha superato il magazzino. Aumenta la produzione prima dell\'autunno.','bad');
+  const hole=live().map(m=>({m,l:keys(m.zl||{}).sort((a,b)=>m.zl[b]-m.zl[a])[0]})).filter(x=>x.l&&x.m.stock>30&&x.m.zl[x.l]-(z0[x.m.id+'|'+x.l]||0)>Math.max(8,B.lost*.15)).sort((a,b)=>b.m.zl[b.l]-a.m.zl[a.l])[0];
+  if(hole)say(`${hole.m.name}: manca la misura ${addName(hole.m,'len',hole.l)}`,`In magazzino ci sono ${hole.m.stock.toLocaleString('it-IT')} paia, ma non quella che cercano. Sistema le misure in Fabbrica.`,'bad');
+  else if(B.lost>40)say(`Scaffali vuoti: ${B.lost.toLocaleString('it-IT')} vendite perse`,'La richiesta ha superato il magazzino. Aumenta la produzione prima dell\'autunno.','bad');
   if(B.units&&(mi>=11||mi<4)){const L=live();let w=0;for(const m of L)w+=B.units/L.length*clamp((78-m.q)*.0016+(55-perf(m).a.dur)*.0008,.002,.12)*unitCost(m).tot*1.3;payX('Garanzie',w)}
-  contracts(mi);sponsors(mi);tests();holdings(mi);
+  contracts(mi);sponsors(mi);tests();holdings(mi);stores(mi);editions(mi);
   /* spese fisse, ammortamenti, rate */
-  const F=fixed();payX('Personale',F.staff);payX('Fabbrica e affitti',F.rent);payX('Pubblicità',F.mk);payX('Squadra corse',F.ath);payX('Rete negozi',F.dl);payX('Sponsorizzazioni',F.sp);payX('Assicurazioni',F.ins);payX('Interessi',F.int);
+  const F=fixed();payX('Personale',F.staff);payX('Fabbrica e affitti',F.rent);payX('Pubblicità',F.mk);payX('Squadra corse',F.ath);payX('Rete negozi',F.dl);payX('Sponsorizzazioni',F.sp);payX('Assicurazioni',F.ins);payX('Negozi di proprietà',F.sto);payX('Interessi',F.int);
   payX('Magazzino',sum(G.models,m=>m.stock*{ski:1.2,boot:.9,pole:.25}[kind(m)]));
   for(const l of G.loans){l.left--;const i=l.p*l.r/12;if(l.b){if(l.left<=0){G.cash-=l.p;l.p=0}}else{const p=Math.min(l.p,l.left<=0?l.p:l.inst-i);G.cash-=p;l.p-=p}}G.loans=G.loans.filter(l=>l.p>1);
   let dep=0;for(const a of G.assets){dep+=a.c/a.tot;a.left--}G.assets=G.assets.filter(a=>a.left>0);X('Ammortamenti',dep);
   /* merce ferma: ogni anno perde valore */
   if(mi===3)for(const m of G.models)if(m.stock&&m.nov<.8){const s=m.stock*m.av*.15;m.av*=.85;X('Svalutazione magazzino',s)}
+  if(mi===3)for(const e of G.ed||[])if(e.left&&G.t-e.t>12){const s=e.left*e.av*.3;e.av*=.7;X('Svalutazione magazzino',s)}
   awareness(mi);race(mi);events(mi);rivals(mi);
   if(mi===3){for(const m of G.models){if(m.st==='vendita'&&Math.max(m.lt,m.rt||0)<G.t-3)m.nov=Math.max(.62,m.nov*.87);for(const r in m.tr||{})m.tr[r]*=.5}refreshPool()}
   B.tot=sum(Object.values(B.cost),x=>x);G.year.rev+=B.rev;G.year.cost+=B.tot;G.re+=B.rev-B.tot;
@@ -367,12 +414,76 @@ function produce(){
   if(G.ct){let im=0;for(const k in KIND){const c=cp.k[k];im+=Math.max(0,c.min-c.need)*{ski:1,boot:.72,pole:.1}[k]}
     const w=Math.min(Math.max(0,cp.op-op),im)*.8;if(w>=1)gain('Lavoro conto terzi',w*CTR)}
   for(const m of L){
-    const mk=(q,qual,c)=>{if(q<=0)return;const n=m.stock+q;m.q=((m.q||qual)*m.stock+qual*q)/n;m.av=((m.av||0)*m.stock+c*q)/n;m.stock=n;m.made+=q;B.made+=q;if(G.pt)G.pay.push({t:G.t+G.pt+1,a:q*c});else G.cash-=q*c};
+    const mk=(q,qual,c)=>{if(q<=0)return;const n=m.stock+q;m.q=((m.q||qual)*m.stock+qual*q)/n;m.av=((m.av||0)*m.stock+c*q)/n;putStock(m,q);m.stock=n;m.made+=q;B.made+=q;if(G.pt)G.pay.push({t:G.t+G.pt+1,a:q*c});else G.cash-=q*c};
     const H=HQ[G.co.hq],base=70+H.q+(H.b[kind(m)]||0)+SUPP[G.supp].q+(G.tech.qc?8:0)+(owned('lab')?3:0)+clamp(G.staff.eng,0,6);
-    mk(Math.floor(m.plan*kk[kind(m)]*ko),clamp(base-(B.load>.95?4:0)+rnd(-3,3),30,99),unitCost(m).tot);
+    mk(Math.floor(m.plan*kk[kind(m)]*ko+1e-6),clamp(base-(B.load>.95?4:0)+rnd(-3,3),30,99),unitCost(m).tot);
     mk(m.out,clamp(68+SUPP[G.supp].q*.5+rnd(-3,3),30,99),outCost(m));
   }
 }
+/* ---- Negozi di proprietà ---- */
+const priceL=r=>HQ[r]?HQ[r].wage:.75, resOf=r=>RESORT.filter(z=>z[2]===r).sort((a,b)=>visits(b)-visits(a)).slice(0,30);
+const stMax=r=>Math.max(1,Math.min(12,Math.ceil(REG[r].s*70)));
+/* visite all'anno: in stazione dipendono dalle presenze stimate del comprensorio */
+const stVis=s=>s.k==='sta'?Math.round(clamp(visits(RZ[s.z])*.015,2500,18000)/100)*100:STK[s.k].v;
+const stRent=s=>Math.round(STK[s.k].rent*(.55+.45*priceL(s.r))*(s.k==='sta'?.6+stVis(s)/20000:1)/50)*50;
+const stCost=s=>stRent(s)+STK[s.k].st*2700*priceL(s.r), stFit=s=>Math.round(STK[s.k].fit*(.6+.4*priceL(s.r))/1e3)*1e3;
+const stName=s=>s.k==='sta'&&RZ[s.z]?RZ[s.z][1]:`${STK[s.k].n}, ${REG[s.r].n}`;
+const stGoods=s=>G.models.filter(m=>m.stock>0&&(s.k==='out'?m.st==='ritirato'||m.nov<.8:m.st==='vendita'));
+/* Quanti visitatori comprano: conta la fama, il voto e l'assortimento */
+function stConv(s){
+  const L=stGoods(s);if(!L.length)return 0;const n=new Set(L.map(kind)).size,v=sum(L,m=>(vote(m)||6.6))/L.length;
+  return clamp((.008+.045*Math.pow(G.aware[s.r]||0,.6)*G.rep/60)*clamp(1+(v-7)*.14,.6,1.4)*[0,.62,.86,1][n]*Math.min(1,.8+.05*L.length)*(s.k==='out'?1.9:1),0,.16);
+}
+/* più negozi nello stesso paese si dividono i clienti */
+const stSat=s=>1/(1+Math.max(0,(G.st||[]).filter(x=>x.r===s.r&&x.k===s.k).length-1)*.5/Math.max(1,REG[s.r].s*22));
+const stYear=s=>stVis(s)*stConv(s)*stSat(s);
+function openStore(k,r,z){
+  G.st=G.st||[];const s={id:G.nid,k,r,z:k==='sta'?z:'',t:G.t,u:0,rev:0,mg:0,u1:0,p1:0};
+  if(!G.open[r]||G.st.filter(x=>x.r===r).length>=stMax(r)||(k==='sta'&&(!RZ[z]||RZ[z][2]!==r||G.st.some(x=>x.z===z))))return null;
+  const c=stFit(s);if(G.cash<c)return null;G.nid++;spend('Allestimento negozi',c,'mat',72,'st'+s.id);G.st.push(s);G.dealers[r]*=.97;return s;
+}
+const stClose=s=>stRent(s)*3;
+function closeStore(id){const s=(G.st||[]).find(x=>x.id===+id);if(!s)return;spend('Negozi di proprietà',stClose(s));const l=G.assets.filter(a=>a.k==='st'+s.id),v=sum(l,netA);if(v)G.pend.Minusvalenze=(G.pend.Minusvalenze||0)+v;G.assets=G.assets.filter(a=>!l.includes(a));G.st=G.st.filter(x=>x!==s)}
+const SEAS={cit:[.15,.09,.04,.02,.02,.02,.02,.03,.07,.13,.18,.23],sta:[.24,.24,.15,.05,.005,.005,.01,.01,.01,.01,.05,.22],out:[.15,.11,.08,.06,.04,.04,.05,.06,.08,.1,.11,.12]};
+function stores(mi){
+  for(const s of G.st||[]){
+    const L=stGoods(s),q=rint(stYear(s)*SEAS[s.k][seasonIdx(s.r)]*(REG[s.r].south?G.snow.s:G.snow.n)*rnd(.85,1.15)),w={};s.u1=0;s.p1=0;
+    /* i clienti si dividono tra i prodotti in base a richiesta e voto */
+    for(const m of L)w[m.id]=Math.sqrt(segSize(s.r,m.seg))*Math.pow(clamp(myScore(m)/SAVG[m.seg],.4,1.4),4)*(s.k==='out'?Math.sqrt(m.stock):Math.pow(segAvgPrice(m.seg)/effPrice(m.price,m),1.2));
+    if(q&&L.length){const a=alloc(q,w);for(const m of L){const net=exVat(m.price,s.r)*(s.k==='out'?.62:1),c0=m.av,n=sell(m,a[m.id],net,s.r,'sto',0);B.lost+=a[m.id]-n;s.u1+=n;s.p1+=n*(net-c0);s.rev+=n*net}}
+    s.u+=s.u1;s.p1-=stCost(s);s.mg+=s.p1;s.hs=(s.hs||[]).concat(Math.round(s.p1)).slice(-12);
+    G.aware[s.r]=clamp(G.aware[s.r]+stVis(s)/12*2.2e-7/Math.max(.02,REG[s.r].s)*(1-G.aware[s.r]),.004,.95);if(s.k==='out')G.rep=clamp(G.rep-.03,5,100);
+  }
+}
+/* ---- Edizioni limitate: serie numerate vendute direttamente ai collezionisti ---- */
+const EDF={ski:9000,boot:8000,pole:2500};
+const edCost=(m,n)=>({fix:EDF[kind(m)],one:Math.round(outCost(m)*1.18)});
+const edSign=a=>a?1.2+Math.min(.5,(a.pts||0)/500)+(a.best===1?.3:a.best<=3?.15:0):1;
+const edAth=e=>e.a?G.ath.find(a=>a.n===e.a):null;
+/* Collezionisti interessati in un anno. n = paia della serie, p = prezzo */
+function edWant(m,n,p,a,me){
+  const A=sum(keys(G.open),r=>G.aware[r]*segSize(r,m.seg)),v=vote(m)||6.4,near12=(G.ed||[]).filter(e=>e!==me&&G.t-e.t<12&&e.k===kind(m)).length;
+  return 2.2*Math.sqrt(A)*Math.pow(G.rep/55,.8)*clamp(1+(v-7.2)*.28,.35,1.8)*edSign(a)*Math.pow(clamp(p/m.price,.8,4),-2.5)*Math.pow(200/n,.22)*Math.pow(.6,near12)*1.45;
+}
+function startEd(m,n,p,a,c){
+  const k=edCost(m,n),t=k.fix+k.one*n;if(m.st!=='vendita'||G.cash<t)return null;
+  spend('Edizioni limitate',k.fix);G.cash-=k.one*n;
+  const e={id:G.nid++,m:m.id,k:kind(m),nm:m.name,n,left:n,av:k.one,p,a:a?a.n:'',c,t:G.t+2,rev:0};(G.ed=G.ed||[]).push(e);return e;
+}
+function editions(mi){
+  for(const e of G.ed||[]){
+    if(e.left<=0||G.t<e.t)continue;const m=model(e.m);if(!m)continue;
+    if(G.t===e.t)say(`${e.nm}: serie numerata di ${e.n} in vendita`,e.a?`Firmata da ${e.a}. I collezionisti guardano a risultati e voti.`:'I collezionisti guardano a fama, voti e prezzo.','good');
+    const age=G.t-e.t,q=Math.min(e.left,rint(edWant(m,e.n,e.p,edAth(e),e)*[.14,.09,.06,.04,.03,.03,.03,.05,.09,.13,.15,.16][mi]*(age<2?1.5:age>12?.45:1)*rnd(.75,1.25)));if(!q)continue;
+    const w={};for(const r of keys(G.open))w[r]=G.aware[r]*segSize(r,m.seg);const by=alloc(q,w);
+    for(const r in by){const x=by[r];if(!x)continue;const net=exVat(e.p,r)*(REG[r].cur==='EUR'?1:fxr(r)),a=x*net;G.cash+=a;B.rev+=a;B.units+=x;B.rk[e.k]+=a;B.uk[e.k]+=x;B.reg[r]=(B.reg[r]||0)+x;B.rr[r]=(B.rr[r]||0)+a;B.ch.on+=a;G.year.units+=x;e.rev+=a;X('Costo del venduto',x*e.av);payX('Trasporti e dazi',x*(freight(r,e.k,net)+4));if(e.a)payX('Edizioni limitate',a*.06)}
+    e.left-=q;
+    if(e.left<=0){const f=age<=4;G.rep=clamp(G.rep+(f?2:1),5,100);for(const r of keys(G.open))G.aware[r]=clamp(G.aware[r]+(f?.006:.003)*(1-G.aware[r]),.004,.95);say(`${e.nm}: edizione limitata esaurita`,f?`Tutte le ${e.n} paia in ${age+1} ${age?'mesi':'mese'}: se ne parla ovunque.`:`Vendute tutte le ${e.n} paia.`,'good')}
+    else if(age===12)say(`${e.nm}: restano ${e.left} paia numerate`,'I collezionisti si sono stancati. La prossima volta fanne meno o abbassa il prezzo.','bad');
+  }
+  G.ed=(G.ed||[]).filter(e=>e.left>0||G.t-e.t<36);
+}
+function dumpEd(id){const e=(G.ed||[]).find(x=>x.id===+id);if(!e||!e.left)return 0;const a=e.left*exVat(e.p)*.3;G.cash+=a;pendIn('Svendite',a);G.pend['Costo del venduto']=(G.pend['Costo del venduto']||0)+e.left*e.av;e.dn=e.left;e.left=0;G.rep=clamp(G.rep-3,5,100);return a}
 /* Collezione dell'anno: stesso nome e stessa storia, esito incerto. Più progettisti, risultati migliori */
 const renewCost=m=>Math.round((protoCost(m)*1.1+mouldCost(m)*.3)/100)*100;
 const canRenew=m=>m.st==='vendita'&&!m.rn&&G.t-Math.max(m.lt||0,m.rt||0)>=9;
@@ -436,7 +547,7 @@ function testCost(k,m,n,r,z){const T=TEST[k],pre=m.st==='vendita'&&m.stock>=n?0:
   return {fee:(T.fix+T.un*n*{ski:1,boot:.8,pole:.35}[kind(m)])*off*(owned('nolo')?.5:1)*(z&&G.sp.some(s=>s.z===z)?.6:1),pre}}
 function startTest(k,mid,n,r,z){
   const m=model(mid),c=testCost(k,m,n,r,z);spend('Prove e campioni',c.fee+c.pre);
-  if(!c.pre){const v=n*m.av;m.stock-=n;if(!m.stock)m.av=0;G.pend['Prove e campioni']+=v}
+  if(!c.pre){const v=n*m.av;takeAny(m,n);m.stock-=n;if(!m.stock)m.av=0;G.pend['Prove e campioni']+=v}
   G.te.push({id:G.nid++,k,m:m.id,n,r,z:z||'',t:G.t+1});
 }
 const COMM={hi:{grip:'Sul ghiaccio non molla mai',stab:'In velocità sembra sui binari',agil:'Cambia spigolo in un attimo',float:'In fresca galleggia benissimo',ease:'Facile fin dalla prima discesa',light:'Leggerissimo',pop:'Restituisce energia a ogni curva',damp:'Vibrazioni sparite',dur:'Dopo un mese è come nuovo',glide:'Corre più degli altri',power:'Ogni movimento arriva subito allo sci',hold:'Il tallone resta fermo',prec:'Preciso al millimetro',comf:'Comodo tutto il giorno',warm:'Piedi caldi anche a −15',walk:'Si cammina come in scarpe',stiff:'Non flette di un millimetro',swing:'Bilanciamento perfetto',grip2:'Impugnatura ottima',safe:'Ci si sente protetti',aero:'Sparisce nel vento',versa:'Va bene ovunque'},
@@ -531,6 +642,8 @@ function race(mi){
     G.cup.races.unshift({ev,g,t:G.t,p:f.slice(0,3).map(x=>x.me?x.me.n:BRAND[x.b].n),me:f.findIndex(x=>x.me)+1});
   }
   G.cup.races.length=Math.min(12,G.cup.races.length);
+  if(mi===2){const l=Object.entries(G.cup.b).sort((a,b)=>b[1]-a[1]);if(l.length){const me=l.findIndex(x=>x[0]==='me')+1,full=G.t>11;(G.cw=G.cw||[]).unshift({y:yr(),b:l[0][0],me,f:full?1:0});G.cw.length=Math.min(12,G.cw.length);
+    say(me===1?'Hai vinto la Coppa dei costruttori!':`Coppa dei costruttori a ${BRAND[l[0][0]].n}`,me===1?'Il tuo marchio è il primo al mondo nelle gare.':me?`Tu chiudi ${me}°.`:'Non hai fatto punti.',me===1?'good':'info');if(me===1)G.rep=clamp(G.rep+8,5,100)}}
   if(best&&best.i<10)say(best.i===0?`Vittoria! ${best.a.n} primo in ${FIS[best.ev].n.toLowerCase()}`:`${best.a.n}: ${best.i+1}° in ${FIS[best.ev].n.toLowerCase()}`,'Il tuo marchio finisce in televisione e la notorietà cresce ovunque.','good');
 }
 /* Scarponi e bastoncini da gara tuoi aiutano l'atleta */
@@ -625,12 +738,35 @@ function collections(){
 /* I marchi reali si muovono da soli: evoluzione simulata */
 function rivals(mi){
   const st=c=>G.comp[c.id]=G.comp[c.id]||{dq:0,pk:1};
-  if(mi===7)collections();
+  if(mi===7){collections();live().forEach(newTaste)}
   if((mi===0||mi===10)&&Math.random()<.6){const c=pick(CP),q=pick([.88,.92,1.07]);st(c).pk=clamp(st(c).pk*q,.7,1.6);cKey='';bKey='';APC={};say(`${BRAND[c.b].n} ${q<1?'abbassa':'alza'} il prezzo di ${c.n}`,`Ora costa circa ${cPrice(c)} € (evento simulato).`)}
 }
 const sellIn=k=>live().some(m=>kind(m)===k&&m.sold>0);
-const GOALS={proto:['Primo prototipo',()=>G.models.some(m=>m.st==='pronto'||m.st==='vendita')],vote8:['Voto 8 nelle prove',()=>G.models.some(m=>vote(m)>=8)],k1:['1.000 paia vendute',()=>sum(G.models,m=>m.sold)>=1000],set:['Vendi sci, scarponi e bastoncini',()=>sellIn('ski')&&sellIn('boot')&&sellIn('pole')],prof:['Chiudi un anno in utile',()=>G.years.some(y=>y.p>0)],five:['Vendi in cinque paesi',()=>keys(G.open).length>=5],twenty:['Vendi in venti paesi',()=>keys(G.open).length>=20],spon:['Sponsorizza cinque località',()=>G.sp.length>=5],test:['Vinci il test dell\'anno',()=>G.models.some(m=>m.rank===1)],hom:['Omologa uno sci FIS',()=>G.models.some(m=>m.hom&&m.hom.length)],win:['Vinci una gara di Coppa',()=>G.ath.some(a=>a.best===1)],m10:['Fattura 10 milioni in un anno',()=>G.years.some(y=>y.rev>=1e7)],buy:['Acquisisci un marchio reale',()=>keys(G.own).some(b=>G.own[b].q>=.51)],aaa:['Rating A o migliore dopo due anni',()=>G.years.length>1&&rating().s>=67],tech:['Completa sei ricerche',()=>keys(G.tech).length>=6],top:['Vendi 32.000 paia in un anno',()=>G.years.some(y=>y.u>=32000)]};
-function goals(){for(const k in GOALS)if(!G.goals[k]&&GOALS[k][1]()){G.goals[k]=G.t||1;say('Traguardo: '+GOALS[k][0],'Un passo avanti per il marchio.','good')}}
+const GOALS={proto:['Primo prototipo',()=>G.models.some(m=>m.st==='pronto'||m.st==='vendita')],vote8:['Voto 8 nelle prove',()=>G.models.some(m=>vote(m)>=8)],k1:['1.000 paia vendute',()=>sum(G.models,m=>m.sold)>=1000],set:['Vendi sci, scarponi e bastoncini',()=>sellIn('ski')&&sellIn('boot')&&sellIn('pole')],prof:['Chiudi un anno in utile',()=>G.years.some(y=>y.p>0)],five:['Vendi in cinque paesi',()=>keys(G.open).length>=5],twenty:['Vendi in venti paesi',()=>keys(G.open).length>=20],spon:['Sponsorizza cinque località',()=>G.sp.length>=5],test:['Vinci il test dell\'anno',()=>G.models.some(m=>m.rank===1)],hom:['Omologa uno sci FIS',()=>G.models.some(m=>m.hom&&m.hom.length)],win:['Vinci una gara di Coppa',()=>G.ath.some(a=>a.best===1)],m10:['Fattura 10 milioni in un anno',()=>G.years.some(y=>y.rev>=1e7)],buy:['Acquisisci un marchio reale',()=>keys(G.own).some(b=>G.own[b].q>=.51)],aaa:['Rating A o migliore dopo due anni',()=>G.years.length>1&&rating().s>=67],tech:['Completa sei ricerche',()=>keys(G.tech).length>=6],top:['Vendi 32.000 paia in un anno',()=>G.years.some(y=>y.u>=32000)],lim:['Esaurisci un\'edizione limitata',()=>(G.ed||[]).some(e=>!e.left&&!e.dn)],shop:['Apri un negozio tuo',()=>(G.st||[]).length>0],cup:['Vinci la Coppa dei costruttori',()=>(G.cw||[]).some(x=>x.f&&x.me===1)]};
+/* ---- Scenari: un obiettivo e una scadenza ---- */
+const scT=()=>G.sc&&SCN[G.sc.id];
+/* Condizioni: [testo, valore attuale, traguardo, formato, verso]. verso -1 = deve scendere sotto */
+const SCQ={
+  crisi:()=>[['Debiti con la banca sotto 1,5 milioni',debtTot(),1.5e6,'e',-1],['Un bilancio chiuso in utile',Math.max(0,...G.years.map(y=>y.p)),1,'u',1],['Cassa non in rosso',G.cash,0,'e',1],['Reputazione almeno 40',G.rep,40,'n',1]],
+  coppa:()=>[['Primo nella Coppa dei costruttori',(G.cw||[]).some(x=>x.f&&x.me===1)?1:0,1,'c',1]],
+  milione:()=>[['Un bilancio con almeno 1 milione di ricavi',Math.max(G.year.rev,...G.years.map(y=>y.rev),0),1e6,'e',1],['Nessun socio: possiedi il 100%',G.share*100,99.9,'p',1]],
+  mondo:()=>[['Paesi aperti',keys(G.open).length,20,'n',1],['Paesi con almeno 50 paia vendute negli ultimi 12 mesi',(()=>{const o={};for(const h of G.hist.slice(-12))for(const r in h.reg||{})o[r]=(o[r]||0)+h.reg[r];return keys(o).filter(r=>o[r]>=50).length})(),15,'n',1]],
+  voti:()=>[...['ski','boot','pole'].map(k=>[`${KIND[k].n}: un prodotto con voto 8,5 dalle prove`,Math.max(0,...live().filter(m=>kind(m)===k).map(vote)),8.5,'v',1]),['10.000 paia vendute in tutto',sum(G.models,m=>m.sold),1e4,'n',1]]
+};
+const scOk=q=>q[4]<0?q[1]<=q[2]:q[1]>=q[2], scList=()=>scT()?SCQ[G.sc.id]():[];
+function scCheck(){
+  const S=scT();if(!S||G.sc.done)return;
+  if(scList().every(scOk)){G.sc.done=1;G.sc.at=G.t;say('Scenario vinto: '+S.n,'Hai raggiunto l\'obiettivo in tempo. Puoi continuare a giocare.','good')}
+  else if(G.over||G.t>=G.sc.end){G.sc.done=2;G.sc.at=G.t;say('Scenario perso: '+S.n,G.over?'La fabbrica ha chiuso prima della scadenza.':'Il tempo è scaduto. Puoi continuare la partita senza obiettivo.','bad')}
+}
+/* Azienda in crisi: debiti, gamma vecchia e magazzino pieno delle misure sbagliate */
+function setCrisis(){
+  G.cash=1.1e6;G.rep=36;G.tut=0;borrow('mutuo',2.9e6,'Debiti della vecchia gestione',.062);
+  [['pi','Classica 74',.7,900],['bpi','Vetta 100',.72,700],['ppi','Passo',.75,2500]].forEach(([s,n,nov,q])=>{const m=blank(s,n);Object.assign(m,{st:'vendita',lt:-30,nov,q:70,vn:14,vs:14*6.3,vy:2026,stock:q,made:q,plan:0});m.av=unitCost(m).tot;
+    const l=lensOf(m),w={};l.forEach((L,i)=>w[L]=i===0||i===l.length-1?5:i===1||i===l.length-2?2:.4);m.zs=alloc(q,w);G.models.push(m)});
+  G.cap=equity();G.news=[];say('Una fabbrica da salvare','Debiti alti, prodotti vecchi e un magazzino pieno di misure che nessuno cerca. La banca aspetta un piano.','bad');
+}
+function goals(){scCheck();for(const k in GOALS)if(!G.goals[k]&&GOALS[k][1]()){G.goals[k]=G.t||1;say('Traguardo: '+GOALS[k][0],'Un passo avanti per il marchio.','good')}}
 
 /* Salvataggi della prima versione: solo sci, nove macro-mercati, conti per cassa */
 function migrate(g){
