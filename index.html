@@ -50,10 +50,13 @@ dialog{border:0;border-radius:12px;background:var(--bg);color:var(--ink);max-wid
 .card svg{display:block;width:100%}.draw{touch-action:none}.boot .draw{max-width:400px;margin-inline:auto;height:auto}.mv .draw{cursor:move}
 input[type=file]{font:inherit}figure svg{display:block;width:100%}a{color:inherit}
 @media(min-width:900px){.mini{display:none}.mini.k{display:block;top:118px}.stage .views{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.card.boot{grid-template-columns:170px minmax(0,1fr);align-items:center}}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px}summary::before{content:'▸'}details[open] summary::before{content:'▾'}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head><body>
 <div id="app"><p class="w" style="padding-block:40px">Preparo la fabbrica…</p></div>
 <div id="snack" role="status"></div><dialog id="dlg"></dialog>
-<script src="js/data.js"></script><script src="js/gear.js"></script><script src="js/world.js"></script><script src="js/resorts.js"></script><script src="js/catalog.js"></script><script src="js/engine.js"></script><script src="js/art.js"></script><script src="js/ui.js"></script>
+<script src="js/data.js"></script><script src="js/gear.js"></script><script src="js/world.js"></script><script src="js/resorts.js"></script><script src="js/catalog.js"></script>
+<script src="js/official.js"></script>
+<script src="js/shops.js"></script><script src="js/engine.js"></script><script src="js/art.js"></script><script src="js/ui.js"></script>
 </body></html>

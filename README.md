@@ -13,6 +13,10 @@ Apri `index.html`: non serve installare nulla. La partita si salva da sola nel b
 - Sponsorizzare comprensori e scuole di sci reali, ingaggiare atleti, fare ricerca e acquisire aziende.
 - Gestire conto economico, stato patrimoniale, cassa prevista, prestiti, soci e assicurazioni.
 - Seguire un mercato che cambia: ogni anno i marchi rinnovano le gamme, in meglio o in peggio, lanciano e ritirano modelli, e cambiano i gusti.
+- Confrontare voto e prezzo dei rivali anno per anno e leggere le quote di mercato per paese e categoria.
+- Rinnovare ogni anno i propri modelli tenendo nome e storia, con esito incerto.
+- Gestire i marchi acquisiti: prezzi, sviluppo, modelli da rinnovare, ritirare o creare.
+- Imparare con una prima stagione guidata, che si può chiudere quando si vuole.
 
 ## File
 
@@ -22,14 +26,19 @@ Apri `index.html`: non serve installare nulla. La partita si salva da sola nel b
 | `js/data.js`, `js/gear.js` | Categorie, componenti, marchi e primi modelli |
 | `js/world.js` | Paesi, nazioni di partenza, macchinari, prove, sponsor |
 | `js/resorts.js` | 3.404 comprensori e 300 scuole di sci |
-| `js/catalog.js` | Resto del catalogo: 1.025 sci, 522 scarponi e 546 bastoncini in totale |
+| `js/catalog.js` | Modelli inseriti a memoria |
+| `js/official.js` | Modelli con misure lette sui siti ufficiali |
+| `js/shops.js` | Misure e prezzi di listino letti nei negozi e su altri siti ufficiali. Catalogo totale: 1.054 sci, 470 scarponi e 625 bastoncini |
 | `js/engine.js` | Motore economico e mercato |
 | `js/art.js` | Disegno dei prodotti |
 | `js/ui.js` | Schermate |
 
 ## Da sapere sui dati
 
-- Solo 75 modelli, segnati con ✓, hanno dati trovati online. Gli altri sono inseriti a memoria: nomi, misure e prezzi sono indicativi e possono contenere errori.
+- 1.587 modelli su 2.149, segnati con ✓, hanno misure trovate online a dicembre 2026. Vengono dai siti ufficiali di Blizzard, Cober, Dalbello, Dynafit, Dynastar, Fischer, Hagan, K2, Lange, Leki, Line, Nordica, Ogasaka, Rossignol, Ski Trab, Stöckli, Swix, Tecnica, Van Deer e Völkl, e dalle schede dei negozi Snowcountry, Glisshop, SkiEssentials, Snow-How, Skicenter, Bergfreunde, Bergzeit, Sport Schuster e Barrabes.
+- 930 modelli partono da un prezzo di listino reale, a volte con l'attacco compreso. Gli altri prezzi, segnati con "circa", sono stimati.
+- Per gli scarponi Fischer, per i Lange e per alcuni altri senza misura dichiarata, la pianta in millimetri è ricavata dal volume (LV, MV, HV) o dalla stessa famiglia di modelli.
+- I modelli senza ✓ sono inseriti a memoria: nomi e misure possono contenere errori. Sono soprattutto marchi piccoli, come Moment, Icelantic, RMU, 4FRNT, J Skis, ON3P e Liberty, di cui non è stata trovata una fonte leggibile.
 - Voti, vendite, valori dei marchi, presenze nelle stazioni e costi sono simulati.
 - I modelli che escono durante la partita sono inventati dal gioco.
 - Marchi e località appartengono ai rispettivi proprietari. Il progetto non è affiliato a nessuno di loro.
