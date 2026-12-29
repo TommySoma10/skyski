@@ -33,18 +33,19 @@ Apri `index.html`: non serve installare nulla. La partita si salva da sola nel b
 | `js/resorts.js` | 3.404 comprensori e 300 scuole di sci |
 | `js/catalog.js` | Modelli inseriti a memoria |
 | `js/official.js` | Modelli con misure lette sui siti ufficiali |
-| `js/shops.js` | Misure e prezzi di listino letti nei negozi e su altri siti ufficiali. Catalogo totale: 1.061 sci, 470 scarponi e 656 bastoncini |
+| `js/shops.js` | Misure e prezzi di listino letti nei negozi e su altri siti ufficiali. Catalogo totale: 1.061 sci, 470 scarponi e 610 bastoncini |
 | `js/engine.js` | Motore economico e mercato |
 | `js/art.js` | Disegno dei prodotti |
 | `js/ui.js` | Schermate |
 
 ## Da sapere sui dati
 
-- 1.632 modelli su 2.187, segnati con ✓, hanno misure trovate online a dicembre 2026. Vengono dai siti ufficiali di Blizzard, Cober, Dalbello, Dynafit, Dynastar, Fischer, Hagan, K2, Lange, Leki, Line, Nordica, Ogasaka, Rossignol, Ski Trab, Stöckli, Swix, Tecnica, Van Deer e Völkl, e dalle schede dei negozi Snowcountry, Glisshop, SkiEssentials, Snow-How, Skicenter, Bergfreunde, Bergzeit, Sport Schuster e Barrabes.
-- 964 modelli partono da un prezzo di listino reale, a volte con l'attacco compreso. Gli altri prezzi, segnati con "circa", sono stimati.
+- 1.737 modelli su 2.141, segnati con ✓, hanno misure trovate online a dicembre 2026. Vengono dai siti ufficiali di Blizzard, Cober, Dalbello, Dynafit, Dynastar, Fischer, Hagan, K2, Lange, Leki, Line, Nordica, Ogasaka, One Way, Rossignol, Ski Trab, Stöckli, Swix, Tecnica, Van Deer e Völkl, e dalle schede dei negozi Snowcountry, Glisshop, SkiEssentials, Snow-How, Skicenter, Bergfreunde, Bergzeit, Sport Schuster e Barrabes. I bastoncini anche da Alpiniste, XSPO, Speck Sports, Sportano, Ski Bartlett, Christy Sports e Snowinn; per alcuni il dato trovato è solo il prezzo, il peso o il materiale.
+- 1.094 modelli partono da un prezzo di listino reale, a volte con l'attacco compreso. Gli altri prezzi, segnati con "circa", sono stimati.
 - Per gli scarponi Fischer, per i Lange e per alcuni altri senza misura dichiarata, la pianta in millimetri è ricavata dal volume (LV, MV, HV) o dalla stessa famiglia di modelli.
 - I modelli senza ✓ sono inseriti a memoria: nomi e misure possono contenere errori. Sono soprattutto marchi piccoli, come Moment, Icelantic, RMU, 4FRNT, J Skis, ON3P e Liberty, di cui non è stata trovata una fonte leggibile.
 - Voti, vendite, valori dei marchi, presenze nelle stazioni e costi sono simulati.
+- Il peso delle aste dei bastoncini è tarato sui pesi veri trovati nelle schede.
 - I modelli che escono durante la partita sono inventati dal gioco.
 - Marchi e località appartengono ai rispettivi proprietari. Il progetto non è affiliato a nessuno di loro.
 
