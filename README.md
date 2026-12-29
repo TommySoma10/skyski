@@ -7,7 +7,8 @@ Apri `index.html`: non serve installare nulla. La partita si salva da sola nel b
 ## Che cosa si può fare
 
 - Progettare sci (punta, centro, coda, lunghezze, raggi, anima, lamine, soletta, piastra, attacco), scarponi (flex, volumi LV, MV e HV, ganci o BOA, scarpetta, suola) e bastoncini (asta, impugnatura, rotella, punta).
-- Disegnare la grafica: motivi, fino a otto colori, scritte, logo da trascinare o solo simbolo vettoriale, segni a mano. Il disegno segue le misure inserite.
+- Disegnare la grafica: motivi, fino a otto colori, scritte, logo da trascinare o solo simbolo vettoriale, segni a mano. Il prodotto resta in vista, in verticale, di fianco ai comandi e segue le misure inserite.
+- Scegliere il marchio tra 52 simboli, le proprie iniziali o un'immagine caricata, e tra 31 caratteri, anche a partita iniziata.
 - Far provare i prodotti a negozi, stazioni, scuole, riviste e tecnici, e ricevere voti da 1 a 10.
 - Vendere in 52 paesi, partendo da 22 nazioni, con IVA, dazi e cambi.
 - Sponsorizzare comprensori e scuole di sci reali, ingaggiare atleti, fare ricerca e acquisire aziende.
@@ -33,17 +34,18 @@ Apri `index.html`: non serve installare nulla. La partita si salva da sola nel b
 | `js/resorts.js` | 3.404 comprensori e 300 scuole di sci |
 | `js/catalog.js` | Modelli inseriti a memoria |
 | `js/official.js` | Modelli con misure lette sui siti ufficiali |
-| `js/shops.js` | Misure e prezzi di listino letti nei negozi e su altri siti ufficiali. Catalogo totale: 1.061 sci, 470 scarponi e 610 bastoncini |
+| `js/shops.js` | Misure e prezzi di listino letti nei negozi e su altri siti ufficiali. Catalogo totale: 1.107 sci, 488 scarponi e 610 bastoncini |
 | `js/engine.js` | Motore economico e mercato |
 | `js/art.js` | Disegno dei prodotti |
+| `js/marks.js` | Simboli e caratteri del marchio |
 | `js/ui.js` | Schermate |
 
 ## Da sapere sui dati
 
-- 1.737 modelli su 2.141, segnati con ✓, hanno misure trovate online a dicembre 2026. Vengono dai siti ufficiali di Blizzard, Cober, Dalbello, Dynafit, Dynastar, Fischer, Hagan, K2, Lange, Leki, Line, Nordica, Ogasaka, One Way, Rossignol, Ski Trab, Stöckli, Swix, Tecnica, Van Deer e Völkl, e dalle schede dei negozi Snowcountry, Glisshop, SkiEssentials, Snow-How, Skicenter, Bergfreunde, Bergzeit, Sport Schuster e Barrabes. I bastoncini anche da Alpiniste, XSPO, Speck Sports, Sportano, Ski Bartlett, Christy Sports e Snowinn; per alcuni il dato trovato è solo il prezzo, il peso o il materiale.
-- 1.094 modelli partono da un prezzo di listino reale, a volte con l'attacco compreso. Gli altri prezzi, segnati con "circa", sono stimati.
+- 2.013 modelli su 2.205, segnati con ✓, hanno misure trovate online a dicembre 2026. Vengono dai siti ufficiali di Blizzard, Blossom, Cober, Dalbello, Dynafit, Dynastar, Fischer, Hagan, K2, Lange, Leki, Line, Nordica, Ogasaka, One Way, Pierre Gignoux, Rossignol, Ski Trab, Stöckli, Swix, Tecnica, Van Deer e Völkl, e dalle schede dei negozi Snowcountry, Glisshop, SkiEssentials, Snow-How, Skicenter, Bergfreunde, Bergzeit, Sport Schuster e Barrabes. Sci e scarponi anche da Skipass, Skitourguru, Powder7, Speck Sports e Bootfitters. I bastoncini anche da Alpiniste, XSPO, Speck Sports, Sportano, Ski Bartlett, Christy Sports e Snowinn; per alcuni il dato trovato è solo il prezzo, il peso o il materiale.
+- 1.270 modelli partono da un prezzo di listino reale, a volte con l'attacco compreso. Gli altri prezzi, segnati con "circa", sono stimati.
 - Per gli scarponi Fischer, per i Lange e per alcuni altri senza misura dichiarata, la pianta in millimetri è ricavata dal volume (LV, MV, HV) o dalla stessa famiglia di modelli.
-- I modelli senza ✓ sono inseriti a memoria: nomi e misure possono contenere errori. Sono soprattutto marchi piccoli, come Moment, Icelantic, RMU, 4FRNT, J Skis, ON3P e Liberty, di cui non è stata trovata una fonte leggibile.
+- I modelli senza ✓ sono inseriti a memoria: nomi e misure possono contenere errori. Sono soprattutto bastoncini, qualche scarpone di marchi piccoli e gli sci da gara FIS di cui i marchi non pubblicano le larghezze.
 - Voti, vendite, valori dei marchi, presenze nelle stazioni e costi sono simulati.
 - Il peso delle aste dei bastoncini è tarato sui pesi veri trovati nelle schede.
 - I modelli che escono durante la partita sono inventati dal gioco.
