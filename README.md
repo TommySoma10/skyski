@@ -23,6 +23,7 @@ Apri `index.html`: non serve installare nulla. La partita si salva da sola nel b
 - Lanciare edizioni limitate numerate, anche firmate da un atleta, e aprire negozi propri in città, in stazione o outlet.
 - Giocare liberi o con uno di cinque scenari a scadenza, dall'azienda in crisi alla Coppa dei costruttori.
 - Rinnovare ogni anno i propri modelli tenendo nome e storia, con esito incerto.
+- Trattare le acquisizioni: offerte, controfferte, rate, promesse, perizia, esclusiva e gruppi rivali. Quando vendi, più compratori rilanciano.
 - Gestire i marchi acquisiti: prezzi, sviluppo, modelli da rinnovare, ritirare o creare.
 - Imparare con una prima stagione guidata, che si può chiudere quando si vuole.
 

@@ -228,7 +228,7 @@ function newGame(co,diff,sc){
   if(sc&&SCN[sc])diff=SCN[sc].diff;
   const D=DIFF[diff],h=co.hq;
   G={v:2,mf:{},mh:{ski:0,boot:0,pole:0},cv:CV0(),hs:{},qs:[],ct:0,tut:1,co,diff,t:0,cash:D.cash,cap:0,re:0,loans:[],pay:[],assets:[],taxp:0,loss:0,share:1,div:0,rep:50,supp:'eu',matk:1,wh:.6,pt:1,dt:1,hedge:0,ins:{},fx:{},aware:{},dealers:{},open:{[h]:1},models:[],nid:1,mach:{},staff:{op:D.op,eng:D.eng,sales:D.sales,mkt:D.mkt},
-    mk:{},tech:{},res:null,ath:[],pool:[],orders:[],recv:[],hist:[],news:[],comp:{},st:[],ed:[],snow:{n:1,s:1},offers:[],deals:[],goals:{},last:null,cup:{b:{},races:[]},rm:{},year:{rev:0,cost:0,units:0},years:[],over:0,debt:0,te:[],tr:[],sp:[],firms:{},own:{},bp:{},pend:{}};
+    mk:{},tech:{},res:null,ath:[],pool:[],orders:[],recv:[],hist:[],news:[],comp:{},st:[],ed:[],snow:{n:1,s:1},offers:[],deals:[],goals:{},last:null,cup:{b:{},races:[]},rm:{},year:{rev:0,cost:0,units:0},years:[],over:0,debt:0,te:[],tr:[],sp:[],firms:{},own:{},ng:[],nx:{},nb:{},bp:{},pend:{}};
   for(const r in REG){G.aware[r]=0;G.dealers[r]=0}for(const k in MKT)G.mk[k]=0;for(const k in MACH)G.mach[k]=diff==='marchio'?D.m[k]:0;
   if(diff!=='marchio'){const f=co.focus||'ski';if(f==='ski')for(const k in D.m)G.mach[k]=D.m[k];else for(const k in MACH)if(MACH[k].k===f)G.mach[k]=1}
   G.aware[h]=D.aw;G.dealers[h]=Math.min(D.dl,Math.round(REG[h].max*.5));
@@ -314,7 +314,7 @@ const X=(k,a)=>{if(a)B.cost[k]=(B.cost[k]||0)+a}, payX=(k,a)=>{G.cash-=a;X(k,a)}
 function spend(k,a,type,months,tag){G.cash-=a;if(type)G.assets.push({n:k,k:tag,c:a,left:months,tot:months,t:type});else G.pend[k]=(G.pend[k]||0)+a}
 const pendIn=(k,a)=>{G.pin=G.pin||{};G.pin[k]=(G.pin[k]||0)+a};
 const netA=a=>a.c*a.left/a.tot, stockVal=()=>sum(G.models,m=>m.stock*(m.av||0))+sum(G.ed||[],e=>e.left*e.av), fixNet=t=>sum(G.assets.filter(a=>a.t===t),netA), partVal=()=>sum(Object.values(G.own),o=>o.paid)+sum(Object.values(G.firms),o=>o.paid);
-const debtTot=()=>sum(G.loans,l=>l.p), payTot=()=>sum(G.pay,p=>p.a), recvTot=()=>sum(G.recv,r=>r.a);
+const debtTot=()=>sum(G.loans,l=>l.p), payTot=()=>sum(G.pay,p=>p.a), payAcq=()=>sum(G.pay.filter(p=>p.q),p=>p.a), recvTot=()=>sum(G.recv,r=>r.a);
 /* costi e ricavi già pagati ma non ancora nel conto economico del mese */
 const pendNet=()=>sum(Object.values(G.pend||{}),x=>x)-sum(Object.values(G.pin||{}),x=>x);
 const equity=()=>G.cash+recvTot()+stockVal()+fixNet('mat')+fixNet('imm')+partVal()-debtTot()-payTot()-G.taxp;
@@ -424,7 +424,7 @@ function step(){
   if(hole)say(`${hole.m.name}: manca la misura ${addName(hole.m,'len',hole.l)}`,`In magazzino ci sono ${hole.m.stock.toLocaleString('it-IT')} paia, ma non quella che cercano. Sistema le misure in Fabbrica.`,'bad');
   else if(B.lost>40)say(`Scaffali vuoti: ${B.lost.toLocaleString('it-IT')} vendite perse`,'La richiesta ha superato il magazzino. Aumenta la produzione prima dell\'autunno.','bad');
   if(B.units&&(mi>=11||mi<4)){const L=live();let w=0;for(const m of L)w+=B.units/L.length*clamp((78-m.q)*.0016+(55-perf(m).a.dur)*.0008,.002,.12)*unitCost(m).tot*1.3;payX('Garanzie',w)}
-  contracts(mi);sponsors(mi);tests();holdings(mi);stores(mi);editions(mi);
+  contracts(mi);sponsors(mi);tests();holdings(mi);dealsStep(mi);stores(mi);editions(mi);
   /* spese fisse, ammortamenti, rate */
   const F=fixed();payX('Personale',F.staff);payX('Fabbrica e affitti',F.rent);payX('Pubblicità',F.mk);payX('Squadra corse',F.ath);payX('Rete negozi',F.dl);payX('Sponsorizzazioni',F.sp);payX('Assicurazioni',F.ins);payX('Negozi di proprietà',F.sto);payX('Interessi',F.int);
   payX('Magazzino',sum(G.models,m=>m.stock*{ski:1.2,boot:.9,pole:.25}[kind(m)]));
@@ -651,18 +651,18 @@ function brandEst(){
   for(const r in REG)for(const c of CP){const S=SEG[c.seg],t=compTot(r,c.seg),u=KIND[c.k].base*REG[r].s*S.mix*tnOf(c.seg)*(REG[r].f[like(c.seg)]||1)*compA(c,r,S,t.avgP,t.avg)/t.tot,e=bEst[c.b]=bEst[c.b]||{u:0,rev:0,k:{}};e.u+=u;e.rev+=u*cPrice(c)/(1+REG[r].vat)*.55;e.k[c.k]=1}
   return bEst;
 }
-const brandPrice=b=>brandEst()[b].rev*(b==='stockli'||b==='leki'?1.15:.95)+3e5, brandProfit=b=>{const o=G.own[b]||{},c=ctrl(b);return brandEst()[b].rev*(.075+(o.mg||0)+(c?((+c.pr||1)-1)*.45-((c.dv===undefined?1:+c.dv)-1)*.018:0))};
+const brandPrice=b=>brandEst()[b].rev*(b==='stockli'||b==='leki'?1.15:.95)+3e5, brandProfit=b=>{const o=G.own[b]||{},c=ctrl(b);return brandEst()[b].rev*(.075+(o.mg||0)-drag(o)+(c?((+c.pr||1)-1)*.45-((c.dv===undefined?1:+c.dv)-1)*.018:0))};
 const devOf=b=>{const o=ctrl(b);return o?(o.mg||0)+((o.dv===undefined?1:+o.dv)-1)*.05:0}
 const synergy=()=>1-Math.min(.08,.02*keys(G.own||{}).filter(b=>G.own[b].q>=.51).length);
-function buyBrand(b,q){const o=G.own[b],c=brandPrice(b)*(q-(o?o.q:0))*(q>=.51?1.2:1.05);G.cash-=c;if(o){o.q=q;o.paid+=c}else G.own[b]={q,paid:c,t:G.t,mg:0};if(q>=.51)for(const r of keys(G.open))G.dealers[r]=clamp(G.dealers[r]+REG[r].max*.04*powOf(b,keys(brandEst()[b].k)[0]),0,REG[r].max)}
-function sellBrand(b){const o=G.own[b],p=brandPrice(b)*o.q*.92;G.cash+=p;if(p>=o.paid)pendIn('Plusvalenze',p-o.paid);else G.pend.Minusvalenze=(G.pend.Minusvalenze||0)+o.paid-p;delete G.own[b];return p}
+function buyBrand(b,q,c=brandPrice(b)*(q-(G.own[b]?G.own[b].q:0))*(q>=.51?1.2:1.05)){const o=G.own[b];G.cash-=c;if(o){o.q=q;o.paid+=c}else G.own[b]={q,paid:c,t:G.t,mg:0};if(q>=.51)for(const r of keys(G.open))G.dealers[r]=clamp(G.dealers[r]+REG[r].max*.04*powOf(b,keys(brandEst()[b].k)[0]),0,REG[r].max)}
+function sellBrand(b,p=quickEur('s',b)){const o=G.own[b];G.cash+=p;if(p>=o.paid)pendIn('Plusvalenze',p-o.paid);else G.pend.Minusvalenze=(G.pend.Minusvalenze||0)+o.paid-p;delete G.own[b];offSale('s:'+b);return p}
 function boostBrand(b){const c=brandEst()[b].rev*.05;G.cash-=c;G.pend['Investimenti nei marchi']=(G.pend['Investimenti nei marchi']||0)+c;G.bp[b]=(G.bp[b]||0)+.05;G.own[b].mg=Math.min(.05,G.own[b].mg+.006);cKey='';bKey='';APC={}}
-function buyFirm(k){G.cash-=FIRM[k].c;G.firms[k]={paid:FIRM[k].c,t:G.t};if(k==='negozi')G.dealers[G.co.hq]=Math.min(REG[G.co.hq].max,G.dealers[G.co.hq]+40)}
-function sellFirm(k){const p=FIRM[k].c*.85;G.cash+=p;G.pend.Minusvalenze=(G.pend.Minusvalenze||0)+G.firms[k].paid-p;delete G.firms[k]}
+function buyFirm(k,c=FIRM[k].c){G.cash-=c;G.firms[k]={paid:c,t:G.t};if(k==='negozi')G.dealers[G.co.hq]=Math.min(REG[G.co.hq].max,G.dealers[G.co.hq]+40)}
+function sellFirm(k,p=quickEur('z',k)){const o=G.firms[k];G.cash+=p;if(p>=o.paid)pendIn('Plusvalenze',p-o.paid);else G.pend.Minusvalenze=(G.pend.Minusvalenze||0)+o.paid-p;delete G.firms[k];offSale('z:'+k)}
 function holdings(mi){
   const se=[1.5,1,.5,.3,.3,.3,.4,.6,1.4,1.8,2,1.9][mi]/12;
   for(const b in G.own)gain('Utili dai marchi acquisiti',brandProfit(b)*G.own[b].q*se*rnd(.8,1.2)*G.snow.n);
-  for(const k in G.firms)gain('Utili dalle aziende di servizi',FIRM[k].p/12*rnd(.7,1.3));
+  for(const k in G.firms)gain('Utili dalle aziende di servizi',FIRM[k].p*(1-drag(G.firms[k])*13)/12*rnd(.7,1.3));
 }
 /* Noleggi e forniture */
 function contracts(mi){
