@@ -232,6 +232,7 @@ function newGame(co,diff,sc){
   for(const r in REG){G.aware[r]=0;G.dealers[r]=0}for(const k in MKT)G.mk[k]=0;for(const k in MACH)G.mach[k]=diff==='marchio'?D.m[k]:0;
   if(diff!=='marchio'){const f=co.focus||'ski';if(f==='ski')for(const k in D.m)G.mach[k]=D.m[k];else for(const k in MACH)if(MACH[k].k===f)G.mach[k]=1}
   G.aware[h]=D.aw;G.dealers[h]=Math.min(D.dl,Math.round(REG[h].max*.5));
+  {const v=HQ[h].v;if(v&&diff!=='marchio'){G.open[v]=1;G.aware[v]=D.aw*.7;G.dealers[v]=Math.min(Math.round(D.dl*.8),Math.round(REG[v].max*.25))}}
   if(diff==='marchio')for(const r of ['at','de','it','ch'])if(!G.open[r]){G.open[r]=1;G.aware[r]=D.aw*.6;G.dealers[r]=60}
   for(const k in G.mach)if(G.mach[k])G.assets.push({n:MACH[k].n,k,c:G.mach[k]*MACH[k].c*.6,left:96,tot:96,t:'mat'});
   syncComp();G.cap=equity();
@@ -297,7 +298,7 @@ function capacity(){
   return {k:o,op,opNeed};
 }
 const PROD=64;
-const wage=k=>STAFF[k].w*HQ[G.co.hq].wage;
+const wage=k=>STAFF[k].w*siteOf(G.co).wage;
 const spYear=s=>s.c*(s.y>1?.9:1);
 function fixed(){
   /* nel garage il primo progettista sei tu: niente stipendio */
@@ -452,7 +453,7 @@ function produce(){
     const w=Math.min(Math.max(0,cp.op-op),im)*.8;if(w>=1)gain('Lavoro conto terzi',w*CTR)}
   for(const m of L){
     const mk=(q,qual,c)=>{if(q<=0)return;const n=m.stock+q;m.q=((m.q||qual)*m.stock+qual*q)/n;m.av=((m.av||0)*m.stock+c*q)/n;putStock(m,q);m.stock=n;m.made+=q;B.made+=q;if(G.pt)G.pay.push({t:G.t+G.pt+1,a:q*c});else G.cash-=q*c};
-    const H=HQ[G.co.hq],base=70+H.q+(H.b[kind(m)]||0)+SUPP[G.supp].q+(G.tech.qc?8:0)+(owned('lab')?3:0)+clamp(G.staff.eng,0,6);
+    const H=siteOf(G.co),base=70+H.q+(H.b[kind(m)]||0)+SUPP[G.supp].q+(G.tech.qc?8:0)+(owned('lab')?3:0)+clamp(G.staff.eng,0,6);
     mk(Math.floor(m.plan*kk[kind(m)]*ko+1e-6),clamp(base-(B.load>.95?4:0)+rnd(-3,3),30,99),unitCost(m).tot);
     mk(m.out,clamp(68+SUPP[G.supp].q*.5+rnd(-3,3),30,99),outCost(m));
   }
@@ -597,7 +598,7 @@ function tests(){
   G.te=G.te.filter(t=>{if(t.t>G.t+1)return true;const m=model(t.m);if(!m)return false;
     const T=TEST[t.k],n=Math.max(3,Math.round(t.n*T.ppl*rnd(.8,1.2))),p=perf(m,{own:1}),av=SEGA[m.seg],w=SEG[m.seg].w,vo={},ns=6/Math.sqrt(n+4)*.35;
     for(const q in w)vo[q]=clamp(7+(p.a[q]-av[q])*.085+rnd(-ns,ns),2.5,10);
-    const cost=clamp(7+(1-effPrice(m.price,m)/segAvgPrice(m.seg))*7+(rel(m)-1)*8+rnd(-.2,.2),2,10),gx=m.gfx,look=clamp(6.3+Math.min(1.4,((gx.x||[]).length*.25+(gx.st||[]).length*.06+(gx.img?.4:0)+(gx.pat!=='tinta'?.4:0)))+rnd(-.6,.9),4,10),qual=clamp(7+((m.q||HQ[G.co.hq].q+72)-73)*.09+rnd(-.2,.2),3,10);
+    const cost=clamp(7+(1-effPrice(m.price,m)/segAvgPrice(m.seg))*7+(rel(m)-1)*8+rnd(-.2,.2),2,10),gx=m.gfx,look=clamp(6.3+Math.min(1.4,((gx.x||[]).length*.25+(gx.st||[]).length*.06+(gx.img?.4:0)+(gx.pat!=='tinta'?.4:0)))+rnd(-.6,.9),4,10),qual=clamp(7+((m.q||siteOf(G.co).q+72)-73)*.09+rnd(-.2,.2),3,10);
     const tot=clamp(estVote(m)*.72+qual*.12+cost*.1+look*.06+rnd(-ns,ns),2.5,9.9);
     const l=keys(w).sort((a,b)=>vo[b]-vo[a]),c=(s,q)=>COMM[s][kind(m)==='pole'&&q==='grip'?'grip2':q],tx=[c('hi',l[0])];if(vo[l[1]]>7.3)tx.push(c('hi',l[1]));if(vo[l[l.length-1]]<7)tx.push(c('lo',l[l.length-1]));
     const buy=clamp(1/(1+Math.exp(-(tot-7.1)*1.7)),.02,.97);
