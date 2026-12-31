@@ -31,15 +31,25 @@ function perf(s,opt={}){
   const k=kind(s),r=k==='boot'?perfBoot(s,opt):k==='pole'?perfPole(s,opt):perfSki(s,opt),b=opt.own&&G&&G.tech.sim?2:0;
   for(const q in r.a)r.a[q]=clamp(r.a[q]+b+(s.adj&&+s.adj[q]||0),3,99);return r;
 }
-const addMods=(a,s)=>{for(const k of partsOf(s)){const m=P(k,partId(s,k)).m;for(const q in m)a[q]+=m[q]}};
+/* Angoli della lamina: tra due valori noti gli effetti cambiano in modo graduale */
+function angM(k,v){
+  const t=ANG[k],l=keys(t).map(Number).sort((a,b)=>a-b),x=clamp(Number.isFinite(+v)?+v:l[l.length-1],l[0],l[l.length-1]),j=Math.max(1,l.findIndex(q=>q>=x)),a=l[j-1],b=l[j],f=(x-a)/(b-a),o={};
+  for(const q of new Set([...keys(t[a]),...keys(t[b])]))o[q]=(t[a][q]||0)*(1-f)+(t[b][q]||0)*f;return o;
+}
+const addMods=(a,s)=>{const f=diyFit(s);for(const k of partsOf(s)){const o=P(k,partId(s,k)),m=o.m;for(const q in m)a[q]+=m[q]*(o.own&&m[q]>0?f:1)}};
+/* Punto più largo della punta, come parte della lunghezza */
+const tipPt=s=>(s.tx||{taper:15,race:7.5}[s.shape]||9.5)/100;
 function perfSki(s,opt){
   const d=opt.d||dims(s,refLen(s)), w=d.waist, R=opt.R||d.R, f=s.flex, g=skiWeight(s,d);
   const a={grip:42+clamp((82-w)*.65,-26,11)+(f-5)*2.4+(opt.own&&owned('lam')?2:0), stab:36+clamp((R-14)*1.5,-6,24)+(f-5)*3.2+clamp((g-1700)/45,-9,10)+(d.L-165)*.15,
     agil:50+clamp((18-R)*2.4,-30,18)+clamp((86-w)*.35,-14,8)-(d.L-170)*.15-clamp((g-1700)/90,-6,6), float:clamp(14+(w-68)*1.35,6,72),
     ease:62-(f-5)*6-clamp((R-16)*1.1,-3,20)-clamp((g-1800)/90,-4,8), light:clamp(104-(g-1000)/13,4,99), pop:44+(f-5)*2, damp:38+clamp((g-1700)/60,-7,8), dur:54, glide:52};
   addMods(a,s);
-  for(const m of [ANG.side[s.side],ANG.base[s.basea]])for(const q in m)a[q]+=m[q];
-  if(s.shape==='taper'){a.float+=4;a.ease+=2;a.grip-=2} if(s.shape==='race'){a.grip+=2;a.agil+=1;a.float-=3}
+  for(const m of [angM('side',s.side),angM('base',s.basea)])for(const q in m)a[q]+=m[q];
+  /* punto più largo: arretrato galleggia, avanzato morde */
+  const tx=tipPt(s)*100;if(tx>9.5){const f=Math.min(1.4,(tx-9.5)/5.5);a.float+=4*f;a.ease+=2*f;a.grip-=2*f}else{const f=Math.min(1.4,(9.5-tx)/2);a.grip+=2*f;a.agil+=f;a.float-=3*f}
+  /* punto di montaggio, in mm: avanti più agile, indietro più stabile */
+  if(s.mp){const f=s.mp/10;a.agil+=.6*f;a.pop+=.3*f;a.float-=.6*f;a.stab-=.7*f;a.ease-=.12*f*f}
   return {a,g,R,d};
 }
 /* Peso di uno scarpone nella misura 26.5 */
@@ -123,11 +133,11 @@ function unitCost(s){
   mat*=SCALE[k]*SUPP[G?G.supp:'eu'].k*(G?G.matk*(G.tech.bio?.96:1)*[.98,1,1.025][G.pt||0]*synergy():1);
   if(k==='ski'){if(owned('legno'))mat*=.92;if(owned('lam'))mat*=.96}if(k==='boot'&&owned('stampi'))mat*=.9;if(k==='pole'&&owned('tubi'))mat*=.86;
   if(jr)mat*=k==='ski'?.62:k==='boot'?.5:.62;
-  const bind=k==='ski'?.62*P('bind',s.bind).c*(jr&&s.bind!=='sx45'?.9:1):0,pack=k==='ski'?7:k==='boot'?4:1.2;
+  const bind=k==='ski'?.62*P('bind',s.bind).c*(jr&&asK(s,'bind')!=='sx45'?.9:1):0,pack=k==='ski'?7:k==='boot'?4:1.2;
   return {mat,bind,pack,tot:mat+bind+pack};
 }
 /* 1 = un paio di sci standard */
-function labor(s){const k=kind(s);if(k==='boot')return .72*P('b_con',s.b_con).lab*(1+.12*/bo/.test(s.b_clo)+.1*(s.b_lin==='inj'||s.b_lin==='race'))*(s.seg==='bkd'?.6:1);if(k==='pole')return .1*P('p_mat',s.p_mat).lab*(1+.25*(s.p_adj!=='fix')+.1*(s.p_sha!=='st'));
+function labor(s){const k=kind(s);if(k==='boot')return .72*P('b_con',s.b_con).lab*(1+.12*/bo/.test(asK(s,'b_clo'))+.1*['inj','race'].includes(asK(s,'b_lin')))*(s.seg==='bkd'?.6:1);if(k==='pole')return .1*P('p_mat',s.p_mat).lab*(1+.25*(s.p_adj!=='fix')+.1*(asK(s,'p_sha')!=='st'));
   return P('build',s.build).lab*(1+.06*(P('lam',s.lam).c>50)+.06*(P('damp',s.damp).c>15)+.08*(P('plate',s.plate).c>50))*(s.seg==='jr'?.7:1)}
 const outCost=s=>unitCost(s).tot*1.12+62*labor(s);
 const mouldEach=s=>({ski:s.seg==='jr'?1800:3200,boot:s.seg==='bkd'?3400:6200,pole:700}[kind(s)])*(kind(s)==='boot'&&owned('stampi')?.5:1);
@@ -189,7 +199,7 @@ function vary(c,x){
   n.g=n.p.g;n.raw=score(s,n.p);return n;
 }
 const CV0=()=>({ev:{},nw:[],out:{},tn:{},bw:{},log:[],y:0});
-const okX=(k,x)=>x&&Object.values(x.d||{}).every(Number.isFinite)&&keys(x.m||{}).every(q=>PKS[k].includes(q)&&P(q,x.m[q]));
+const okX=(k,x)=>x&&Object.values(x.d||{}).every(Number.isFinite)&&keys(x.m||{}).every(q=>PKS[k].includes(q)&&P(q,x.m[q])&&!P(q,x.m[q]).own);
 /* Le modifiche salvate non tolgono il sistema di un marchio e non lo danno agli altri */
 function ownX(b,c,x){
   if(!x||c.k!=='ski')return x;const d=(x.m||{}).damp,o=OWND[c.s.damp],w=o===b?c.s.damp:OWND[d]||(o&&!d)?'vis':d;
@@ -197,6 +207,7 @@ function ownX(b,c,x){
 }
 /* Ricostruisce il mercato dal catalogo reale e da quanto è successo nella partita */
 function syncComp(){
+  syncDiy();
   const V=G&&(G.cv=G.cv||CV0());if(G){G.hs=G.hs||{};G.qs=G.qs||[]}CP=CAT0;
   if(V&&V.y){const by={};for(const c of CAT0)by[c.id]=c;
     CP=CAT0.filter(c=>!V.out[c.id]).map(c=>{const x=ownX(c.b,c,V.ev[c.id]);return x&&okX(c.k,x)?Object.assign(vary(c,x),{y:x.y}):c});
@@ -372,6 +383,7 @@ function dumpStock(m,L){
   G.rep=clamp(G.rep-(L===undefined?1:.3),5,100);return a;
 }
 const rint=x=>Math.floor(x)+(Math.random()<x%1?1:0);
+const labSpeed=()=>(1+Math.max(0,G.staff.eng-1)*.15)*(owned('lab')?1.25:1);
 const south=r=>!!REG[r].south, seasonIdx=r=>south(r)?(mIdx()+6)%12:mIdx();
 
 function step(){
@@ -385,7 +397,7 @@ function step(){
   for(const c in G.fx)if(!keys(REG).some(r=>REG[r].cur===c))delete G.fx[c];
   for(const r in REG){const c=REG[r].cur;if(c!=='EUR'&&!B['f'+c]){B['f'+c]=1;const x=G.fx[c]||1;G.fx[c]=clamp(x+(1-x)*.04+rnd(-.022,.022),.7,1.35)}}for(const k in B)if(/^f[A-Z]{3}$/.test(k))delete B[k];
   /* ricerca e prototipi */
-  if(G.res){G.res.left-=(1+Math.max(0,G.staff.eng-1)*.15)*(owned('lab')?1.25:1);if(G.res.left<=0){const k=G.res.id;G.tech[k]=1;G.res=null;if(k==='bio')G.rep=clamp(G.rep+8,0,100);say('Ricerca completata: '+TECH[k].n,TECH[k].d,'good')}}
+  const labV=labSpeed();diyStep(labV);if(G.res){G.res.left-=labV;if(G.res.left<=0){const k=G.res.id;G.tech[k]=1;G.res=null;if(k==='bio')G.rep=clamp(G.rep+8,0,100);say('Ricerca completata: '+TECH[k].n,TECH[k].d,'good')}}
   for(const m of G.models)if(m.st==='prototipo'&&--m.due<=0){m.st='pronto';say(`Il prototipo ${m.name} è pronto`,'Fallo provare prima del lancio: i negozi si fidano dei voti.','good')}
   for(const m of G.models)if(m.rn&&--m.rn<=0)renewed(m);
   for(const m of G.models)if((m.add||[]).length){const ok=m.add.filter(a=>--a.t<=0);m.add=m.add.filter(a=>a.t>0);if(ok.length){const pw=planW(m);ok.forEach(a=>putAdd(m,a.k,a.v));if(pw){const w=refWeights(m),t=sum(Object.values(pw),x=>x);for(const a of ok)if(a.k==='len')pw[a.v]=w[a.v]*t;m.pz=alloc(m.plan||0,pw)}zfix(m);say(`${m.name}: ${ok.map(a=>addName(m,a.k,a.v)).join(', ')} in vendita`,'Gli stampi sono arrivati: da questo mese la fabbrica produce anche queste misure.','good')}}
@@ -535,7 +547,7 @@ function closeYear(){
 }
 /* Proiezione di cassa: copia la partita e la fa avanzare di un anno senza imprevisti */
 function forecast(n=12){
-  const keepG=G,keepB=B,R=Math.random,o=[];try{Math.random=()=>.5;G=JSON.parse(JSON.stringify(keepG));cKey='';for(let i=0;i<n&&!G.over;i++){step();o.push({t:G.t-1,cash:G.cash,rev:B.rev,p:B.rev-B.tot})}}finally{Math.random=R;G=keepG;B=keepB;cKey='';bKey='';APC={}}
+  const keepG=G,keepB=B,R=Math.random,o=[];try{Math.random=()=>.5;G=JSON.parse(JSON.stringify(keepG));cKey='';for(let i=0;i<n&&!G.over;i++){step();o.push({t:G.t-1,cash:G.cash,rev:B.rev,p:B.rev-B.tot})}}finally{Math.random=R;G=keepG;B=keepB;cKey='';bKey='';APC={};syncDiy()}
   return o;
 }
 /* stagione commerciale: da marzo a febbraio */
@@ -674,7 +686,7 @@ function draft(c){
   const x={},S=SEG[c.seg],peer=()=>pick(CPS[c.seg]).s,r1=v=>Math.round(v*10)/10;
   if(c.k==='ski'&&!S.race&&Math.random()<.75){const w=r1(c.waist+Math.round(rnd(-2.4,2.4))),t=Math.round(c.tip+rnd(-3,3)),q=Math.round(c.tail+rnd(-3,3)),D=(t+q)/2-w,D0=(c.tip+c.tail)/2-c.waist;if(D>4)x.d={L:c.L,waist:w,tip:Math.max(t,w+4),tail:Math.max(q,w+4),R:r1(clamp(c.R*D0/D,7,45))}}
   if(c.k==='boot'&&Math.random()<.4)x.d={last:r1(clamp(c.last+pick([-1,-.5,.5,1]),92,106))};
-  const n=x.d?pick([0,1,1]):pick([1,1,2]);for(let i=0;i<n;i++){const k=pick(MUT[c.k]);if(k==='damp'&&OWND[c.s.damp])continue;let v=peer()[k];if(v===c.s[k]&&!['b_clo','b_sol','p_sha','p_mat','prof'].includes(k))v=pick(keys(PARTS[k].o));if(OWND[v])v='vis';if(v&&v!==c.s[k])(x.m=x.m||{})[k]=v}
+  const n=x.d?pick([0,1,1]):pick([1,1,2]);for(let i=0;i<n;i++){const k=pick(MUT[c.k]);if(k==='damp'&&OWND[c.s.damp])continue;let v=peer()[k];if(v===c.s[k]&&!['b_clo','b_sol','p_sha','p_mat','prof'].includes(k))v=pick(stockIds(k));if(OWND[v])v='vis';if(v&&v!==c.s[k])(x.m=x.m||{})[k]=v}
   return x;
 }
 const join=(a,b)=>{const o={};if(a.d||b.d)o.d={...a.d,...b.d};if(a.m||b.m)o.m={...a.m,...b.m};return o};

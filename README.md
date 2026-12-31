@@ -7,7 +7,8 @@ Apri `index.html`: non serve installare nulla. La partita si salva da sola nel b
 ## Che cosa si può fare
 
 - Progettare sci (punta, centro, coda, lunghezze, raggi, anima, ammortizzatori, lamine, soletta, piastra anche con pistone, attacco), scarponi (flex, volumi LV, MV e HV, ganci o BOA, scarpetta, suola) e bastoncini (asta, impugnatura, rotella, punta).
-- Disegnare la grafica: motivi, fino a otto colori, scritte, logo da trascinare o solo simbolo vettoriale, segni a mano. Il prodotto resta in vista, in verticale, di fianco ai comandi e segue le misure inserite.
+- Progettare i propri componenti, 27 tipi: ammortizzatori, attacchi, piastre, anime, lamine, solette, scafi, scarpette, aste, impugnature, rotelle e altri. Si sviluppano in alcuni mesi, si migliorano con nuove versioni e restano solo tuoi.
+- Disegnare la grafica partendo da 16 look pronti o copiando quella di un altro prodotto: motivi, fino a otto colori, scritte e logo da trascinare e ridimensionare sul prodotto, segni a mano, con Annulla e Ripeti. Il prodotto resta in vista, in verticale, di fianco ai comandi e segue le misure inserite.
 - Scegliere il marchio tra 52 simboli, le proprie iniziali o un'immagine caricata, e tra 31 caratteri, anche a partita iniziata.
 - Far provare i prodotti a negozi, stazioni, scuole, riviste e tecnici, e ricevere voti da 1 a 10.
 - Vendere in 52 paesi, partendo da 22 nazioni, con IVA, dazi e cambi.
@@ -37,6 +38,7 @@ Apri `index.html`: non serve installare nulla. La partita si salva da sola nel b
 | `js/official.js` | Modelli con misure lette sui siti ufficiali |
 | `js/shops.js` | Misure e prezzi di listino letti nei negozi e su altri siti ufficiali. Catalogo totale: 1.107 sci, 488 scarponi e 610 bastoncini |
 | `js/race.js` | Calendario, atleti e gare di Coppa |
+| `js/diy.js` | Componenti progettati dal giocatore |
 | `js/engine.js` | Motore economico e mercato |
 | `js/art.js` | Disegno dei prodotti |
 | `js/marks.js` | Simboli e caratteri del marchio |
