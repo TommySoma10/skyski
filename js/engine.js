@@ -157,14 +157,14 @@ let CP=[], CAT0=[], CPS={}, SAVG={}, SEGA={}, APC={}, cTot={}, cKey='', bKey='';
 const SYS=[
  ['atomic',/Revoshock( S\b| W$|$)/,{damp:'rvs'}],['atomic',/Revoshock C\b/,{damp:'rvc'}],
  ['blizzard',/^Thunderbird/,{damp:'arm'}],['blizzard',/^Firebird SRC$/,{plate:'pis'}],
- ['elan',/^Ace (SLX|GSX|SCX|SL11|SC ?(7|9|11))/i,{damp:'asd'},/World Cup/],
+ ['elan',/^Ace (SLX|GSX|SCX|SL11|SC ?(5|7|9|11))/i,{damp:'asd'},/World Cup|Team|Master/],
  ['head',/(^| )e-/,{damp:'emc'}],['fischer',/Noize/,{damp:'noi'}],
  ['salomon',/^(S\/Lab Equipe|Equipe (SL|GS) (Pro|12))/,{damp:'pcs'}],
  ['k2',/^Disruption/,{damp:'dmd'}],['k2',/Piston/,{plate:'pis',bind:'xcell16'}],
  ['nordica',/\bDC\b/,{damp:'dc'}],
  ['volkl',/^Racetiger ((SL|GS) R WC FIS|GS Master)$/,{plate:'pis'}],['vandeer',/^SL (FIS|Worldcup)$/,{plate:'pis'}]
 ];
-const sysOf=(b,n,seg)=>Object.assign({},...SYS.filter(q=>q[0]===b&&q[1].test(n)&&!(q[3]&&q[3].test(n))&&(seg!=='jr'||b==='atomic')).map(q=>q[2]));
+const sysOf=(b,n,seg)=>Object.assign({},...SYS.filter(q=>q[0]===b&&q[1].test(n)&&!(q[3]&&q[3].test(n))&&(seg!=='jr'||b==='atomic'||b==='fischer'||b==='head')).map(q=>q[2]));
 /* Ogni ammortizzatore di marca resta al suo marchio */
 const OWND={};for(const q of SYS)if(q[2].damp)OWND[q[2].damp]=q[0];
 function buildComp(){
