@@ -90,7 +90,7 @@ function art(m,S,id,o={}){
   const lk=g.lk||(G&&!o.logo?G.co.logo:o.logo),lc=esc(g.lc||g.txt),bad={cer:'<circle r="62"/>',scu:'<path d="M-56-60H56V8Q50 50 0 72Q-50 50-56 8z"/>',qua:'<rect x="-60" y="-56" width="120" height="112" rx="14"/>'}[g.lb];
   const im=lk==='img'&&g.img,lo=g.lk==='no'?'':Array.from({length:g.ln||1},(_,i)=>`<g transform="translate(${((g.lx+i*(S.k==='boot'?20:(g.lz/100)*13))/100*L).toFixed(1)} ${g.ly/100*H}) scale(${(S.lz*g.lz/100).toFixed(3)}) rotate(${g.lr})">${bad?`<g fill="${lc}">${bad}</g><g transform="scale(.74)">`:''}${im?`<image href="${esc(g.img)}" x="-60" y="-60" width="120" height="120"/>`:logo(lk==='img'?'m':lk,bad?esc(g.c1):lc,co,g.f)}${bad?'</g>':''}</g>`).join('');
   return `<rect y="${-H}" width="${L}" height="${2*H}" fill="${esc(g.c1)}"/>${o.under||''}${lay(g.pat,g.ps,g.pr,g.po,g.pz,0)}${lay(g.p2,g.ps,g.pr,g.o2,g.z2,1)}${(g.st||[]).map(t=>mark(t,L)).join('')}
-  ${o.text===0?'':`<g font-family="'${F[0]}','Barlow Condensed',sans-serif" ${F[1]} fill="${tc}" stroke="${out}" stroke-linejoin="round" paint-order="stroke">${g.sb?text(co,g.bx,g.by,g.bs,1):''}${g.sm?text(nm,g.mx,g.my,g.mz):''}</g>${lo}`}`;
+  ${o.text===0?'':`<g font-family="'${F[0]}','Barlow Condensed',sans-serif" ${F[1]} fill="${tc}" stroke="${out}" stroke-linejoin="round" paint-order="stroke">${g.sb?`<g data-el="b">${text(co,g.bx,g.by,g.bs,1)}</g>`:''}${g.sm?`<g data-el="m">${text(nm,g.mx,g.my,g.mz)}</g>`:''}</g><g data-el="l">${lo}</g>`}`;
 }
 const sheen=(g,L,H)=>g.fin==='opaca'?'':`<path d="M0 ${-H}H${L}V${-H*.35}Q${L/2} ${-H*.1} 0 ${-H*.45}z" fill="#fff" opacity="${g.fin==='tex'?.08:.17}"/>`;
 
