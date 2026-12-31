@@ -153,10 +153,22 @@ const fxr=r=>{const c=REG[r].cur,x=c==='EUR'?1:(G.fx[c]||1);return G.hedge?1+(x-
 
 /* Concorrenti: stesse formule del giocatore, con componenti tipici della categoria */
 let CP=[], CAT0=[], CPS={}, SAVG={}, SEGA={}, APC={}, cTot={}, cKey='', bKey='';
-/* Il Revoshock è di Atomic: S e gli sci FIS hanno i moduli in acciaio, C quelli in carbonio */
-const revoOf=n=>/Revoshock( S\b| W$|$)/.test(n)?'rvs':/Revoshock C\b/.test(n)?'rvc':'';
+/* Sistemi veri contro le vibrazioni, solo sui modelli in cui sono confermati: [marchio, nomi, componenti, nomi esclusi] */
+const SYS=[
+ ['atomic',/Revoshock( S\b| W$|$)/,{damp:'rvs'}],['atomic',/Revoshock C\b/,{damp:'rvc'}],
+ ['blizzard',/^Thunderbird/,{damp:'arm'}],['blizzard',/^Firebird SRC$/,{plate:'pis'}],
+ ['elan',/^Ace (SLX|GSX|SCX|SL11|SC ?(7|9|11))/i,{damp:'asd'},/World Cup/],
+ ['head',/(^| )e-/,{damp:'emc'}],['fischer',/Noize/,{damp:'noi'}],
+ ['salomon',/^(S\/Lab Equipe|Equipe (SL|GS) (Pro|12))/,{damp:'pcs'}],
+ ['k2',/^Disruption/,{damp:'dmd'}],['k2',/Piston/,{plate:'pis',bind:'xcell16'}],
+ ['nordica',/\bDC\b/,{damp:'dc'}],
+ ['volkl',/^Racetiger ((SL|GS) R WC FIS|GS Master)$/,{plate:'pis'}],['vandeer',/^SL (FIS|Worldcup)$/,{plate:'pis'}]
+];
+const sysOf=(b,n,seg)=>Object.assign({},...SYS.filter(q=>q[0]===b&&q[1].test(n)&&!(q[3]&&q[3].test(n))&&(seg!=='jr'||b==='atomic')).map(q=>q[2]));
+/* Ogni ammortizzatore di marca resta al suo marchio */
+const OWND={};for(const q of SYS)if(q[2].damp)OWND[q[2].damp]=q[0];
 function buildComp(){
-  CP=COMP.map(c=>{const [b,n,seg,L,tip,waist,tail,R,price,mod,v,ls,pv,wg]=c,rv=revoOf(n),s={...PRE[seg],...mod,...(rv?{damp:rv}:{}),seg,tip,waist,tail,lens:{[L]:R},pub:'u'},p=perf(s,{d:{L,tip,waist,tail,R},R});return {b,n,seg,s,p,L,tip,waist,tail,R,price,v:!!v,pv:!!pv,wg:wg||0,ls:ls||'',g:p.g}});
+  CP=COMP.map(c=>{const [b,n,seg,L,tip,waist,tail,R,price,mod,v,ls,pv,wg]=c,s={...PRE[seg],...mod,...sysOf(b,n,seg),seg,tip,waist,tail,lens:{[L]:R},pub:'u'},p=perf(s,{d:{L,tip,waist,tail,R},R});return {b,n,seg,s,p,L,tip,waist,tail,R,price,v:!!v,pv:!!pv,wg:wg||0,ls:ls||'',g:p.g}});
   const near1=(l,x)=>l.reduce((a,y)=>Math.abs(y-x)<Math.abs(a-x)?y:a,l[0]);
   for(const [b,n,seg,fl,last,price,mod,g,v,,pv] of BC){const f=fl.split('/').map(Number),s={...PRE[seg],...mod,seg,flex:near1(f,SEG[seg].fx),last,lens:SEG[seg].lens,fl:Object.fromEntries(f.map(x=>[x,1])),g:g||0},p=perf(s);CP.push({b,n,seg,s,p,price,v:!!v,pv:!!pv,g:p.g,fl:f,last})}
   for(const [b,n,seg,price,mod,g,v,,pv] of PC){const s={...PRE[seg],...mod,seg,lens:SEG[seg].lens,g:g||0},p=perf(s);CP.push({b,n,seg,s,p,price,v:!!v,pv:!!pv,g:p.g})}
@@ -178,12 +190,17 @@ function vary(c,x){
 }
 const CV0=()=>({ev:{},nw:[],out:{},tn:{},bw:{},log:[],y:0});
 const okX=(k,x)=>x&&Object.values(x.d||{}).every(Number.isFinite)&&keys(x.m||{}).every(q=>PKS[k].includes(q)&&P(q,x.m[q]));
+/* Le modifiche salvate non tolgono il sistema di un marchio e non lo danno agli altri */
+function ownX(b,c,x){
+  if(!x||c.k!=='ski')return x;const d=(x.m||{}).damp,o=OWND[c.s.damp],w=o===b?c.s.damp:OWND[d]||(o&&!d)?'vis':d;
+  return w===d?x:{...x,m:{...x.m,damp:w}};
+}
 /* Ricostruisce il mercato dal catalogo reale e da quanto è successo nella partita */
 function syncComp(){
   const V=G&&(G.cv=G.cv||CV0());if(G){G.hs=G.hs||{};G.qs=G.qs||[]}CP=CAT0;
   if(V&&V.y){const by={};for(const c of CAT0)by[c.id]=c;
-    CP=CAT0.filter(c=>!V.out[c.id]).map(c=>{const x=V.ev[c.id];return x&&okX(c.k,x)?Object.assign(vary(c,x),{y:x.y}):c});
-    for(const x of V.nw){const c=by[x.f];if(!c||!BRAND[x.b]||V.out[c.k+':'+x.b+':'+x.n]||!okX(c.k,x))continue;const z=x.b!=='atomic'&&/^rv/.test((x.m||{}).damp||c.s.damp)?{...x,m:{...x.m,damp:'vis'}}:x;CP.push(Object.assign(vary(c,z),{b:x.b,n:x.n,y:x.y,nw:1,v:false,price:+x.p||c.price,id:c.k+':'+x.b+':'+x.n}))}}
+    CP=CAT0.filter(c=>!V.out[c.id]).map(c=>{const x=ownX(c.b,c,V.ev[c.id]);return x&&okX(c.k,x)?Object.assign(vary(c,x),{y:x.y}):c});
+    for(const x of V.nw){const c=by[x.f];if(!c||!BRAND[x.b]||V.out[c.k+':'+x.b+':'+x.n]||!okX(c.k,x))continue;CP.push(Object.assign(vary(c,ownX(x.b,c,x)),{b:x.b,n:x.n,y:x.y,nw:1,v:false,price:+x.p||c.price,id:c.k+':'+x.b+':'+x.n}))}}
   index();
   if(G&&!G.wc)wcInit();
 }
@@ -657,7 +674,7 @@ function draft(c){
   const x={},S=SEG[c.seg],peer=()=>pick(CPS[c.seg]).s,r1=v=>Math.round(v*10)/10;
   if(c.k==='ski'&&!S.race&&Math.random()<.75){const w=r1(c.waist+Math.round(rnd(-2.4,2.4))),t=Math.round(c.tip+rnd(-3,3)),q=Math.round(c.tail+rnd(-3,3)),D=(t+q)/2-w,D0=(c.tip+c.tail)/2-c.waist;if(D>4)x.d={L:c.L,waist:w,tip:Math.max(t,w+4),tail:Math.max(q,w+4),R:r1(clamp(c.R*D0/D,7,45))}}
   if(c.k==='boot'&&Math.random()<.4)x.d={last:r1(clamp(c.last+pick([-1,-.5,.5,1]),92,106))};
-  const n=x.d?pick([0,1,1]):pick([1,1,2]);for(let i=0;i<n;i++){const k=pick(MUT[c.k]);if(k==='damp'&&revoOf(c.n))continue;let v=peer()[k];if(v===c.s[k]&&!['b_clo','b_sol','p_sha','p_mat','prof'].includes(k))v=pick(keys(PARTS[k].o));if(/^rv/.test(v))v='vis';if(v&&v!==c.s[k])(x.m=x.m||{})[k]=v}
+  const n=x.d?pick([0,1,1]):pick([1,1,2]);for(let i=0;i<n;i++){const k=pick(MUT[c.k]);if(k==='damp'&&OWND[c.s.damp])continue;let v=peer()[k];if(v===c.s[k]&&!['b_clo','b_sol','p_sha','p_mat','prof'].includes(k))v=pick(keys(PARTS[k].o));if(OWND[v])v='vis';if(v&&v!==c.s[k])(x.m=x.m||{})[k]=v}
   return x;
 }
 const join=(a,b)=>{const o={};if(a.d||b.d)o.d={...a.d,...b.d};if(a.m||b.m)o.m={...a.m,...b.m};return o};

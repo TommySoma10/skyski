@@ -72,6 +72,8 @@ const MKT = {
 const TECH = {
  shape:{n:'Titanal sagomato',c:70e3,m:4,k:'ski',d:'Sblocca il Titanal tagliato a disegno.'},
  revo:{n:'Moduli ammortizzanti in acciaio',c:75e3,m:4,k:'ski',d:'Sblocca i moduli tipo Revoshock S.'},
+ piezo:{n:'Elettronica nello sci',c:95e3,m:5,k:'ski',d:'Sblocca il circuito piezoelettrico tipo EMC.'},
+ piston:{n:'Piastra idraulica',c:110e3,m:5,k:'ski',req:'wcplate',d:'Sblocca la piastra con pistone tipo Marker.'},
  active:{n:'Smorzamento attivo',c:130e3,m:7,k:'ski',d:'Sblocca il sistema attivo a masse.'},
  ultra:{n:'Anime ultraleggere',c:85e3,m:5,k:'ski',d:'Sblocca paulonia, balsa e lino.'},
  carb:{n:'Laminazione ibrida',c:120e3,m:6,k:'ski',req:'shape',d:'Sblocca Titanal e carbonio insieme.'},

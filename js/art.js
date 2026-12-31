@@ -92,6 +92,18 @@ const sheen=(g,L,H)=>g.fin==='opaca'?'':`<path d="M0 ${-H}H${L}V${-H*.35}Q${L/2}
 
 /* Ammortizzatore a vista davanti all'attacco: segue larghezza e lunghezza dello sci */
 const MODS={rvs:[.205,4,'#f1f3f4'],rvc:[.24,3,'#3d444a']};
+/* Colore dell'ammortizzatore a vista: modulo, armatura o pistone. null se il sistema è dentro lo sci */
+const cmOf=s=>s.damp in MODS?MODS[s.damp][2]:s.damp==='act'?'#d23b7a':s.damp==='arm'?'#4a525a':s.plate==='pis'?'#c9ced3':null;
+/* Armatura in carbonio: sporge davanti e dietro la piastra */
+function armG(s,L,w,x){
+  const c=esc(s.gfx.cm||cmOf(s)),o=Math.max(16,Math.min(52,(L-1400)*.2)),a=x-300-o,b=x+260+o,h=w*.4,q=w*.2;
+  return `<g><path d="M${a} ${-q}Q${a+4} ${-h} ${a+52} ${-h}H${b-52}Q${b-4} ${-h} ${b} ${-q}V${q}Q${b-4} ${h} ${b-52} ${h}H${a+52}Q${a+4} ${h} ${a} ${q}z" fill="${c}" stroke="#000" stroke-opacity=".45" stroke-width="3"/>${(o>40?[a+14,a+27,a+40,b-46,b-33,b-20]:[]).map(X=>`<path d="M${X} ${-q}l9 ${q}l-9 ${q}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="3"/>`).join('')}</g>`;
+}
+/* Pistone idraulico fra puntale e talloniera */
+function pisG(s,w,x){
+  const c=esc(s.gfx.cm||'#c9ced3'),h=Math.min(w*.15,24);
+  return `<g stroke="#000" stroke-opacity=".5" stroke-width="2.5"><rect x="${x-142}" y="${-h*.38}" width="110" height="${h*.76}" fill="#eef1f3"/><rect x="${x-44}" y="${-h}" width="132" height="${2*h}" rx="8" fill="${c}"/><rect x="${x-150}" y="${-h*.8}" width="20" height="${h*1.6}" rx="4" fill="#17191b"/><path d="M${x-30} ${-h*.45}h104" stroke="#fff" stroke-opacity=".55" stroke-width="4"/></g>`;
+}
 function dampG(s,L,w,x){
   const g=s.gfx,q=MODS[s.damp],e=x-292;
   if(s.damp==='act'){const r=w*.3,X=e-r-26;return `<g><circle cx="${X}" r="${r}" fill="#17191b" stroke="#fff" stroke-opacity=".35" stroke-width="3"/><circle cx="${X}" r="${r*.68}" fill="${esc(g.cm||'#d23b7a')}"/><path d="M${X} ${-r*.68}A${r*.68} ${r*.68} 0 0 1 ${X} ${r*.68}z" fill="#000" opacity=".28"/><circle cx="${X}" r="${r*.16}" fill="#17191b"/></g>`}
@@ -105,8 +117,8 @@ function skiG(s,o={}){
   if(o.d){S.L=L;S.d=d}
   return `<g><clipPath id="${id}"><path d="${p}"/></clipPath><path d="${p}" fill="${esc(g.cs)}" stroke="${esc(g.cs)}" stroke-width="${(o.sw||3)+5}"/>
   <g clip-path="url(#${id})">${art(s,S,id,o)}${sheen(g,L,S.H)}</g>
-  <path d="${p}" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="${o.sw||3}"/>${s.damp in MODS||s.damp==='act'?dampG(s,L,w,x):''}
-  ${o.bind===0?'':`${pl.h?`<rect x="${x-300}" y="${-w*.34}" width="560" height="${w*.68}" rx="9" fill="#2b2f33"/><path d="M${x-285} ${-w*.2}h530" stroke="#fff" stroke-opacity=".25" stroke-width="4"/>`:''}
+  <path d="${p}" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="${o.sw||3}"/>${s.damp in MODS||s.damp==='act'?dampG(s,L,w,x):s.damp==='arm'?armG(s,L,w,x):''}
+  ${o.bind===0?'':`${pl.h?`<rect x="${x-300}" y="${-w*.34}" width="560" height="${w*.68}" rx="9" fill="#2b2f33"/><path d="M${x-285} ${-w*.2}h530" stroke="#fff" stroke-opacity=".25" stroke-width="4"/>${s.plate==='pis'?pisG(s,w,x):''}`:''}
   ${b.h?`<g fill="${ct}" stroke="#fff" stroke-opacity=".4" stroke-width="3"><path d="M${x-255} -42h70l28 18v48l-28 18h-70q-24-42 0-84z"/><path d="M${x+130} -44h64l64 24v40l-64 24h-64z"/></g><rect x="${x-238}" y="-12" width="38" height="24" fill="${esc(g.c2)}"/><rect x="${x+190}" y="-11" width="46" height="22" fill="${esc(g.c2)}"/>`:''}`}</g>`;
 }
 /* Scala fissa: uno sci più corto si vede più corto */
@@ -135,19 +147,19 @@ function sideSvg(s){
     const th=4+13*Math.pow(Math.sin(Math.PI*clamp(x,0,1)),.8);b.push([x*L,-y]);t.push([x*L,-y-th])}
   const t0a=t.map(p=>p[1]),t0=f=>+t0a[Math.round(f*80)].toFixed(1),mid=t[45][1],pl=P('plate',s.plate).h,bd=P('bind',s.bind).h;
   return `<svg viewBox="-6 -92 1012 104" role="img" aria-label="Vista laterale: ${esc(P('prof',s.prof).n)}"><path d="M-6 1H1006V12H-6z" fill="var(--snow)"/><path d="M${b.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}L${t.reverse().map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}Z" fill="${esc(s.gfx.cs)}" stroke="var(--ink)" stroke-width="1.5"/>
-  ${s.damp in MODS?`<path d="M${MODS[s.damp][0]*1000} ${t0(MODS[s.damp][0])}L395 ${t0(.395)}" stroke="#17191b" stroke-width="6" stroke-linecap="round"/><path d="M${MODS[s.damp][0]*1000+8} ${t0(MODS[s.damp][0])-3}L390 ${t0(.39)-3}" stroke="${esc(s.gfx.cm||MODS[s.damp][2])}" stroke-width="3" stroke-dasharray="${s.damp==='rvs'?'38 6':'44 6'}"/>`:s.damp==='act'?`<rect x="345" y="${t0(.365)-7}" width="42" height="8" rx="3" fill="${esc(s.gfx.cm||'#d23b7a')}" stroke="var(--ink)"/>`:''}${pl?`<rect x="410" y="${mid-pl-1}" width="320" height="${pl}" rx="2" fill="#6d757c" stroke="var(--ink)"/>`:''}${bd?`<g fill="var(--ink)" transform="translate(0 ${mid-pl})"><path d="M425 0v-22q22-14 42 0v22z"/><path d="M640 0v-${14+bd}h26l28 ${8+bd/2}v${6+bd/2}z"/></g>`:''}</svg>`;
+  ${s.damp in MODS?`<path d="M${MODS[s.damp][0]*1000} ${t0(MODS[s.damp][0])}L395 ${t0(.395)}" stroke="#17191b" stroke-width="6" stroke-linecap="round"/><path d="M${MODS[s.damp][0]*1000+8} ${t0(MODS[s.damp][0])-3}L390 ${t0(.39)-3}" stroke="${esc(s.gfx.cm||MODS[s.damp][2])}" stroke-width="3" stroke-dasharray="${s.damp==='rvs'?'38 6':'44 6'}"/>`:s.damp==='act'?`<rect x="345" y="${t0(.365)-7}" width="42" height="8" rx="3" fill="${esc(s.gfx.cm||'#d23b7a')}" stroke="var(--ink)"/>`:s.damp==='arm'?`<path d="M372 ${t0(.3725)-2}L410 ${mid-2}H735L772 ${t0(.7725)-2}" fill="none" stroke="${esc(s.gfx.cm||cmOf(s))}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`:s.damp==='emc'?[.3,.8].map(f=>`<rect x="${f*1000-22}" y="${t0(f)+3}" width="44" height="5" rx="1.5" fill="#e0a23c" stroke="var(--ink)" stroke-width=".8"/>`).join(''):''}${pl?`<rect x="410" y="${mid-pl-1}" width="320" height="${pl}" rx="2" fill="#6d757c" stroke="var(--ink)"/>${s.plate==='pis'?`<path d="M492 ${mid-pl/2-1}H560" stroke="#eef1f3" stroke-width="3"/><rect x="550" y="${mid-pl/2-5}" width="70" height="8" rx="3" fill="${esc(s.gfx.cm||'#c9ced3')}" stroke="var(--ink)" stroke-width=".8"/>`:''}`:''}${bd?`<g fill="var(--ink)" transform="translate(0 ${mid-pl})"><path d="M425 0v-22q22-14 42 0v22z"/><path d="M640 0v-${14+bd}h26l28 ${8+bd/2}v${6+bd/2}z"/></g>`:''}</svg>`;
 }
 /* Sezione al centro dello sci */
 function crossSvg(s){
   const w=210,cap=s.build==='cap',semi=s.build==='semi',x0=58,core={pu:'#e9dfa8',pop:'#ecd6a8',mix:'#ddb980',ash:'#cfa56b',bam:'#d9c26a',pau:'#f0e2c4',hyb:'#e6d9b0'}[s.core],met=/t1|t2|ts|tc/.test(s.lam),cf=/cf|tc/.test(s.lam),lay=[];let y=16;
-  const add=(h,f,n,o='')=>{lay.push({y,h,f,n,o});y+=h+1.5};
-  add(6,esc(s.gfx.c1),'Topsheet');if(cf)add(4,'#23272b','Carbonio');if(met)add(5,'#b9c3cc','Titanal');add(5,'#d8e6de','Fibra di vetro');add(52,core,'Anima: '+P('core',s.core).n.toLowerCase());if(s.lam==='t2')add(5,'#b9c3cc','Titanal');add(5,'#d8e6de','Fibra di vetro');if(s.damp!=='no')add(5,s.damp==='act'?'#d23b7a':'#3c4248',P('damp',s.damp).s||P('damp',s.damp).n);
+  const add=(h,f,n,o='')=>{lay.push({y,h,f,n,o});y+=h+1.5},D=s.damp,DN=P('damp',D).s||P('damp',D).n,own=['arm','noi','emc','asd','pcs','dc','dmd'].includes(D);
+  if(D==='arm')add(5,esc(s.gfx.cm||cmOf(s)),DN);add(6,esc(s.gfx.c1),'Topsheet');if(D==='noi')add(5,'#8fa7b8',DN);if(D==='emc')add(5,'#e0a23c',DN,'gap');if(cf)add(4,'#23272b','Carbonio');if(met)add(5,'#b9c3cc',D==='pcs'?'Titanal e sughero':'Titanal',D==='pcs'?'cork':'');else if(D==='pcs')add(5,'#c58f5a',DN,'gap');if(D==='asd')add(5,'#3c4248',DN);add(5,'#d8e6de','Fibra di vetro');const cn='Anima: '+P('core',s.core).n.toLowerCase();if(D==='dc'){add(23,core,cn);add(5,'#3c4248',DN);add(23,core,'')}else add(52,core,cn);if(s.lam==='t2')add(5,'#b9c3cc','Titanal');add(5,'#d8e6de','Fibra di vetro');if(D==='dmd')add(5,'#23272b',DN,'side');else if(D!=='no'&&!own)add(5,D==='act'?'#d23b7a':'#3c4248',DN);
   const yb=y;add(9,esc(s.gfx.cb),'Soletta');
   const inset=l=>l.y<yb&&(cap||(semi&&l.y<40))?Math.max(0,26*(1-(l.y-16)/80)):0;
-  return `<svg viewBox="0 0 470 150" role="img" aria-label="Sezione dello sci">${lay.map((l,i)=>{const a=inset(l),z=l.n==='Soletta'?14:cap?3:12;return `<path d="M${x0+a+z} ${l.y}H${x0+w-a-z}l${a?3:0} ${l.h}H${x0+a+z-(a?3:0)}z" fill="${l.f}"/>`+(l.n.startsWith('Anima')?Array.from({length:9},(_,k)=>`<path d="M${x0+25+k*20} ${l.y}v${l.h}" stroke="#000" stroke-opacity=".16"/>`).join(''):'')}).join('')}
+  return `<svg viewBox="0 0 470 150" role="img" aria-label="Sezione dello sci">${lay.map((l,i)=>{const a=inset(l),z=l.n==='Soletta'?14:cap?3:12;const X=x0+a+z,W=w-2*a-2*z,bk=(n,f,k)=>Array.from({length:n},(_,i)=>`<rect x="${(X+W*(i+.5)/n-W*k/n/2).toFixed(1)}" y="${l.y}" width="${(W*k/n).toFixed(1)}" height="${l.h}" fill="${f}"/>`).join('');if(l.o==='gap')return bk(4,l.f,.6);if(l.o==='side')return `<rect x="${X}" y="${l.y}" width="${W}" height="${l.h}" fill="#d8e6de"/>`+[X,X+W-42].map(q=>`<rect x="${q}" y="${l.y}" width="42" height="${l.h}" fill="${l.f}"/><rect x="${q}" y="${l.y+1.7}" width="42" height="1.6" fill="#8f98a0"/>`).join('');return `<path d="M${x0+a+z} ${l.y}H${x0+w-a-z}l${a?3:0} ${l.h}H${x0+a+z-(a?3:0)}z" fill="${l.f}"/>`+(l.o==='cork'?bk(5,'#c58f5a',.4):'')+(l.f===core?Array.from({length:9},(_,k)=>`<path d="M${x0+25+k*20} ${l.y}v${l.h}" stroke="#000" stroke-opacity=".16"/>`).join(''):'')}).join('')}
   ${cap?`<path d="M${x0} ${yb}Q${x0+6} 16 ${x0+34} 14H${x0+w-34}Q${x0+w-6} 16 ${x0+w} ${yb}" fill="none" stroke="${esc(s.gfx.c1)}" stroke-width="5"/>`:`<path d="M${x0+(semi?14:0)} ${semi?44:24}L${x0} ${yb-1}h11V${semi?44:24}zM${x0+w-(semi?14:0)} ${semi?44:24}L${x0+w} ${yb-1}h-11V${semi?44:24}z" fill="${esc(s.gfx.cs)}"/>`}
   <path d="M${x0} ${yb}h20v4h-7v5h-13zM${x0+w} ${yb}h-20v4h7v5h13z" fill="#8a949c" stroke="var(--ink)"/>
-  <g font-size="13" fill="var(--ink)">${(()=>{let ly=8;return lay.map(l=>{ly=Math.max(ly+14,l.y+l.h/2+4);if(l.n.startsWith('Anima'))ly=Math.max(ly,50);return `<path d="M${x0+w-20} ${l.y+l.h/2}L${x0+w+28} ${ly-4}" stroke="var(--ink)" stroke-opacity=".35"/><text x="${x0+w+33}" y="${ly}">${esc(l.n)}</text>`}).join('')})()}<text x="0" y="${yb+8}">Lamina</text></g></svg>`;
+  <g font-size="13" fill="var(--ink)">${(()=>{let ly=8;return lay.map(l=>{if(!l.n)return '';ly=Math.max(ly+14,l.y+l.h/2+4);if(l.n.startsWith('Anima'))ly=Math.max(ly,50);return `<path d="M${x0+w-20} ${l.y+l.h/2}L${x0+w+28} ${ly-4}" stroke="var(--ink)" stroke-opacity=".35"/><text x="${x0+w+33}" y="${ly}">${esc(l.n)}</text>`}).join('')})()}<text x="0" y="${yb+8}">Lamina</text></g></svg>`;
 }
 
 /* ---- Scarpone: vista laterale, punta a sinistra, 600 × 640 ---- */
