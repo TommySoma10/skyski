@@ -31,6 +31,11 @@ function perf(s,opt={}){
   const k=kind(s),r=k==='boot'?perfBoot(s,opt):k==='pole'?perfPole(s,opt):perfSki(s,opt),b=opt.own&&G&&G.tech.sim?2:0;
   for(const q in r.a)r.a[q]=clamp(r.a[q]+b+(s.adj&&+s.adj[q]||0),3,99);return r;
 }
+/* Angoli della lamina: tra due valori noti gli effetti cambiano in modo graduale */
+function angM(k,v){
+  const t=ANG[k],l=keys(t).map(Number).sort((a,b)=>a-b),x=clamp(Number.isFinite(+v)?+v:l[l.length-1],l[0],l[l.length-1]),j=Math.max(1,l.findIndex(q=>q>=x)),a=l[j-1],b=l[j],f=(x-a)/(b-a),o={};
+  for(const q of new Set([...keys(t[a]),...keys(t[b])]))o[q]=(t[a][q]||0)*(1-f)+(t[b][q]||0)*f;return o;
+}
 const addMods=(a,s)=>{for(const k of partsOf(s)){const m=P(k,partId(s,k)).m;for(const q in m)a[q]+=m[q]}};
 function perfSki(s,opt){
   const d=opt.d||dims(s,refLen(s)), w=d.waist, R=opt.R||d.R, f=s.flex, g=skiWeight(s,d);
@@ -38,7 +43,7 @@ function perfSki(s,opt){
     agil:50+clamp((18-R)*2.4,-30,18)+clamp((86-w)*.35,-14,8)-(d.L-170)*.15-clamp((g-1700)/90,-6,6), float:clamp(14+(w-68)*1.35,6,72),
     ease:62-(f-5)*6-clamp((R-16)*1.1,-3,20)-clamp((g-1800)/90,-4,8), light:clamp(104-(g-1000)/13,4,99), pop:44+(f-5)*2, damp:38+clamp((g-1700)/60,-7,8), dur:54, glide:52};
   addMods(a,s);
-  for(const m of [ANG.side[s.side],ANG.base[s.basea]])for(const q in m)a[q]+=m[q];
+  for(const m of [angM('side',s.side),angM('base',s.basea)])for(const q in m)a[q]+=m[q];
   if(s.shape==='taper'){a.float+=4;a.ease+=2;a.grip-=2} if(s.shape==='race'){a.grip+=2;a.agil+=1;a.float-=3}
   return {a,g,R,d};
 }

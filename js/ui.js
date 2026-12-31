@@ -149,7 +149,7 @@ function stats(m){
   <div class="sm">Costo ${eu(c)} al paio, ai negozi ${eu(ws)}<br><b class="${ws>c?'good':'bad'}">Margine ${eu(ws-c)} al paio</b></div>`;
 }
 const rng=(id,l,v,a,b,s,f,at='r')=>`<div><label for="r-${id}">${l}<span class="v" id="o-${id}">${f(v)}</span></label><input type="range" id="r-${id}" data-${at}="${id}" min="${a}" max="${b}" step="${s}" value="${v}"></div>`;
-const mm=v=>v1(v).replace(',0','')+' mm',FM={tip:mm,waist:mm,tail:mm,last:mm,dia:mm,lean:v=>v+'°',flex:v=>m0()&&kind(m0())==='boot'?v:v+' su 10',price:eu};
+const mm=v=>v1(v).replace(',0','')+' mm',FM={tip:mm,waist:mm,tail:mm,last:mm,dia:mm,lean:v=>v+'°',side:v=>v1(v)+'°',basea:v=>nf(v,2)+'°',flex:v=>m0()&&kind(m0())==='boot'?v:v+' su 10',price:eu};
 const m0=()=>G&&model(U.mid);
 const optG=(k,m)=>`<div class="stackv" style="gap:6px"><h3>${PARTS[k].n}</h3><div class="opts">${keys(PARTS[k].o).filter(i=>!P(k,i).jr||m.seg==='jr').map(i=>{const o=P(k,i),f=k==='tail'?'tail_':k,no=o.t&&!G.tech[o.t],c=o.c*(k==='bind'?.62:SCALE[kind(m)]),ex=[o.din?'DIN '+o.din:'',o.h?o.h+' mm di altezza':'',o.g?(o.g>0&&k[0]!=='b'?'':o.g>0?'+':'−')+nf(Math.abs(o.g))+' g':'',o.c?'+'+nf(c,c<10?1:0)+' €':''].filter(Boolean).join(', ');return `<button class="opt" data-a="part" data-k="${f}" data-v="${i}" aria-pressed="${m[f]===i}" ${no?'disabled':''}><b>${o.n}</b><small>${o.d}</small><i>${no?'Serve la ricerca: '+TECH[o.t].n:ex}</i></button>`}).join('')}</div></div>`;
 const seg3=(t,k,o,m)=>`<div class="stackv" style="gap:6px"><h3>${t}</h3><div class="chips">${o.map(([v,n])=>`<button class="chip" data-a="part" data-k="${k}" data-v="${v}" aria-pressed="${String(m[k])===String(v)}">${n}</button>`).join('')}</div></div>`;
@@ -181,7 +181,7 @@ function stepBody(m){
   case 'lin':return optG('b_lin',m);
   case 'imp':return optG('p_gri',m)+optG('p_str',m)+optG('p_gua',m);
   case 'rot':return optG('p_bas',m)+optG('p_tip',m);
-  case 'sol':return ['base','grind','edge'].map(q=>optG(q,m)).join('')+seg3('Angolo laterale della lamina','side',[90,89,88,87,86].map(x=>[x,x+'°']),m)+seg3('Angolo sulla soletta','basea',[.5,.7,1,1.3].map(x=>[x,v1(x)+'°']),m)+'<small class="mut">Angolo più chiuso: più presa, filo meno duraturo.</small>';
+  case 'sol':return ['base','grind','edge'].map(q=>optG(q,m)).join('')+rng('side','Angolo laterale della lamina',m.side,86,90,.1,FM.side)+rng('basea','Angolo sulla soletta',m.basea,.5,1.3,.05,FM.basea)+'<small class="mut">Angolo più chiuso: più presa, filo meno duraturo.</small>';
   case 'att':return `<p>Altezza sotto lo scarpone: <b>${stack(m)} mm</b> (limite FIS 50).</p>`+optG('plate',m)+optG('bind',m);
   case 'gfx':return gfxView(m);
   case 'cost':return costView(m);}
