@@ -172,9 +172,13 @@ const SYS=[
  ['salomon',/^(S\/Lab Equipe|Equipe (SL|GS) (Pro|12))/,{damp:'pcs'}],
  ['k2',/^Disruption/,{damp:'dmd'}],['k2',/Piston/,{plate:'pis',bind:'xcell16'}],
  ['nordica',/\bDC\b/,{damp:'dc'}],
+ ['head',/^Worldcup Rebels e-(SL FIS|SL Pro|Race Pro)$/,{plate:'wc'}],['rossignol',/FIS SL|R22/,{plate:'wc'}],['dynastar',/R22/,{plate:'wc'}],
  ['volkl',/^Racetiger ((SL|GS) R WC FIS|GS Master)$/,{plate:'pis'}],['vandeer',/^SL (FIS|Worldcup)$/,{plate:'pis'}]
 ];
 const sysOf=(b,n,seg)=>Object.assign({},...SYS.filter(q=>q[0]===b&&q[1].test(n)&&!(q[3]&&q[3].test(n))&&(seg!=='jr'||b==='atomic'||b==='fischer'||b==='head')).map(q=>q[2]));
+/* Piastre da gara chiamate per nome dai marchi: [marchio, modelli, nome] */
+const PLN=[['atomic',/^Redster S9 FIS$/,'Atomic Icon'],['head',/^Worldcup Rebels e-(SL FIS|SL Pro|Race Pro)$/,'Head Race Plate WCR 14'],['rossignol',/FIS SL|R22/,'Look R22'],['dynastar',/R22/,'Look R22'],['fischer',/M-plate/i,'Fischer M-Plate'],['fischer',/M\/b-plate/i,'Fischer M/B-Plate'],['fischer',/H-plate/i,'Fischer H-Plate'],['k2',/Piston/,'Marker Piston']];
+const plN=c=>(PLN.find(q=>q[0]===c.b&&q[1].test(c.n))||[])[2]||'';
 /* Ogni ammortizzatore di marca resta al suo marchio */
 const OWND={};for(const q of SYS)if(q[2].damp)OWND[q[2].damp]=q[0];
 function buildComp(){
@@ -223,7 +227,7 @@ const segAvgPrice=seg=>{const k=G?G.t:-1;if(APC.k!==k||APC.g!==G)APC={k,g:G};ret
 function newGame(co,diff,sc){
   if(sc&&SCN[sc])diff=SCN[sc].diff;
   const D=DIFF[diff],h=co.hq;
-  G={v:2,cv:CV0(),hs:{},qs:[],ct:0,tut:1,co,diff,t:0,cash:D.cash,cap:0,re:0,loans:[],pay:[],assets:[],taxp:0,loss:0,share:1,div:0,rep:50,supp:'eu',matk:1,wh:.6,pt:1,dt:1,hedge:0,ins:{},fx:{},aware:{},dealers:{},open:{[h]:1},models:[],nid:1,mach:{},staff:{op:D.op,eng:D.eng,sales:D.sales,mkt:D.mkt},
+  G={v:2,mf:{},mh:{ski:0,boot:0,pole:0},cv:CV0(),hs:{},qs:[],ct:0,tut:1,co,diff,t:0,cash:D.cash,cap:0,re:0,loans:[],pay:[],assets:[],taxp:0,loss:0,share:1,div:0,rep:50,supp:'eu',matk:1,wh:.6,pt:1,dt:1,hedge:0,ins:{},fx:{},aware:{},dealers:{},open:{[h]:1},models:[],nid:1,mach:{},staff:{op:D.op,eng:D.eng,sales:D.sales,mkt:D.mkt},
     mk:{},tech:{},res:null,ath:[],pool:[],orders:[],recv:[],hist:[],news:[],comp:{},st:[],ed:[],snow:{n:1,s:1},offers:[],deals:[],goals:{},last:null,cup:{b:{},races:[]},rm:{},year:{rev:0,cost:0,units:0},years:[],over:0,debt:0,te:[],tr:[],sp:[],firms:{},own:{},bp:{},pend:{}};
   for(const r in REG){G.aware[r]=0;G.dealers[r]=0}for(const k in MKT)G.mk[k]=0;for(const k in MACH)G.mach[k]=diff==='marchio'?D.m[k]:0;
   if(diff!=='marchio'){const f=co.focus||'ski';if(f==='ski')for(const k in D.m)G.mach[k]=D.m[k];else for(const k in MACH)if(MACH[k].k===f)G.mach[k]=1}
@@ -275,7 +279,7 @@ function demand(r,only){
     const sh=dl*Math.pow(.6/(G.wh||.6),1.3)*[.94,1,1.05][G.dt];
     const mine=me.filter(m=>m.seg===seg).map(m=>{
       const v=vote(m),tv=v?clamp(1+.085*(v-7)*Math.min(1,m.vn/60)-.1*(1-Math.min(1,m.vn/20)),.72,1.28):.9;
-      const a=6*K.mul*Math.pow(aw,.7)*Math.pow(clamp(myScore(m)/avg,.3,1.35),5)*Math.pow(avgP/effPrice(m.price,m),S.el)*coverage(m)*m.nov*((m.q||72)/75)*Math.pow(G.rep/50,.7)*(1+.12*m.medal)*(m.pub==='u'?1:.72)*tv*(1+((m.tr||{})[r]||0)+raceBoost(seg,r))*(1+(B[like(seg)]||0)+B.all);
+      const a=6*K.mul*Math.pow(aw,.7)*Math.pow(clamp(myScore(m)/avg,.3,1.35),5)*Math.pow(avgP/effPrice(m.price,m),S.el)*coverage(m)*m.nov*((m.q||72)/75)*Math.pow(G.rep/50,.7)*(1+.12*m.medal)*(m.pub==='u'?1:.72)*tv*(1+((m.tr||{})[r]||0)+raceBoost(seg,r))*(1+(B[like(seg)]||0)+B.all)*(1+ADH*((G.mh||{})[S.k]||0));
       return {m,on:a*on,shop:a*sh}});
     const mt=sum(mine,x=>x.on+x.shop),size=segSize(r,seg);
     for(const x of mine)out.push({m:x.m,r,shop:size*x.shop/(tot+mt),on:size*x.on/(tot+mt)});
@@ -562,9 +566,13 @@ function preorders(){
   if(n)say(`Preordini: ${n.toLocaleString('it-IT')} paia`,`Valgono ${Math.round(v).toLocaleString('it-IT')} €. Vanno consegnati tra settembre e novembre.`,'good');
   else say('Nessun preordine','Non hai prodotti in vendita o la fabbrica è senza capacità. Potrai comunque servire i riordini da ottobre.','bad');
 }
+/* Campagne dedicate a un solo prodotto: meno notorietà al marchio, più vendite di quel prodotto */
+const ADH=.36, ADK={ski:1,boot:.8,pole:.6};
 function awareness(mi){
+  const FC={ski:0,boot:0,pole:0};
   const op=keys(G.open),tot=sum(op,r=>REG[r].s),L=live(),eff=(1+G.staff.mkt*.08)*(owned('graf')?1.2:1);let sp=0;
-  for(const k in MKT){const c=MKT[k],fit=L.length?L.filter(m=>c.s.includes(like(m.seg))).length/L.length:.2,b=G.mk[k]||0;sp+=b*c.e*(.35+.65*fit)*(k==='demo'?(mi>10||mi<4?1.5:.2):1)*(k==='tv'?clamp(b/4e4,.25,1.5):1)}
+  for(const k in MKT){const c=MKT[k],f=(G.mf||{})[k],Q=f?L.filter(m=>kind(m)===f):L,fit=Q.length?Q.filter(m=>c.s.includes(like(m.seg))).length/Q.length:.2,b=G.mk[k]||0,x=b*c.e*(.35+.65*fit)*(k==='demo'?(mi>10||mi<4?1.5:.2):1)*(k==='tv'?clamp(b/4e4,.25,1.5):1);sp+=x*(f?.8:1);if(f&&Q.length)FC[f]+=x}
+  G.mh=G.mh||{ski:0,boot:0,pole:0};for(const f in FC)G.mh[f]=clamp(G.mh[f]*.8+.2*(1-Math.exp(-FC[f]*eff/(tot*2e5*ADK[f]))),0,1);
   if(G.mk.demo&&(mi===11||mi<4))G.rep=clamp(G.rep+Math.min(.8,G.mk.demo/2e4)*(L.some(m=>rel(m)>1)?1:-.5),5,100);
   for(const r of op){
     const x=sp*eff*REG[r].s/tot,vis=(B.reg[r]||0)/(3.2e6*REG[r].s/12);
@@ -777,16 +785,19 @@ function setCrisis(){
 function goals(){scCheck();for(const k in GOALS)if(!G.goals[k]&&GOALS[k][1]()){G.goals[k]=G.t||1;say('Traguardo: '+GOALS[k][0],'Un passo avanti per il marchio.','good')}}
 
 /* Salvataggi della prima versione: solo sci, nove macro-mercati, conti per cassa */
+/* Aggiunte recenti: chi ha già una linea riceve anche i reparti nuovi, così la fabbrica non si ferma */
+const NWM={lin:'ass',rif:'ass',gra:'pol',gri:'pol'};
+function upG(g){for(const k in NWM)if(g.mach[k]===undefined)g.mach[k]=g.mach[NWM[k]]||0;const f={},h={};for(const k in MKT)if(g.mf&&Object.hasOwn(KIND,g.mf[k]))f[k]=g.mf[k];for(const k in KIND)h[k]=clamp(+(g.mh||{})[k]||0,0,1);g.mf=f;g.mh=h;return g}
 function migrate(g){
-  if(g.v===2)return g;g.cv=CV0();
+  if(g.v===2)return upG(g);g.cv=CV0();
   const o=g,R={na:['us','ca'],sc:['se','no','fi'],ee:['cz','pl','sk','si']},ex=f=>{const n={};for(const r in f)for(const x of R[r]||[r])n[x]=f[r];return n};
   G=o;o.co.hq=HQOLD[o.co.hq]||'it';o.open=ex(o.open);const aw=ex(o.aware),dl=ex(o.dealers);o.aware={};o.dealers={};for(const r in REG){o.aware[r]=aw[r]||0;o.dealers[r]=Math.min(REG[r].max,dl[r]||0)}
   Object.assign(o,{re:0,loans:[],pay:[],assets:[],taxp:0,loss:0,share:1,div:0,wh:.6,pt:1,dt:1,hedge:0,ins:{},fx:{},snow:{n:o.snow||1,s:1},te:[],tr:[],sp:[],firms:{},own:{},bp:{},pend:{},comp:{},test:null});
-  for(const k in MACH)o.mach[k]=o.mach[k]||0;for(const k in MKT)o.mk[k]=o.mk[k]||0;
+  for(const k in MACH)o.mach[k]=o.mach[k]||o.mach[NWM[k]]||0;for(const k in MKT)o.mk[k]=o.mk[k]||0;
   for(const m of o.models){m.gfx={...GF0,...m.gfx};for(const t of m.gfx.st){if(t.k==='s')t.y*=1.75;else t.p=t.p.map((v,i)=>i%2?v*1.75:v)}m.vn=m.vs=0;m.tr={};m.av=unitCost(m).tot}
   o.orders=o.orders.flatMap(x=>{const l=R[x.r]||[x.r];return l.map(r=>({...x,r,q:Math.round(x.q/l.length),s:Math.round(x.s/l.length)}))});
   for(const x of [...o.offers,...o.deals])if(R[x.r])x.r=R[x.r][0];
   o.hist=o.hist.map(h=>({...h,oth:{},reg:{},rr:{},rk:{ski:h.rev,boot:0,pole:0},uk:{ski:h.units,boot:0,pole:0},ch:{shop:h.rev,on:0,nolo:0}}));
   for(const k in MACH)if(o.mach[k])o.assets.push({n:MACH[k].n,k,c:o.mach[k]*MACH[k].c*.6,left:96,tot:96,t:'mat'});
-  if(o.loan>0)borrow('mutuo',o.loan,'Prestito precedente',.055);delete o.loan;o.v=2;o.cap=equity();return o;
+  if(o.loan>0)borrow('mutuo',o.loan,'Prestito precedente',.055);delete o.loan;o.v=2;o.cap=equity();return upG(o);
 }

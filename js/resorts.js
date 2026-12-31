@@ -3710,3 +3710,5 @@ const SCHOOL = [
 ["mifq2u","Skischule Isarwinkel","2a7a0bf"],
 ["o9medr","Szkoła narciarska Jurgów","1f0f8ab"]
 ];
+/* Nomi e province come si leggono in Italia; via le parentesi rimaste a metà nei dati di partenza */
+for(const r of RESORT){const i=r[1].indexOf('(');if(i>8&&!r[1].includes(')'))r[1]=r[1].slice(0,i).trim();if(r[2]==='it')r[3]={Turin:'Torino',Rome:'Roma',Valais:"Valle d'Aosta","Valle D'Aosta":"Valle d'Aosta","Reggio Nell'Emilia":'Reggio Emilia','Reggio Di Calabria':'Reggio Calabria',"Forli'-Cesena":'Forlì-Cesena','Pesaro E Urbino':'Pesaro e Urbino'}[r[3]]||r[3]}

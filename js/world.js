@@ -47,17 +47,21 @@ const HQOLD={dolo:'it',sali:'at',savo:'fr',luce:'ch',carn:'si'};
 const DIFF = {
  garage:{n:'Garage',cash:450e3,m:{cnc:1,press:1,fin:1,pri:1},op:4,eng:1,sales:1,mkt:0,aw:.02,dl:10,d:'450.000 € e una pressa sola.'},
  atelier:{n:'Atelier',cash:1600e3,m:{cnc:1,press:2,fin:1,pri:1},op:7,eng:2,sales:2,mkt:0,aw:.045,dl:35,d:'1,6 milioni e una piccola squadra.'},
- marchio:{n:'Marchio affermato',cash:6000e3,m:{cnc:3,press:6,fin:3,pri:2,inj:1,ass:1,tub:1,pol:1},op:26,eng:4,sales:5,mkt:2,aw:.12,dl:120,d:'6 milioni, linee per sci, scarponi e bastoncini, spese alte.'}
+ marchio:{n:'Marchio affermato',cash:6000e3,m:{cnc:3,press:6,fin:3,pri:2,inj:1,lin:1,rif:1,ass:1,tub:1,gra:1,gri:1,pol:1},op:26,eng:4,sales:5,mkt:2,aw:.12,dl:120,d:'6 milioni, linee per sci, scarponi e bastoncini, spese alte.'}
 };
 const MACH = {
  cnc:{k:'ski',n:'Fresa CNC per anime',cap:420,c:95e3,u:500,d:'Sagoma le anime in legno.'},
  press:{k:'ski',n:'Pressa a caldo',cap:260,c:62e3,u:300,d:'Incolla gli strati: spesso è il collo di bottiglia.'},
  fin:{k:'ski',n:'Linea soletta e lamine',cap:380,c:130e3,u:600,d:'Rettifica, impronta e angoli.'},
  pri:{k:'ski',n:'Stampa topsheet',cap:480,c:48e3,u:250,d:'Sublimazione della grafica.'},
- inj:{k:'boot',n:'Pressa a iniezione',cap:380,c:165e3,u:800,d:'Stampa scafi e gambetti.'},
- ass:{k:'boot',n:'Montaggio scarponi',cap:460,c:70e3,u:350,d:'Ganci, rotelle, scarpette e suole.'},
- tub:{k:'pole',n:'Linea tubi e tempra',cap:2200,c:55e3,u:400,d:'Taglia, piega e tempra le aste.'},
- pol:{k:'pole',n:'Montaggio bastoncini',cap:2400,c:28e3,u:250,d:'Impugnature, rotelle e punte.'}
+ inj:{k:'boot',n:'Pressa a iniezione',cap:380,c:120e3,u:600,d:'Stampa scafi e gambetti.'},
+ lin:{k:'boot',n:'Reparto scarpette',cap:440,c:45e3,u:220,d:'Taglia, cuce e schiuma le scarpette.'},
+ rif:{k:'boot',n:'Rifinitura e stampa scafi',cap:480,c:25e3,u:130,d:'Sbava, fresa le suole e stampa la grafica.'},
+ ass:{k:'boot',n:'Montaggio scarponi',cap:460,c:45e3,u:200,d:'Ganci, rotelle, scarpette e suole.'},
+ tub:{k:'pole',n:'Linea tubi e tempra',cap:2200,c:34e3,u:270,d:'Taglia, piega e tempra le aste.'},
+ gra:{k:'pole',n:'Verniciatura e stampa aste',cap:2300,c:18e3,u:140,d:'Colore, motivi e logo sull\'asta.'},
+ gri:{k:'pole',n:'Stampaggio impugnature e rotelle',cap:2600,c:14e3,u:110,d:'Inietta gomma e plastica.'},
+ pol:{k:'pole',n:'Montaggio bastoncini',cap:2400,c:17e3,u:130,d:'Impugnature, lacci, rotelle e punte.'}
 };
 const STAFF = {op:{n:'Operai',w:2700,d:'64 paia di sci al mese ciascuno'},eng:{n:'Progettisti',w:4300,d:'Accelerano prototipi e ricerca'},sales:{n:'Commerciali',w:3700,d:'Aprono nuovi negozi'},mkt:{n:'Marketing',w:3500,d:'Rendono più efficaci le campagne'}};
 const SUPP = {eco:{n:'Economico, extra UE',k:.87,q:-8,d:'Costa il 13% in meno, qualità incostante.'},eu:{n:'Europeo certificato',k:1,q:0,d:'L\'equilibrio tra prezzo e affidabilità.'},top:{n:'Premium alpino',k:1.16,q:7,d:'Le migliori materie prime, +16% di costo.'}};
