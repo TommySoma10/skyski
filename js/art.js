@@ -76,13 +76,22 @@ function art(m,S,id,o={}){
 }
 const sheen=(g,L,H)=>g.fin==='opaca'?'':`<path d="M0 ${-H}H${L}V${-H*.35}Q${L/2} ${-H*.1} 0 ${-H*.45}z" fill="#fff" opacity="${g.fin==='tex'?.08:.17}"/>`;
 
+/* Ammortizzatore a vista davanti all'attacco: segue larghezza e lunghezza dello sci */
+const MODS={rvs:[.205,4,'#f1f3f4'],rvc:[.24,3,'#3d444a']};
+function dampG(s,L,w,x){
+  const g=s.gfx,q=MODS[s.damp],e=x-292;
+  if(s.damp==='act'){const r=w*.3,X=e-r-26;return `<g><circle cx="${X}" r="${r}" fill="#17191b" stroke="#fff" stroke-opacity=".35" stroke-width="3"/><circle cx="${X}" r="${r*.68}" fill="${esc(g.cm||'#d23b7a')}"/><path d="M${X} ${-r*.68}A${r*.68} ${r*.68} 0 0 1 ${X} ${r*.68}z" fill="#000" opacity=".28"/><circle cx="${X}" r="${r*.16}" fill="#17191b"/></g>`}
+  if(!q)return '';
+  const a=Math.min(L*q[0],e-210),h=w*.25,h2=w*.31,b=e-14,p=b-a-34,st=p/q[1];
+  return `<g><path d="M${a+10} ${-h}L${e} ${-h2}V${h2}L${a+10} ${h}Q${a} ${h} ${a} ${h-10}V${10-h}Q${a} ${-h} ${a+10} ${-h}z" fill="#17191b" stroke="#fff" stroke-opacity=".22" stroke-width="2"/>${Array.from({length:q[1]},(_,i)=>{const X=a+24+i*st,W=st-9,H=w*.165;return `<rect x="${X.toFixed(1)}" y="${-H}" width="${W.toFixed(1)}" height="${2*H}" rx="7" fill="${esc(g.cm||q[2])}"/><path d="M${(X+8).toFixed(1)} ${-H*.45}h${(W-16).toFixed(1)}M${(X+8).toFixed(1)} 0h${(W-16).toFixed(1)}M${(X+8).toFixed(1)} ${H*.45}h${(W-16).toFixed(1)}" stroke="#000" stroke-opacity=".2" stroke-width="2.5"/>`}).join('')}</g>`;
+}
 /* ---- Sci: punta a sinistra ---- */
 function skiG(s,o={}){
   const S=space(s),d=o.d||S.d,L=d.L*10,id='k'+(++uid),g=s.gfx,p=outline(d,s),b=P('bind',s.bind),pl=P('plate',s.plate),x=L*.565,w=d.waist*KW,ct=esc(g.ct);
   if(o.d){S.L=L;S.d=d}
   return `<g><clipPath id="${id}"><path d="${p}"/></clipPath><path d="${p}" fill="${esc(g.cs)}" stroke="${esc(g.cs)}" stroke-width="${(o.sw||3)+5}"/>
   <g clip-path="url(#${id})">${art(s,S,id,o)}${sheen(g,L,S.H)}</g>
-  <path d="${p}" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="${o.sw||3}"/>
+  <path d="${p}" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="${o.sw||3}"/>${s.damp in MODS||s.damp==='act'?dampG(s,L,w,x):''}
   ${o.bind===0?'':`${pl.h?`<rect x="${x-300}" y="${-w*.34}" width="560" height="${w*.68}" rx="9" fill="#2b2f33"/><path d="M${x-285} ${-w*.2}h530" stroke="#fff" stroke-opacity=".25" stroke-width="4"/>`:''}
   ${b.h?`<g fill="${ct}" stroke="#fff" stroke-opacity=".4" stroke-width="3"><path d="M${x-255} -42h70l28 18v48l-28 18h-70q-24-42 0-84z"/><path d="M${x+130} -44h64l64 24v40l-64 24h-64z"/></g><rect x="${x-238}" y="-12" width="38" height="24" fill="${esc(g.c2)}"/><rect x="${x+190}" y="-11" width="46" height="22" fill="${esc(g.c2)}"/>`:''}`}</g>`;
 }
@@ -110,15 +119,15 @@ function sideSvg(s){
   for(let i=0;i<=80;i++){const x=i/80,a=pr[0],c=1-pr[2];let y=0;
     if(x<a)y=62*Math.pow((a-x)/a,2.2);else if(x>c)y=(tw?48:s.tail_==='semi'?22:8)*Math.pow((x-c)/pr[2],2);else{const k=(x-a)/(c-a);y=pr[1]*Math.pow(Math.sin(Math.PI*k),2)}
     const th=4+13*Math.pow(Math.sin(Math.PI*clamp(x,0,1)),.8);b.push([x*L,-y]);t.push([x*L,-y-th])}
-  const mid=t[45][1],pl=P('plate',s.plate).h,bd=P('bind',s.bind).h;
+  const t0a=t.map(p=>p[1]),t0=f=>+t0a[Math.round(f*80)].toFixed(1),mid=t[45][1],pl=P('plate',s.plate).h,bd=P('bind',s.bind).h;
   return `<svg viewBox="-6 -92 1012 104" role="img" aria-label="Vista laterale: ${esc(P('prof',s.prof).n)}"><path d="M-6 1H1006V12H-6z" fill="var(--snow)"/><path d="M${b.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}L${t.reverse().map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}Z" fill="${esc(s.gfx.cs)}" stroke="var(--ink)" stroke-width="1.5"/>
-  ${pl?`<rect x="410" y="${mid-pl-1}" width="320" height="${pl}" rx="2" fill="#6d757c" stroke="var(--ink)"/>`:''}${bd?`<g fill="var(--ink)" transform="translate(0 ${mid-pl})"><path d="M425 0v-22q22-14 42 0v22z"/><path d="M640 0v-${14+bd}h26l28 ${8+bd/2}v${6+bd/2}z"/></g>`:''}</svg>`;
+  ${s.damp in MODS?`<path d="M${MODS[s.damp][0]*1000} ${t0(MODS[s.damp][0])}L395 ${t0(.395)}" stroke="#17191b" stroke-width="6" stroke-linecap="round"/><path d="M${MODS[s.damp][0]*1000+8} ${t0(MODS[s.damp][0])-3}L390 ${t0(.39)-3}" stroke="${esc(s.gfx.cm||MODS[s.damp][2])}" stroke-width="3" stroke-dasharray="${s.damp==='rvs'?'38 6':'44 6'}"/>`:s.damp==='act'?`<rect x="345" y="${t0(.365)-7}" width="42" height="8" rx="3" fill="${esc(s.gfx.cm||'#d23b7a')}" stroke="var(--ink)"/>`:''}${pl?`<rect x="410" y="${mid-pl-1}" width="320" height="${pl}" rx="2" fill="#6d757c" stroke="var(--ink)"/>`:''}${bd?`<g fill="var(--ink)" transform="translate(0 ${mid-pl})"><path d="M425 0v-22q22-14 42 0v22z"/><path d="M640 0v-${14+bd}h26l28 ${8+bd/2}v${6+bd/2}z"/></g>`:''}</svg>`;
 }
 /* Sezione al centro dello sci */
 function crossSvg(s){
   const w=210,cap=s.build==='cap',semi=s.build==='semi',x0=58,core={pu:'#e9dfa8',pop:'#ecd6a8',mix:'#ddb980',ash:'#cfa56b',bam:'#d9c26a',pau:'#f0e2c4',hyb:'#e6d9b0'}[s.core],met=/t1|t2|ts|tc/.test(s.lam),cf=/cf|tc/.test(s.lam),lay=[];let y=16;
   const add=(h,f,n,o='')=>{lay.push({y,h,f,n,o});y+=h+1.5};
-  add(6,esc(s.gfx.c1),'Topsheet');if(cf)add(4,'#23272b','Carbonio');if(met)add(5,'#b9c3cc','Titanal');add(5,'#d8e6de','Fibra di vetro');add(52,core,'Anima: '+P('core',s.core).n.toLowerCase());if(s.lam==='t2')add(5,'#b9c3cc','Titanal');add(5,'#d8e6de','Fibra di vetro');if(s.damp!=='no')add(5,s.damp==='act'?'#d23b7a':'#3c4248',P('damp',s.damp).n);
+  add(6,esc(s.gfx.c1),'Topsheet');if(cf)add(4,'#23272b','Carbonio');if(met)add(5,'#b9c3cc','Titanal');add(5,'#d8e6de','Fibra di vetro');add(52,core,'Anima: '+P('core',s.core).n.toLowerCase());if(s.lam==='t2')add(5,'#b9c3cc','Titanal');add(5,'#d8e6de','Fibra di vetro');if(s.damp!=='no')add(5,s.damp==='act'?'#d23b7a':'#3c4248',P('damp',s.damp).s||P('damp',s.damp).n);
   const yb=y;add(9,esc(s.gfx.cb),'Soletta');
   const inset=l=>l.y<yb&&(cap||(semi&&l.y<40))?Math.max(0,26*(1-(l.y-16)/80)):0;
   return `<svg viewBox="0 0 470 150" role="img" aria-label="Sezione dello sci">${lay.map((l,i)=>{const a=inset(l),z=l.n==='Soletta'?14:cap?3:12;return `<path d="M${x0+a+z} ${l.y}H${x0+w-a-z}l${a?3:0} ${l.h}H${x0+a+z-(a?3:0)}z" fill="${l.f}"/>`+(l.n.startsWith('Anima')?Array.from({length:9},(_,k)=>`<path d="M${x0+25+k*20} ${l.y}v${l.h}" stroke="#000" stroke-opacity=".16"/>`).join(''):'')}).join('')}

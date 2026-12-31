@@ -188,6 +188,9 @@ function stepBody(m){
 }
 /* Editor grafico, identico per ogni prodotto */
 const TC=['#111111','#ffffff','#d8232a','#ffcf0a','#0a4fd0','#00a05a','#e2559b','#ff7a1a','#7a3fd1','#19c2d1'];
+/* L'ammortizzatore a vista occupa il posto del nome del marchio: se è ancora lì, lo sposto dietro l'attacco */
+const hasMod=m=>m.damp==='act'||m.damp in MODS, GMOD={bx:84,by:-25,bs:62,mx:84,my:28,mz:50}, GSTD={bx:29,by:0,bs:100,mx:85,my:0,mz:85};
+function roomGfx(m,old){const g=m.gfx,on=hasMod(m),was=old==='act'||old in MODS,[a,b]=on?[GSTD,GMOD]:[GMOD,GSTD];if(on!==was&&keys(a).every(k=>g[k]===a[k]))Object.assign(g,b)}
 const PCOL={ski:[['cs','Fianchetti'],['cb','Soletta'],['ct','Attacco']],boot:[['cu','Gambetto'],['cs','Ganci e rotelle'],['cb','Suola'],['ct','Scarpetta e strap']],pole:[['cs','Impugnatura'],['cb','Rotella'],['ct','Lacciolo']]};
 const col=(k,n,v,ex='')=>`<span class="row" style="gap:7px"><input type="color" id="g-${k}" data-g="${k}" value="${v}"><label for="g-${k}">${n}</label>${ex}</span>`;
 const gr=(id,l,g,a,b,s,f)=>rng('g_'+id,l,g[id],a,b,s,f||(v=>v+'%'),'gn'), gsel=(id,l,o,g)=>`<div><label for="s-${id}">${l}</label><select id="s-${id}" data-gs="${id}">${o.map(([v,n])=>opt(v,n,g[id])).join('')}</select></div>`;
@@ -213,7 +216,7 @@ function gfxView(m){
    <div id="cv" class="${k}">${canv(m)}</div><small class="mut">${k==='boot'?'':'Sopra la metà anteriore, sotto la posteriore.'} ${g.st.length} segni su 160.</small>`;
   if(gx==='fin')return nav+`<div class="stackv" style="gap:6px"><h3>Superficie</h3><div class="chips">${[['lucida','Lucida'],['opaca','Opaca'],['tex','Materica']].map(([v,n])=>`<button class="chip" data-a="gset" data-k="fin" data-v="${v}" aria-pressed="${g.fin===v}">${n}</button>`).join('')}</div></div><div class="stackv" style="gap:6px"><h3>${k==='boot'?'Destro e sinistro':'Il secondo del paio'}</h3><div class="chips">${[['uguali','Uguale'],['inv','Colori invertiti']].map(([v,n])=>`<button class="chip" data-a="gset" data-k="mir" data-v="${v}" aria-pressed="${g.mir===v}">${n}</button>`).join('')}</div></div><p class="sm mut">Le grafiche curate costano un po' di più ma prendono voti migliori.</p>`;
   return nav+`<h3>Colori della grafica</h3><div class="row" style="gap:8px 16px">${col('c1','Fondo',g.c1)}${col('c2','Secondo',g.c2)}${col('c3','Terzo',g.c3)}${g.x.map((c,i)=>col('x'+i,(i+4)+'°',c,`<button class="bt" data-a="delc" data-v="${i}" aria-label="Togli il ${i+4}° colore">Togli</button>`)).join('')}</div><div class="row">${bt('addc','Aggiungi colore','','',g.x.length>=5?'Massimo otto colori':'')}<span class="mut sm">${3+g.x.length} su 8. I motivi usano tutti i colori a rotazione.</span></div>
-   <h3>Colori dei componenti</h3><div class="row" style="gap:8px 16px">${PCOL[k].map(([q,n])=>col(q,n,g[q]||g.c1)).join('')}</div>
+   <h3>Colori dei componenti</h3><div class="row" style="gap:8px 16px">${PCOL[k].map(([q,n])=>col(q,n,g[q]||g.c1)).join('')}${k==='ski'&&hasMod(m)?col('cm','Ammortizzatore',g.cm||(m.damp==='act'?'#d23b7a':MODS[m.damp][2])):''}</div>
    <h3>Palette pronte</h3><div class="row">${PALS.map((p,i)=>`<button class="opt" style="flex-direction:row;gap:0;padding:6px" data-a="pal" data-v="${i}" aria-label="Palette ${i+1}">${p.map(c=>`<span style="background:${c};width:22px;height:32px"></span>`).join('')}</button>`).join('')}</div>`;
 }
 const dragUI=m=>`<div class="stackv" style="gap:6px"><h3>Che cosa sposti</h3><div class="chips">${[['l','Simbolo'],['b','Nome del marchio'],['m','Nome del modello']].map(([v,n])=>chip('dg',v,n,U.dg===v)).join('')}</div><small class="mut">Trascina sul prodotto, rifinisci con i cursori.</small></div>`;
@@ -548,7 +551,7 @@ const ACT={
     G.news.filter(x=>!seen.has(x)).slice(0,4).reverse().forEach(x=>snack(x.h));if(G.over)U.tab='sede';render()},
   kd(v){uset('kd',v)},new(v){const m=blank(v,KIND[SEG[v].k].one.replace(/^./,c=>c.toUpperCase())+' '+(G.models.filter(m=>kind(m)===SEG[v].k).length+1));G.models.push(m);go(m,'idea')},
   newform(){U.view='new';render()},step(v){U.step=v;render();const a=$('.at'),h=$('header'),o=getComputedStyle(h).position==='sticky'?h.offsetHeight:0,y=a?a.getBoundingClientRect().top-o-12:0;if(y<0)scrollBy(0,y)},
-  part(v,k){const m=cur();if(locked(m))return;m[k]=isNaN(v)||v===''?v:+v;render()},
+  part(v,k){const m=cur();if(locked(m))return;const o=m.damp;m[k]=isNaN(v)||v===''?v:+v;if(k==='damp')roomGfx(m,o);render()},
   mseg(v){const m=cur();if(locked(m)||m.seg===v)return;const b=blank(v,m.name);G.nid--;Object.assign(m,b,{id:m.id,gfx:m.gfx,pub:m.pub});render()},
   len(v){const m=cur();if(locked(m))return;if(v in m.lens){if(lensOf(m).length>1)delete m.lens[v]}else m.lens[v]=0;render()},
   fl(v){const m=cur();if(locked(m))return;if(v in m.fl){if(flexOf(m).length>1){delete m.fl[v];if(+v===m.flex)m.flex=flexOf(m)[0]}}else m.fl[v]=1;render()},
@@ -611,7 +614,7 @@ const ACT={
 /* I salvataggi finiscono in HTML e SVG: accetta solo dati ben formati */
 const hex=c=>/^#[0-9a-f]{6}$/i.test(c), num=x=>Number.isFinite(x);
 function clean(o,key){if(typeof o==='string')return ['name','nm','h','d'].includes(key)||(key==='img'?/^(data:image\/png;base64,[A-Za-z0-9+/=]*)?$/.test(o):!/[<>"]/.test(o));if(o&&typeof o==='object')return keys(o).every(k=>!/[<>"]/.test(k)&&clean(o[k],k));return true}
-const okGfx=g=>g&&['c1','c2','c3','txt'].every(k=>hex(g[k]))&&['cs','cb','ct','cu','to','lc'].every(k=>!g[k]||hex(g[k]))&&(g.x||[]).every(hex)&&['ps','pr','po','o2','bs','bx','by','mz','mx','my','lx','ly','lz','lr','ln'].every(k=>g[k]===undefined||num(g[k]))&&Array.isArray(g.st)&&g.st.every(t=>hex(t.c)&&(t.k==='s'?num(t.x)&&num(t.y)&&num(t.z):Array.isArray(t.p)&&t.p.every(num)&&num(t.w)));
+const okGfx=g=>g&&['c1','c2','c3','txt'].every(k=>hex(g[k]))&&['cs','cb','ct','cu','cm','to','lc'].every(k=>!g[k]||hex(g[k]))&&(g.x||[]).every(hex)&&['ps','pr','po','o2','bs','bx','by','mz','mx','my','lx','ly','lz','lr','ln'].every(k=>g[k]===undefined||num(g[k]))&&Array.isArray(g.st)&&g.st.every(t=>hex(t.c)&&(t.k==='s'?num(t.x)&&num(t.y)&&num(t.z):Array.isArray(t.p)&&t.p.every(num)&&num(t.w)));
 /* Campi aggiunti dopo la versione 2: possono mancare nelle partite vecchie, ma se ci sono devono essere numeri */
 const nums=a=>Array.isArray(a)&&a.every(num), obj=o=>o&&typeof o==='object'&&!Array.isArray(o);
 const okNew=g=>(!g.hs||(obj(g.hs)&&Object.values(g.hs).every(nums)))&&(!g.qs||(Array.isArray(g.qs)&&g.qs.every(q=>obj(q)&&num(q.y)&&keys(KIND).every(k=>obj(q[k])&&nums(Object.values(q[k]))))))&&(!g.own||(obj(g.own)&&keys(g.own).every(b=>BRAND[b]&&num(g.own[b].q)&&['pr','dv','mg'].every(k=>g.own[b][k]===undefined||num(g.own[b][k])))))&&g.models.every(m=>(!m.adj||(obj(m.adj)&&nums(Object.values(m.adj))))&&(!m.hs||(Array.isArray(m.hs)&&m.hs.every(nums)))&&(!m.sz||(obj(m.sz)&&nums(Object.values(m.sz))))&&(!m.add||(Array.isArray(m.add)&&m.add.every(a=>obj(a)&&num(a.t)&&(a.k==='vol'?!!VOL[a.v]&&!!m.vol:a.k==='fl'?num(a.v)&&a.v>=30&&a.v<=150&&!!m.fl:a.k==='len'&&num(a.v)&&a.v>=15&&a.v<=225))))&&['vy','rn','rt','ry0'].every(k=>m[k]===undefined||num(m[k])));

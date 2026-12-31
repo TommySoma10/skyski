@@ -41,6 +41,8 @@ const PARTS = {
   no:{n:'Nessuno',c:0,g:0,m:{},d:'Più leggero e più secco.'},
   rub:{n:'Strato in gomma (VDS)',c:9,g:200,m:{damp:8,stab:3,grip:2},d:'Elastomero lungo le lamine.'},
   vis:{n:'Inserti viscoelastici',c:21,g:250,m:{damp:14,stab:4,grip:4,pop:-2},d:'Assorbe le vibrazioni ad alta frequenza.'},
+  rvc:{n:'Moduli in carbonio (tipo Revoshock C)',s:'Moduli ed elastomero',c:27,g:170,m:{damp:12,stab:2,grip:3,pop:4},d:'Lamelle di carbonio in elastomero davanti all\'attacco: assorbono e restituiscono.'},
+  rvs:{n:'Moduli in acciaio (tipo Revoshock S)',s:'Moduli ed elastomero',c:40,g:300,t:'revo',m:{damp:17,stab:6,grip:5,pop:3},d:'Lamelle di acciaio armonico in elastomero: più stabile sulle buche, più pesante.'},
   act:{n:'Sistema attivo a masse',c:48,g:350,t:'active',m:{damp:20,stab:8,grip:7,agil:3},d:'Masse sospese che si oppongono al rimbalzo.'}}},
  base:{n:'Soletta',o:{
   ext:{n:'Estrusa',c:9,g:0,m:{glide:-14,dur:3},d:'Polietilene fuso: riparabile, poco veloce.'},
@@ -157,7 +159,7 @@ const COMP = [
  ['stockli','Laser SG','sp',210,95,65,81,45,1700,{}],
  ['rossignol','Hero FIS SG','sp',210,95,65,80,45,1500,{}],
  ['atomic','Redster Q9','pi',174,127,75,110.5,14.2,950,{},1],
- ['atomic','Redster Q9.8 Revoshock S','pi',173,134,84.5,118.8,14.4,950,{damp:'vis',plate:'rail'},1],
+ ['atomic','Redster Q9.8 Revoshock S','pi',173,134,84.5,118.8,14.4,950,{plate:'rail'},1],
  ['head','Supershape e-Rally','pi',170,128,78,112,14,980,{damp:'vis'},1],
  ['rossignol','Forza 70°','pi',173,134,77,110,14,850,{},1],
  ['fischer','The Curv 76 GT','pi',173,125,76,109,14.5,900,{},1],
