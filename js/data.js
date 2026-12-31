@@ -239,4 +239,3 @@ const FIS = {
 const MESI = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
 const FASI = ['Ultimi saldi e prototipi','Fiere: prepara la collezione','I negozi fanno i preordini','Nuova collezione in lavorazione','Produzione','Produzione','Produzione','Produzione','Consegna dei preordini','Consegne e primi acquisti','Inizio stagione e gare','Il mese più forte'];
 const WC = [100,80,60,50,45,40,36,32,29,26,24,22,20,18,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1];
-const ATN = {m:['Luca Ferdenz','Matthis Brunegg','Elias Kronlid','Tommaso Valgardena','Yanis Morvillard','Jure Podgorec','Henrik Solvang','Ben Hartwick','Nico Zangrandi','Loïc Perrachon'],w:['Mirja Kolstrand','Giada Pontresi','Lena Achwald','Camille Roussey','Tina Kranjak','Sofia Belmonti','Ingrid Halvard','Amy Colbrook','Nora Steinlech','Aiko Morisada']};

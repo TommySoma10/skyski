@@ -183,6 +183,7 @@ function syncComp(){
     CP=CAT0.filter(c=>!V.out[c.id]).map(c=>{const x=V.ev[c.id];return x&&okX(c.k,x)?Object.assign(vary(c,x),{y:x.y}):c});
     for(const x of V.nw){const c=by[x.f];if(!c||!BRAND[x.b]||V.out[c.k+':'+x.b+':'+x.n]||!okX(c.k,x))continue;CP.push(Object.assign(vary(c,x),{b:x.b,n:x.n,y:x.y,nw:1,v:false,price:+x.p||c.price,id:c.k+':'+x.b+':'+x.n}))}}
   index();
+  if(G&&!G.wc)wcInit();
 }
 const cx=c=>(G&&G.comp[c.id])||{dq:0,pk:1}, cScore=c=>c.raw+cx(c).dq, ctrl=b=>{const o=G&&G.own&&G.own[b];return o&&o.q>=.51?o:null}, cPrice=c=>{const p=c.price*cx(c).pk*(+(ctrl(c.b)||{}).pr||1);return p>150?Math.round(p/10)*10:Math.round(p)};
 const effPrice=(p,s)=>p+(s.bind==='flat'?170:0);
@@ -193,13 +194,13 @@ function newGame(co,diff,sc){
   if(sc&&SCN[sc])diff=SCN[sc].diff;
   const D=DIFF[diff],h=co.hq;
   G={v:2,cv:CV0(),hs:{},qs:[],ct:0,tut:1,co,diff,t:0,cash:D.cash,cap:0,re:0,loans:[],pay:[],assets:[],taxp:0,loss:0,share:1,div:0,rep:50,supp:'eu',matk:1,wh:.6,pt:1,dt:1,hedge:0,ins:{},fx:{},aware:{},dealers:{},open:{[h]:1},models:[],nid:1,mach:{},staff:{op:D.op,eng:D.eng,sales:D.sales,mkt:D.mkt},
-    mk:{},tech:{},res:null,ath:[],pool:[],orders:[],recv:[],hist:[],news:[],comp:{},st:[],ed:[],snow:{n:1,s:1},offers:[],deals:[],goals:{},last:null,cup:{b:{},races:[]},year:{rev:0,cost:0,units:0},years:[],over:0,debt:0,te:[],tr:[],sp:[],firms:{},own:{},bp:{},pend:{}};
+    mk:{},tech:{},res:null,ath:[],pool:[],orders:[],recv:[],hist:[],news:[],comp:{},st:[],ed:[],snow:{n:1,s:1},offers:[],deals:[],goals:{},last:null,cup:{b:{},races:[]},rm:{},year:{rev:0,cost:0,units:0},years:[],over:0,debt:0,te:[],tr:[],sp:[],firms:{},own:{},bp:{},pend:{}};
   for(const r in REG){G.aware[r]=0;G.dealers[r]=0}for(const k in MKT)G.mk[k]=0;for(const k in MACH)G.mach[k]=diff==='marchio'?D.m[k]:0;
   if(diff!=='marchio'){const f=co.focus||'ski';if(f==='ski')for(const k in D.m)G.mach[k]=D.m[k];else for(const k in MACH)if(MACH[k].k===f)G.mach[k]=1}
   G.aware[h]=D.aw;G.dealers[h]=Math.min(D.dl,Math.round(REG[h].max*.5));
   if(diff==='marchio')for(const r of ['at','de','it','ch'])if(!G.open[r]){G.open[r]=1;G.aware[r]=D.aw*.6;G.dealers[r]=60}
   for(const k in G.mach)if(G.mach[k])G.assets.push({n:MACH[k].n,k,c:G.mach[k]*MACH[k].c*.6,left:96,tot:96,t:'mat'});
-  syncComp();G.cap=equity();refreshPool();
+  syncComp();G.cap=equity();
   if(sc&&SCN[sc]){G.sc={id:sc,end:SCN[sc].end,done:0};if(sc==='crisi'){setCrisis();return G}}
   say('Benvenuto nel mercato','A marzo i negozi firmano i preordini per l\'inverno. Hai due mesi per disegnare un prodotto e costruire il prototipo.','good');
   return G;
@@ -244,7 +245,7 @@ function demand(r,only){
     const sh=dl*Math.pow(.6/(G.wh||.6),1.3)*[.94,1,1.05][G.dt];
     const mine=me.filter(m=>m.seg===seg).map(m=>{
       const v=vote(m),tv=v?clamp(1+.085*(v-7)*Math.min(1,m.vn/60)-.1*(1-Math.min(1,m.vn/20)),.72,1.28):.9;
-      const a=6*K.mul*Math.pow(aw,.7)*Math.pow(clamp(myScore(m)/avg,.3,1.35),5)*Math.pow(avgP/effPrice(m.price,m),S.el)*coverage(m)*m.nov*((m.q||72)/75)*Math.pow(G.rep/50,.7)*(1+.12*m.medal)*(m.pub==='u'?1:.72)*tv*(1+((m.tr||{})[r]||0))*(1+(B[like(seg)]||0)+B.all);
+      const a=6*K.mul*Math.pow(aw,.7)*Math.pow(clamp(myScore(m)/avg,.3,1.35),5)*Math.pow(avgP/effPrice(m.price,m),S.el)*coverage(m)*m.nov*((m.q||72)/75)*Math.pow(G.rep/50,.7)*(1+.12*m.medal)*(m.pub==='u'?1:.72)*tv*(1+((m.tr||{})[r]||0)+raceBoost(seg,r))*(1+(B[like(seg)]||0)+B.all);
       return {m,on:a*on,shop:a*sh}});
     const mt=sum(mine,x=>x.on+x.shop),size=segSize(r,seg);
     for(const x of mine)out.push({m:x.m,r,shop:size*x.shop/(tot+mt),on:size*x.on/(tot+mt)});
@@ -397,7 +398,8 @@ function step(){
   if(mi===3)for(const m of G.models)if(m.stock&&m.nov<.8){const s=m.stock*m.av*.15;m.av*=.85;X('Svalutazione magazzino',s)}
   if(mi===3)for(const e of G.ed||[])if(e.left&&G.t-e.t>12){const s=e.left*e.av*.3;e.av*=.7;X('Svalutazione magazzino',s)}
   awareness(mi);race(mi);events(mi);rivals(mi);
-  if(mi===3){for(const m of G.models){if(m.st==='vendita'&&Math.max(m.lt,m.rt||0)<G.t-3)m.nov=Math.max(.62,m.nov*.87);for(const r in m.tr||{})m.tr[r]*=.5}refreshPool()}
+  if(mi===3){for(const m of G.models){if(m.st==='vendita'&&Math.max(m.lt,m.rt||0)<G.t-3)m.nov=Math.max(.62,m.nov*.87);for(const r in m.tr||{})m.tr[r]*=.5}springRace()}
+  if(mi===8)autumnRace();
   B.tot=sum(Object.values(B.cost),x=>x);G.year.rev+=B.rev;G.year.cost+=B.tot;G.re+=B.rev-B.tot;
   if(mi===3)closeYear();
   B.cash=G.cash;B.eq=equity();G.hist.push(B);if(G.hist.length>60)G.hist.shift();G.last=B;
@@ -458,7 +460,7 @@ function stores(mi){
 /* ---- Edizioni limitate: serie numerate vendute direttamente ai collezionisti ---- */
 const EDF={ski:9000,boot:8000,pole:2500};
 const edCost=(m,n)=>({fix:EDF[kind(m)],one:Math.round(outCost(m)*1.18)});
-const edSign=a=>a?1.2+Math.min(.5,(a.pts||0)/500)+(a.best===1?.3:a.best<=3?.15:0):1;
+const edSign=a=>a?1.2+Math.min(.5,(a.pts||0)/1800)+(a.best===1?.3:a.best<=3?.15:0):1;
 const edAth=e=>e.a?G.ath.find(a=>a.n===e.a):null;
 /* Collezionisti interessati in un anno. n = paia della serie, p = prezzo */
 function edWant(m,n,p,a,me){
@@ -623,31 +625,6 @@ function contracts(mi){
     return true});
 }
 function acceptOffer(id,mid){const o=G.offers.find(x=>x.id===+id),m=model(mid);if(!o||!m)return;G.deals.push({...o,m:m.id});G.offers=G.offers.filter(x=>x!==o)}
-/* Gare: atleti inventati, marchi reali come avversari */
-function refreshPool(){G.pool=[];const used=G.ath.map(a=>a.n);for(const g of ['m','w'])ATN[g].filter(n=>!used.includes(n)).sort(()=>Math.random()-.5).slice(0,4).forEach(n=>{const sk=Math.round(rnd(48,92));G.pool.push({n,g,ev:pick(['SL','GS','SL','GS','SG','DH']),sk,cost:Math.round((8000+Math.pow(Math.max(0,sk-45),2.35)*22)/1000)*1000})})}
-const raceSki=a=>live().filter(m=>m.hom&&m.hom.includes(a.ev)&&(m.pub==='u'||(m.pub==='w')===(a.g==='w'))).sort((x,y)=>myScore(y)-myScore(x))[0];
-function race(mi){
-  if(mi===9)G.cup={b:{},races:[]};
-  if(!(mi>=9||mi<=2))return;
-  const evs=['SL','GS','SG','DH'],n=mi===9?1:2;let best=null;
-  for(let i=0;i<n;i++)for(const g of ['m','w']){
-    const ev=mi===9?'GS':pick(evs),f=[];
-    const rb=keys(BRAND).filter(b=>BRAND[b].race);
-    for(let k=0;k<44;k++){const b=pick(rb),z=BRAND[b].race;f.push({b,s:z*.42+rnd(24,56)+rnd(-6,6)})}
-    for(const a of G.ath.filter(a=>a.ev===ev&&a.g===g)){const m=raceSki(a);if(m)f.push({me:a,m,s:a.sk*.62+myScore(m)/SAVG[m.seg]*27+gearBonus(a)+rnd(-9,9)})}
-    f.sort((a,b)=>b.s-a.s);f.slice(0,30).forEach((x,i)=>{const k=x.me?'me':x.b;G.cup.b[k]=(G.cup.b[k]||0)+WC[i]});
-    f.forEach((x,i)=>{if(!x.me)return;const pts=WC[i]||0;x.me.pts=(x.me.pts||0)+pts;x.me.best=Math.min(x.me.best||99,i+1);
-      for(const r of keys(G.open))G.aware[r]=clamp(G.aware[r]+pts*.00022*(1-G.aware[r]),0,.95);G.rep=clamp(G.rep+pts*.018,5,100);
-      if(!best||i<best.i)best={i,a:x.me,ev}});
-    G.cup.races.unshift({ev,g,t:G.t,p:f.slice(0,3).map(x=>x.me?x.me.n:BRAND[x.b].n),me:f.findIndex(x=>x.me)+1});
-  }
-  G.cup.races.length=Math.min(12,G.cup.races.length);
-  if(mi===2){const l=Object.entries(G.cup.b).sort((a,b)=>b[1]-a[1]);if(l.length){const me=l.findIndex(x=>x[0]==='me')+1,full=G.t>11;(G.cw=G.cw||[]).unshift({y:yr(),b:l[0][0],me,f:full?1:0});G.cw.length=Math.min(12,G.cw.length);
-    say(me===1?'Hai vinto la Coppa dei costruttori!':`Coppa dei costruttori a ${BRAND[l[0][0]].n}`,me===1?'Il tuo marchio è il primo al mondo nelle gare.':me?`Tu chiudi ${me}°.`:'Non hai fatto punti.',me===1?'good':'info');if(me===1)G.rep=clamp(G.rep+8,5,100)}}
-  if(best&&best.i<10)say(best.i===0?`Vittoria! ${best.a.n} primo in ${FIS[best.ev].n.toLowerCase()}`:`${best.a.n}: ${best.i+1}° in ${FIS[best.ev].n.toLowerCase()}`,'Il tuo marchio finisce in televisione e la notorietà cresce ovunque.','good');
-}
-/* Scarponi e bastoncini da gara tuoi aiutano l'atleta */
-const gearBonus=a=>['bra',a.ev==='SL'?'psl':'pgs'].reduce((x,s)=>x+Math.max(0,...live().filter(m=>m.seg===s).map(m=>(rel(m)-.9)*12)),0);
 function skiTest(){
   const res={};for(const seg of new Set(live().map(m=>m.seg))){
     const l=[...CP.filter(c=>c.seg===seg).map(c=>({n:BRAND[c.b].n+' '+c.n,s:cScore(c)+rnd(-3,3)})),...live().filter(m=>m.seg===seg).map(m=>({m,n:G.co.name+' '+m.name,s:myScore(m)*(m.q||72)/75+rnd(-3,3)}))].sort((a,b)=>b.s-a.s);

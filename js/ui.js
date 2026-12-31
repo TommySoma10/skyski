@@ -82,6 +82,7 @@ function advice(){
   if(l.length&&!G.ct&&c.op>c.opNeed*1.5)a.push(['Hai operai liberi: accetta lavoro conto terzi','fab']);
   if(l.length&&l.every(m=>SEG[m.seg].race)&&keys(G.open).length<2&&G.t>12)a.push(['Gli articoli da gara vendono poco in un paese solo: apri altri mercati','merc']);
   const zl=l.map(m=>{const L=keys(m.zl||{}).sort((x,y)=>m.zl[y]-m.zl[x])[0];return L&&m.stock>30&&m.zl[L]>Math.max(15,m.stock*.05)?[m,L]:0}).find(Boolean);if(zl)a.push([`${zl[0].name}: manca la misura ${addName(zl[0],'len',zl[1])}, cambia le quantità`,'fab']);
+  {const e=G.ath.find(a=>a.exp),n=G.ath.find(a=>!hurt(a)&&!canRace(a).length);if(e)a.push([`${e.n} ha il contratto scaduto: rinnova entro settembre`,'gare']);if(n)a.push([`${n.n} non ha uno sci omologato per ${FIS[n.ev].n.toLowerCase()}`,'gare'])}
   if(G.cash<0)a.push(['Conto in rosso: valuta un finanziamento','fin']);
   if(G.offers.length)a.push([`${G.offers.length} richieste di fornitura aperte`,'merc']);
   if(!G.res&&keys(G.tech).length<keys(TECH).length)a.push(['Il laboratorio è libero: avvia una ricerca','ric']);
@@ -274,7 +275,7 @@ function edBox(){
   return `<section class="stackv" style="margin-bottom:34px"><h2>Edizioni limitate</h2>${tbl(['Serie','Firma','#Rimaste','#Prezzo','#Incassi','Stato',''],l.slice().reverse().map(e=>`<tr><td data-l="Serie"><b>${esc(e.nm)}</b></td><td data-l="Firma">${e.a?esc(e.a):'nessuna'}</td><td class="n" data-l="Rimaste">${nf(e.left)} di ${nf(e.n)}</td><td class="n" data-l="Prezzo">${eu(e.p)}</td><td class="n" data-l="Incassi">${eu(e.rev)}</td><td data-l="Stato">${G.t<e.t?'In lavorazione, uscita '+dateS(e.t).toLowerCase():e.left?'In vendita':e.dn?'Svendute '+nf(e.dn)+' paia':'<span class="good">Esaurita</span>'}</td><td>${e.left&&G.t>=e.t?bt('eddump','Svendi',e.id):''}</td></tr>`))}</section>`;
 }
 function edDlg(m){
-  const d=$('#dlg'),R=G.ath.filter(a=>raceSki(a)),p0=Math.round(m.price*1.4/5)*5;let p=p0,n=clamp(Math.floor(edWant(m,100,p,null)*.75/10)*10,20,500),a='',c=m.gfx.c2!==m.gfx.c1?m.gfx.c2:'#14181b';
+  const d=$('#dlg'),R=G.ath.filter(a=>canRace(a).length),p0=Math.round(m.price*1.4/5)*5;let p=p0,n=clamp(Math.floor(edWant(m,100,p,null)*.75/10)*10,20,500),a='',c=m.gfx.c2!==m.gfx.c1?m.gfx.c2:'#14181b';
   const who=()=>G.ath.find(x=>x.n===a)||null,est=()=>{const k=edCost(m,n),t=k.fix+k.one*n,w=edWant(m,n,p,who()),q=Math.min(n,w),g=q*(exVat(p)*(who()?.94:1)-4)-t;return `<p>Costo <b>${eu(t)}</b>: ${eu(k.fix)} fissi più ${eu(k.one)} a paio in un laboratorio esterno.</p><p>Collezionisti interessati nel primo anno: circa <b>${nf(w)}</b>. ${w>=n*1.15?'Dovrebbe andare esaurita.':w>=n*.8?'Può esaurirsi, ma non è sicuro.':'Ne resteranno invendute: fanne meno o abbassa il prezzo.'}</p><p>Guadagno stimato: <b class="${g<0?'bad':'good'}">${eu(g)}</b>.</p>${G.cash<t?'<p class="bad">Cassa insufficiente</p>':''}`};
   d.innerHTML=`<div class="stackv"><h3>Edizione limitata di ${esc(m.name)}</h3><div id="e-th" style="max-width:${kind(m)==='boot'?'150px':'100%'}">${edThumb(m,c)}</div><div class="row"><label for="e-c">Colore di fondo</label><input type="color" id="e-c" value="${c}"></div><div><label for="e-n">Paia numerate</label><input type="number" id="e-n" min="20" max="3000" value="${n}"></div><div><label for="e-p">Prezzo al pubblico<span class="v" id="e-po">${eu(p)}</span></label><input type="range" id="e-p" min="${m.price}" max="${m.price*3}" step="5" value="${p}"></div><div><label for="e-a">Firma</label><select id="e-a">${opt('','Nessuna firma','')}${R.map(x=>opt(x.n,`${x.n}${x.best?`, miglior posto ${x.best}°`:''}`,'')).join('')}</select><small class="mut">${R.length?'La firma costa il 6% degli incassi.':'Per la firma serve un atleta: si ingaggia in Gare.'}</small></div><div id="e-o" class="stackv" style="gap:6px"></div><div class="row"><button class="bt p" id="e-ok">Avvia la serie</button><button class="bt" id="dn">Annulla</button></div></div>`;
   const up=()=>{$('#e-o').innerHTML=est();const k=edCost(m,n);$('#e-ok').disabled=G.cash<k.fix+k.one*n};up();
@@ -387,13 +388,45 @@ function drawMap(){
 }
 
 /* Gare */
+const GN={m:'uomini',w:'donne'}, brandN=b=>b==='me'?`<b>${esc(G.co.name)}</b>`:BRAND[b].n, monN=i=>MESI[(i+24)%12].toLowerCase();
+const evs=a=>aEv(a).sort((p,q)=>aSk(a,q)-aSk(a,p)).map(e=>e===a.ev?`<b>${FIS[e].n}</b>`:`${FIS[e].n} ${aSk(a,e)}`).join(', ');
+const lvl=a=>`<b>${a.sk}</b>${a.dk?` <small class="${a.dk>0?'good':'bad'}">${a.dk>0?'+':'−'}${Math.abs(a.dk)}</small>`:''}`;
+const who=a=>`<b>${esc(a.n)}</b><br><small class="mut">${REG[a.c].n}, ${a.y} anni</small>`;
+function gSquad(){
+  const cost=sum(G.ath,a=>a.cost),st=a=>{const no=aEv(a).filter(e=>!raceSki(a,e)),s=raceSki(a);
+    if(hurt(a))return `<span class="bad">Infortunio, torna a ${monN(a.inj%12)}</span>`;
+    if(no.length===aEv(a).length)return '<span class="bad">Nessuno sci omologato</span>';
+    return `${s?esc(s.name):''}${no.length?`<br><small class="mut">manca lo sci da ${no.map(e=>FIS[e].n.toLowerCase()).join(' e ')}</small>`:''}`};
+  const mo=keys(G.open).map(c=>[c,(G.rm||{})[c]||0]).filter(x=>x[1]>.01).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const mine=G.ath.slice().sort((a,b)=>b.sk-a.sk).map(a=>`<tr><td>${who(a)}</td><td>${evs(a)}</td><td class="n">${lvl(a)}</td><td>${st(a)}</td><td class="n">${nf(a.pts)}<br><small class="mut">${a.w?`${a.w} ${a.w>1?'vittorie':'vittoria'}`:a.best?`meglio ${a.best}°`:'mai in gara'}</small></td><td class="n">${eu(a.cost)}<br><small class="${a.exp?'bad':'mut'}">${a.exp?'scaduto':'fino al '+(+a.end)}</small></td><td><div class="row">${a.exp?bt('arenew',`Rinnova, ${eu(aAsk(a))}`,a.i,'p',aOk(a)?'':`Vuole un marchio con reputazione ${aNeed(a)}`):''}${bt('fire','Lascia',a.i)}</div></td></tr>`);
+  const P=poolA().map(a=>`<tr><td>${who(a)}</td><td>${evs(a)}, ${GN[a.g]}</td><td class="n">${lvl(a)}</td><td>${hurt(a)?`<span class="bad">infortunio, torna a ${monN(a.inj%12)}</span>`:a.y<24&&a.pot>=84?'<span class="good">promessa</span>':a.y>31?'veterano':''}</td><td class="n">${nf(a.pts)}</td><td class="n">${eu(aAsk(a))}</td><td>${bt('hire','Ingaggia',a.i,'p',aOk(a)?'':`Vuole un marchio con reputazione ${aNeed(a)}`)}${aOk(a)?'':`<br><small class="mut">reputazione ${aNeed(a)}</small>`}</td></tr>`);
+  return `<section class="stackv"><h2>La tua squadra</h2>${mine.length?tbl(['Atleta','Discipline','#Livello','Sci','#Punti','#All\'anno',''],mine)+`<small class="mut">${eu(cost)} all'anno. Premi: 3% per una vittoria, 1,5% e 1% per gli altri podi.</small>`:'<p>Nessun atleta. Servono uno sci omologato FIS e un atleta della disciplina.</p>'}</section>
+  ${mo.length?`<section class="stackv"><h2>Vendite spinte dalle gare</h2><div class="kpis">${mo.map(([c,v])=>`<div><b>+${nf(v*100)}%</b><br>${REG[c].n}</div>`).join('')}</div><small class="mut">Articoli da gara. Pista e junior ne prendono il 70%, gli altri meno. L'effetto svanisce in pochi mesi.</small></section>`:''}
+  <section class="stackv"><h2>Atleti disponibili</h2>${tbl(['Atleta','Discipline','#Livello','','#Punti','#All\'anno',''],P)}<small class="mut">${mIdx()>=3&&mIdx()<=8?'Fino a settembre trovi anche i campioni a fine contratto.':'A stagione iniziata restano i meno contesi: i campioni si liberano ad aprile.'} Contratti di circa due stagioni. Atleti inventati.</small></section>`;
+}
+function gCal(){
+  const mi=mIdx(),y=mi<9?yr():yr()+1,run=[...new Set(G.cup.races.map(x=>CAL[x.q].mo))],next=RMO.find(m=>!run.includes(m)),mo=RMO.includes(+U.gm)&&U.gm!==undefined&&U.gm!==''?+U.gm:run.length&&(mi>2&&mi<9)?2:run.length?run[run.length-1]:next;
+  const rows=CAL.map((s,q)=>[s,q]).filter(([s])=>s.mo===mo).sort((a,b)=>a[0].d-b[0].d).flatMap(([s,q])=>{const d=G.cup.races.filter(x=>x.q===q),L=d.length?d:s.e.map(ev=>({ev}));
+    return L.map((x,i)=>`<tr class="${x.me&&x.me.some(z=>z[1]>0&&z[1]<4)?'me':''}"><td>${i?'':`<b>${s.v}</b><br><small class="mut">${REG[s.c].n}, ${GN[s.g]}</small>`}</td><td>${FIS[x.ev].n}</td><td>${x.x?'<span class="mut">annullata per il meteo</span>':x.p?x.p.map((z,k)=>`${k+1}. ${esc(z[0])} <small class="mut">${brandN(z[1])}</small>`).join('<br>'):'<span class="mut">da correre</span>'}</td><td>${(x.me||[]).map(z=>`${esc(z[0])} <b>${z[1]?z[1]+'°':'fuori'}</b>`).join('<br>')}</td></tr>`)});
+  const B=G.cup.big&&G.cup.big.y===y?G.cup.big:null,E=BIG(y);
+  return `<section class="stackv"><h2>Stagione ${y-1}/${String(y).slice(2)}</h2>${chips('gmo',RMO.map(m=>[m,MESI[m]]),mo)}
+  ${mo===1&&E?`<div class="pan stackv"><h3>${E.n}</h3>${B?`<div class="g2 eq">${['m','w'].map(g=>`<div>${B.l.filter(x=>x.g===g).map(x=>`<p><b>${FIS[x.ev].n}, ${GN[g]}:</b> ${x.p.map((z,k)=>`${k+1}. ${esc(z[0])} <small class="mut">${brandN(z[1])}</small>`).join(', ')}</p>`).join('')}</div>`).join('')}</div>`:'<p>Medaglie in tutte e quattro le discipline: contano doppio per la fama, ma non danno punti.</p>'}</div>`:''}
+  ${tbl(['Località','Gara','Podio','I tuoi'],rows)}<small class="mut">Località e gare del calendario FIS 2026/27, ripetute ogni stagione. Risultati simulati.</small></section>`;
+}
+function gRank(){
+  const ev=EVK.includes(U.ge)?U.ge:'',cu=Object.entries(G.cup.b).sort((a,b)=>b[1]-a[1]),mx=cu.length?cu[0][1]:1;
+  const L=g=>{const s=standing(g,ev).map((x,i)=>({...x,i})),l=s.filter(x=>x.i<10||x.a.b==='me');return `<div class="stackv"><h3>${g==='m'?'Uomini':'Donne'}</h3>${l.length?tbl(['#','Atleta','Sci','#Punti'],l.map(x=>`<tr class="${x.a.b==='me'?'me':''}"><td>${x.i+1}°</td><td><b>${esc(x.a.n)}</b> <small class="mut">${REG[x.a.c].n}</small></td><td>${brandN(x.a.b)}</td><td class="n">${nf(x.p)}</td></tr>`),''):'<p>La stagione parte a ottobre.</p>'}</div>`};
+  return `<section class="stackv"><h2>Coppa del Mondo</h2>${chips('gev',[['','Generale'],...EVK.map(e=>[e,FIS[e].n])],ev)}<div class="g2 eq">${L('m')}${L('w')}</div></section>
+  <section class="stackv"><h2>Coppa dei costruttori</h2><div class="g2 eq" style="gap:2px 24px">${cu.map(([k,v],i)=>bar(`${i+1}. ${brandN(k)}`,v,nf(v),mx,k==='me',60)).join('')||'<p>Ancora nessun punto.</p>'}</div><small class="mut">Somma dei punti di tutti gli atleti di un marchio, come nel gioco: non è una classifica reale.</small></section>`;
+}
+function gGold(){
+  const w=G.cw||[],h=G.ath.filter(a=>(a.h||[]).length||a.md||a.tt);
+  return `<section class="stackv"><h2>Albo d'oro</h2>${w.length?tbl(['Stagione','Costruttori','Coppa uomini','Coppa donne','Tu'],w.map(x=>`<tr class="${x.me===1?'me':''}"><td>${x.y-1}/${String(x.y).slice(2)}</td><td>${brandN(x.b)}</td>${['m','w'].map(g=>`<td>${x[g]?`${esc(x[g][0])} <small class="mut">${brandN(x[g][1])}</small>`:''}</td>`).join('')}<td>${x.me?x.me+'°':'senza punti'}</td></tr>`)):'<p>La prima stagione si chiude a marzo.</p>'}</section>
+  ${h.length?`<section class="stackv"><h2>I tuoi atleti negli anni</h2>${tbl(['Atleta','Punti per stagione','#Vittorie','#Podi','Titoli'],h.map(a=>`<tr><td>${who(a)}</td><td>${(a.h||[]).map(x=>`${x[0]}: <b>${nf(x[1])}</b>`).join(', ')}</td><td class="n">${a.w}</td><td class="n">${a.pod}</td><td>${[a.tt&&`${a.tt} ${a.tt>1?'coppe':'coppa'}`,a.md&&`${sum(a.md,x=>x)} medaglie`].filter(Boolean).join(', ')}</td></tr>`))}</section>`:''}`;
+}
 function vGare(){
-  const cu=Object.entries(G.cup.b).sort((a,b)=>b[1]-a[1]),mx=cu.length?cu[0][1]:1,row=(a,i,mine)=>{const s=mine&&raceSki(a);return `<tr><td><b>${a.n}</b></td><td>${FIS[a.ev].n}, ${a.g==='m'?'uomini':'donne'}</td><td class="n">${a.sk}</td><td class="n">${eu(a.cost)}</td>${mine?`<td>${s?esc(s.name):'<span class="bad">Nessuno sci omologato</span>'}</td><td class="n">${a.pts||0}${a.best?`, miglior posto ${a.best}°`:''}</td><td>${bt('fire','Lascia',i)}</td>`:`<td>${bt('hire','Ingaggia',i,'p')}</td>`}</tr>`};
-  return `<main class="w stackv" style="gap:18px"><div class="stackv"><h1>Reparto corse</h1><p>Servono uno sci omologato FIS e un atleta della disciplina. Gare da ottobre a marzo.</p></div>
-  <div class="g2"><section class="stackv"><h2>La tua squadra</h2>${G.ath.length?tbl(['Atleta','Disciplina','#Livello','#All\'anno','Sci','#Punti',''],G.ath.map((a,i)=>row(a,i,1))):'<p>Nessun atleta sotto contratto.</p>'}
-  <h2>Atleti disponibili</h2>${tbl(['Atleta','Disciplina','#Livello','#All\'anno',''],G.pool.map((a,i)=>row(a,i)))}<small class="mut">Gli atleti sono inventati.</small></section>
-  <section class="stackv"><h2>Coppa dei costruttori</h2>${cu.length?cu.slice(0,14).map(([k,v],i)=>bar(k==='me'?`<b>${i+1}. ${esc(G.co.name)}</b>`:`${i+1}. ${BRAND[k].n}`,v,nf(v),mx,k==='me',60)).join(''):'<p>La stagione parte a ottobre.</p>'}
-  ${G.cup.races.length?`<h3>Ultime gare</h3><ul class="news">${G.cup.races.slice(0,6).map(r=>`<li><b>${FIS[r.ev].n} ${r.g==='m'?'maschile':'femminile'}</b>${r.p.map((x,i)=>i+1+'. '+esc(x)).join(', ')}${r.me?`. Tu: ${r.me}°`:''}</li>`).join('')}</ul>`:''}${(G.cw||[]).length?`<h3>Albo d'oro</h3><ul class="news">${G.cw.map(x=>`<li><b>${x.y-1}/${String(x.y).slice(2)}: ${x.b==='me'?esc(G.co.name):BRAND[x.b].n}</b>${x.me===1?'Hai vinto tu.':x.me?`Tu ${x.me}°.`:'Tu senza punti.'}</li>`).join('')}</ul>`:''}<small class="mut">Risultati simulati, non reali.</small></section></div></main>`;
+  const T={sq:['Squadra',gSquad],cal:['Calendario',gCal],cla:['Classifiche',gRank],oro:['Albo d\'oro',gGold]},t=T[U.gr]?U.gr:'sq',cu=Object.entries(G.cup.b).sort((a,b)=>b[1]-a[1]),me=cu.findIndex(x=>x[0]==='me')+1,run=new Set(G.cup.races.map(x=>CAL[x.q].mo)),mi=mIdx(),nx=mi>2&&mi<9?9:mi,s=CAL.filter(x=>x.mo===nx);
+  return `<main class="w stackv" style="gap:16px"><div class="stackv"><h1>Reparto corse</h1><div class="kpis"><div><span class="big">${MESI[nx]}</span>${[...new Set(s.map(x=>x.v))].slice(0,3).join(', ')}</div><div><span class="big">${me?me+'°':'–'}</span>Coppa dei costruttori</div><div><span class="big">${G.ath.length}</span>Atleti sotto contratto</div><div><span class="big">${G.ath.filter(a=>hurt(a)).length}</span>Infortunati</div></div>${chips('gtab',keys(T).map(k=>[k,T[k][0]]),t)}</div>${T[t][1]()}</main>`;
 }
 
 /* Ricerca */
@@ -554,7 +587,10 @@ const ACT={
   uset(v,k){uset(k,v)},sk(v){U.pg=1;uset('sk',v)},sy(v){uset('sy',+v)},more(){U.pg++;$('#spl').innerHTML=spList()},
   spon(v){signSponsor(U.sk,v,U.sk==='r'?U.sl:0,U.sy);goals();snack('Contratto firmato: '+plName(U.sk==='s'?'school':'r',v));render()},
   spend(v){const s=G.sp[+v],c=spYear(s)/4;ask('Interrompere il contratto?',`Paghi una penale di ${eu(c)}.`,'Interrompi',()=>{spend('Sponsorizzazioni',c);G.sp.splice(+v,1);render()})},
-  hire(v){const a=G.pool.splice(+v,1)[0];G.ath.push(a);render()},fire(v){const a=G.ath[+v];ask('Interrompere il contratto?',`Paghi una penale di ${eu(a.cost/4)}.`,'Interrompi',()=>{spend('Squadra corse',a.cost/4);G.ath.splice(+v,1);render()})},
+  gtab(v){uset('gr',v)},gmo(v){uset('gm',v)},gev(v){uset('ge',v)},
+  hire(v){const a=hireA(v);if(a){snack(`${a.n} firma fino al ${+a.end}${canRace(a).length?'':'. Ora serve uno sci omologato per '+FIS[a.ev].n.toLowerCase()}`);render()}},
+  arenew(v){const a=renewA(v);if(a){snack(`${a.n} resta fino al ${+a.end}`);render()}},
+  fire(v){const a=G.ath.find(a=>a.i===+v);if(!a)return;ask('Interrompere il contratto?',`Paghi una penale di ${eu(a.cost/4)} e ${esc(a.n)} andrà da un altro marchio.`,'Interrompi',()=>{fireA(v);render()})},
   res(v){if(!G.res&&buy(TECH[v].n,TECH[v].c,'imm',60)){G.res={id:v,left:TECH[v].m};render()}},
   ck(v){U.cmp=-1;U.cp=1;uset('seg',{ski:'pi',boot:'bpi',pole:'ppi'}[v])},seg(v){U.cmp=-1;U.cp=1;uset('seg',v)},aall(){uset('aa',1)},cmore(){uset('cp',(U.cp||1)+1)},cmp(v){U.cmp=+v;render();$('#cmp').scrollIntoView({block:'center'})},
   tutoff(){G.tut=0;render()},renew(v){const m=model(v);startRenew(m);if(m.rn)snack('Collezione nuova in lavorazione: pronta tra due mesi');render()},
