@@ -157,8 +157,8 @@ function startAdd(m,k,v){
 }
 const protoCost=s=>kind(s)==='boot'?8500+flexOf(s).length*600:kind(s)==='pole'?1800+lensOf(s).length*100:4500+lensOf(s).length*400+(P('lam',s.lam).c>50?1500:0);
 const home=()=>REG[G.co.hq], exVat=(p,r)=>p/(1+(r?REG[r]:home()).vat), wholesale=(p,r)=>exVat(p,r)*(G.wh||.6);
-/* Trasporto e dazi per paio venduto nel paese r */
-const freight=(r,k,net)=>{const a=home().bloc===REG[r].bloc,q={ski:1,boot:.8,pole:.25}[k];return (r===G.co.hq?3:a?6:13)*q+(a?0:REG[r].du*net)};
+/* Trasporto e dazi per paio venduto nel paese r e prodotto nel paese o */
+const freight=(r,k,net,o=G.co.hq)=>{const a=REG[o].bloc===REG[r].bloc,q={ski:1,boot:.8,pole:.25}[k];return (r===o?3:a?6:13)*q+(a?0:REG[r].du*net)};
 const fxr=r=>{const c=REG[r].cur,x=c==='EUR'?1:(G.fx[c]||1);return G.hedge?1+(x-1)*.25:x};
 
 /* Concorrenti: stesse formule del giocatore, con componenti tipici della categoria */
@@ -239,7 +239,7 @@ function newGame(co,diff,sc,tk,sb,cash){
   if(sc&&SCN[sc])diff=SCN[sc].diff;
   const D=DIFF[diff],h=co.hq;
   G={v:2,mf:{},mh:{ski:0,boot:0,pole:0},cv:CV0(),hs:{},qs:[],ct:0,tut:1,co,diff,t:0,cash:cash&&!sc&&!sb?Math.round(clamp(cash,CMIN,CMAX)):D.cash,cap:0,re:0,loans:[],pay:[],assets:[],taxp:0,loss:0,share:1,div:0,rep:50,supp:'eu',matk:1,wh:.6,pt:1,dt:1,hedge:0,ins:{},fx:{},aware:{},dealers:{},open:{[h]:1},models:[],nid:1,mach:{},staff:{op:D.op,eng:D.eng,sales:D.sales,mkt:D.mkt},
-    mk:{},tech:{},res:null,ath:[],pool:[],orders:[],recv:[],hist:[],news:[],comp:{},st:[],ed:[],snow:{n:1,s:1},offers:[],deals:[],goals:{},last:null,cup:{b:{},races:[]},rm:{},year:{rev:0,cost:0,units:0},years:[],over:0,debt:0,te:[],tr:[],sp:[],firms:{},own:{},ng:[],nx:{},nb:{},bp:{},pend:{}};
+    mk:{},tech:{},res:null,ath:[],pool:[],orders:[],recv:[],hist:[],news:[],comp:{},st:[],ed:[],snow:{n:1,s:1},offers:[],deals:[],goals:{},last:null,cup:{b:{},races:[]},rm:{},year:{rev:0,cost:0,units:0},years:[],over:0,debt:0,te:[],tr:[],sp:[],firms:{},own:{},ng:[],nx:{},nb:{},fac:[],bp:{},pend:{}};
   for(const r in REG){G.aware[r]=0;G.dealers[r]=0}for(const k in MKT)G.mk[k]=0;for(const k in MACH)G.mach[k]=diff==='marchio'?D.m[k]:0;
   if(diff!=='marchio'){const f=co.focus||'ski';if(f==='ski')for(const k in D.m)G.mach[k]=D.m[k];else for(const k in MACH)if(MACH[k].k===f)G.mach[k]=1}
   G.aware[h]=D.aw;G.dealers[h]=Math.min(D.dl,Math.round(REG[h].max*.5));
@@ -301,12 +301,12 @@ function demand(r,only){
 }
 const yearly=m=>sum(keys(G.open),r=>sum(demand(r,m).filter(x=>x.m===m),x=>x.shop+x.on));
 
-/* Capacità: ogni prodotto ha le sue macchine, gli operai sono in comune */
-function capacity(){
-  const o={},A=G.tech.auto?1.25:1;
-  for(const k in KIND){const c={};for(const x in MACH)if(MACH[x].k===k)c[x]=G.mach[x]*MACH[x].cap*A;const min=Math.min(...Object.values(c));
-    const need=sum(live().filter(m=>kind(m)===k),m=>m.plan*(k==='pole'?1:labor(m)/(k==='boot'?.72:1)));o[k]={c,min:Math.floor(min),neck:keys(c).find(x=>c[x]===min),need}}
-  const op=G.staff.op*PROD*(G.tech.auto?1.15:1),opNeed=sum(live(),m=>m.plan*labor(m));
+/* Capacità di una fabbrica: ogni prodotto ha le sue macchine, gli operai sono in comune */
+function capacity(f=FAB0){
+  const o={},A=G.tech.auto?1.25:1,L=live().filter(m=>plantOf(m)===f);
+  for(const k in KIND){const c={};for(const x in MACH)if(MACH[x].k===k)c[x]=(f.mach[x]||0)*MACH[x].cap*A;const min=Math.min(...Object.values(c));
+    const need=sum(L.filter(m=>kind(m)===k),m=>m.plan*(k==='pole'?1:labor(m)/(k==='boot'?.72:1)));o[k]={c,min:Math.floor(min),neck:keys(c).find(x=>c[x]===min),need}}
+  const op=f.op*PROD*(G.tech.auto?1.15:1),opNeed=sum(L,m=>m.plan*labor(m));
   return {k:o,op,opNeed};
 }
 const PROD=64;
@@ -314,7 +314,7 @@ const wage=k=>STAFF[k].w*siteOf(G.co).wage;
 const spYear=s=>s.c*(s.y>1?.9:1);
 function fixed(){
   /* nel garage il primo progettista sei tu: niente stipendio */
-  const S=sum(keys(STAFF),k=>Math.max(0,G.staff[k]-(k==='eng'&&G.diff==='garage'?1:0))*wage(k)),m=sum(keys(MACH),k=>G.mach[k]*MACH[k].u),a=sum(G.ath,y=>y.cost/12),mk=sum(Object.values(G.mk),x=>x),rent=(G.diff==='garage'?2500:5000)+m,dl=sum(keys(G.open),r=>G.dealers[r]*9),sp=sum(G.sp,x=>spYear(x)/12);
+  const S=sum(keys(STAFF),k=>Math.max(0,G.staff[k]-(k==='eng'&&G.diff==='garage'?1:0))*wage(k))+sum(G.fac||[],f=>f.op*wageOf('op',f)+facBoss(f)),m=sum(keys(MACH),k=>machN(k)*MACH[k].u),a=sum(G.ath,y=>y.cost/12),mk=sum(Object.values(G.mk),x=>x),rent=(G.diff==='garage'?2500:5000)+sum(G.fac||[],facRent)+m,dl=sum(keys(G.open),r=>G.dealers[r]*9),sp=sum(G.sp,x=>spYear(x)/12);
   const rev=revOf(12)/12,ins=(G.ins.cr?rev*.004+60:0)+(G.ins.sn?rev*.012+250:0)+(G.ins.rc?rev*.004+120:0),it=interest();
   const sto=sum(G.st||[],stCost);
   return {staff:S,rent,ath:a,mk,dl,sp,ins,sto,int:it,tot:S+rent+a+mk+dl+sp+ins+sto+it};
@@ -391,7 +391,7 @@ function sell(m,q,net,r,ch,later){
   const by=ch==='nolo'?takeAny(m,q):takeSize(m,q,ch==='shop'?.6:.35);q=sum(Object.values(by),x=>x);if(q<=0)return 0;
   const f=REG[r].cur==='EUR'?1:fxr(r),a=addRev(m,r,ch,q,net*f,by),c=q*(m.av||0);
   X('Costo del venduto',c);m.cy=(m.cy||0)+c;m.stock-=q;if(!m.stock)m.av=0;
-  payX('Trasporti e dazi',q*freight(r,kind(m),net));if(G.hedge&&f!==1)payX('Copertura cambi',a*.006);
+  payX('Trasporti e dazi',q*freight(r,kind(m),net,plantOf(m).hq));if(G.hedge&&f!==1)payX('Copertura cambi',a*.006);
   if(later)G.recv.push({t:G.t+later,a});else G.cash+=a;return q;
 }
 function dumpStock(m,L){
@@ -456,37 +456,43 @@ function step(){
 }
 /* ---- Trasloco della fabbrica: si paga subito, la produzione interna si ferma e poi serve un rodaggio ---- */
 const RODA=6, placeOk=(hq,pl)=>Object.hasOwn(HQ,hq)&&(!pl||(SEDI[hq]||[]).some(z=>z.id===pl));
-function moveQ(hq,pl){
-  const a=G.co.hq,same=a===hq,near=REG[a].bloc===REG[hq].bloc,f=same?.6:near?1:1.7,W=k=>STAFF[k].w,now=siteOf(G.co).wage,to=siteOf({hq,pl}).wage;
-  const kit=Math.round((6e4+sum(keys(MACH),k=>G.mach[k]*MACH[k].c)*.25)*f/1e3)*1e3,stock=Math.round(sum(G.models,m=>m.stock*{ski:3,boot:3.5,pole:.6}[kind(m)])*f/100)*100;
+function moveQ(hq,pl,p=FAB0){
+  const a=p.hq,same=a===hq,near=REG[a].bloc===REG[hq].bloc,f=same?.6:near?1:1.7,now=siteOf(p).wage,to=siteOf({hq,pl}).wage,S=G.staff,us=p.id?0:S.eng+S.sales+S.mkt;
+  const kit=Math.round((6e4+sum(keys(MACH),k=>(p.mach[k]||0)*MACH[k].c)*.25)*f/1e3)*1e3,stock=Math.round(sum(G.models.filter(m=>plantOf(m)===p),m=>m.stock*{ski:3,boot:3.5,pole:.6}[kind(m)])*f/100)*100;
   /* gli operai non seguono la fabbrica: tre mensilità a chi resta e 2.500 € per formare ogni nuovo assunto; gli altri hanno un rimborso */
-  const people=Math.round((G.staff.op*(3*wage('op')+2500)*(same?.5:1)+(G.staff.eng+G.staff.sales+G.staff.mkt)*(same?1500:4000))/100)*100,open=G.open[hq]?0:REG[hq].open;
-  return {kit,stock,people,open,tot:kit+stock+people+open,m:same?2:near?3:4,save:sum(keys(STAFF),k=>G.staff[k]*W(k))*(now-to)};
+  const people=Math.round((p.op*(3*wageOf('op',p)+2500)*(same?.5:1)+us*(same?1500:4000))/100)*100,open=G.open[hq]?0:REG[hq].open;
+  return {kit,stock,people,open,tot:kit+stock+people+open,m:same?2:near?3:4,save:(p.id?p.op*STAFF.op.w+4500:sum(keys(STAFF),k=>S[k]*STAFF[k].w))*(now-to)};
 }
-function startMove(hq,pl){
-  if(G.mv||!placeOk(hq,pl)||(hq===G.co.hq&&(pl||'')===(G.co.pl||'')))return false;const q=moveQ(hq,pl);if(G.cash<q.tot)return false;
-  spend('Trasloco della fabbrica',q.tot-q.open);if(q.open){spend('Apertura mercati',q.open);G.open[hq]=1;G.aware[hq]=Math.max(G.aware[hq],.012);G.dealers[hq]=Math.max(G.dealers[hq],Math.min(8,REG[hq].max*.12))}
-  G.mv={hq,pl:pl||'',left:q.m};return true;
+function startMove(hq,pl,p=FAB0){
+  if(p.mv||p.up>G.t||!placeOk(hq,pl)||facSame(hq,pl))return false;const q=moveQ(hq,pl,p);if(G.cash<q.tot)return false;
+  spend('Trasloco della fabbrica',q.tot-q.open);if(q.open)openHome(hq,q.open);
+  p.mv={hq,pl:pl||'',left:q.m};return true;
 }
 function moving(){
-  if(!G.mv||--G.mv.left>0)return;const {hq,pl}=G.mv;G.co={...G.co,hq,pl};G.open[hq]=1;G.mv=null;G.rd=G.t+1+RODA;
-  say(`La fabbrica riparte: ${siteOf(G.co).n}, ${REG[hq].n}`,`La produzione può ricominciare. Per ${RODA} mesi la squadra nuova prende la mano e la qualità è un po' più bassa.`,'good');
+  for(const f of plants()){
+    if(f.id&&f.up===G.t+1)say(`Nuova fabbrica pronta: ${facName(f)}`,'Da adesso può produrre. Compra le macchine, assumi gli operai e assegnale un prodotto.','good');
+    if(!f.mv||--f.mv.left>0)continue;const {hq,pl}=f.mv;if(f.id)Object.assign(f,{hq,pl,mv:null,rd:G.t+1+RODA});else{G.co={...G.co,hq,pl};G.mv=null;G.rd=G.t+1+RODA}G.open[hq]=1;
+    say(`La fabbrica riparte: ${facName(f)}`,`La produzione può ricominciare. Per ${RODA} mesi la squadra nuova prende la mano e la qualità è un po' più bassa.`,'good')}
 }
 /* Ricavo netto per paio equivalente lavorato per altri marchi */
 const CTR=24;
 function produce(){
-  const cp=capacity(),L=live(),stop=G.cash<-fido();
+  const L=live(),stop=G.cash<-fido();
   if(stop){if(L.some(m=>m.plan||m.out))say('Fornitori fermi','Hai superato il fido: niente materiali, niente produzione. Chiedi un prestito o svendi il magazzino.','bad');return}
-  const kk={};let op=0;for(const k in KIND){const c=cp.k[k];kk[k]=c.need>c.min?c.min/c.need:1;op+=sum(L.filter(m=>kind(m)===k),m=>m.plan*kk[k]*labor(m))}
-  const ko=G.mv?0:op>cp.op?cp.op/op:1;B.load=G.mv?0:Math.min(1,op/Math.max(1,cp.op));
-  if(G.ct&&!G.mv){let im=0;for(const k in KIND){const c=cp.k[k];im+=Math.max(0,c.min-c.need)*{ski:1,boot:.72,pole:.1}[k]}
-    const w=Math.min(Math.max(0,cp.op-op),im)*.8;if(w>=1)gain('Lavoro conto terzi',w*CTR)}
-  for(const m of L){
-    const mk=(q,qual,c)=>{if(q<=0)return;const n=m.stock+q;m.q=((m.q||qual)*m.stock+qual*q)/n;m.av=((m.av||0)*m.stock+c*q)/n;putStock(m,q);m.stock=n;m.made+=q;B.made+=q;if(G.pt)G.pay.push({t:G.t+G.pt+1,a:q*c});else G.cash-=q*c};
-    const H=siteOf(G.co),base=70+H.q+(H.b[kind(m)]||0)-(G.rd>G.t?3:0)+SUPP[G.supp].q+(G.tech.qc?8:0)+(owned('lab')?3:0)+clamp(G.staff.eng,0,6);
-    mk(Math.floor(m.plan*kk[kind(m)]*ko+1e-6),clamp(base-(B.load>.95?4:0)+rnd(-3,3),30,99),unitCost(m).tot);
-    mk(m.out,clamp(68+SUPP[G.supp].q*.5+rnd(-3,3),30,99),outCost(m));
+  let used=0,all=0,job=0;
+  for(const f of plants()){
+    const cp=capacity(f),on=facOn(f),M=L.filter(m=>plantOf(m)===f),kk={};let op=0;for(const k in KIND){const c=cp.k[k];kk[k]=c.need>c.min?c.min/c.need:1;op+=sum(M.filter(m=>kind(m)===k),m=>m.plan*kk[k]*labor(m))}
+    const ko=!on?0:op>cp.op?cp.op/op:1,load=on?Math.min(1,op/Math.max(1,cp.op)):0;used+=load*cp.op;all+=cp.op;
+    if(G.ct&&on){let im=0;for(const k in KIND){const c=cp.k[k];im+=Math.max(0,c.min-c.need)*{ski:1,boot:.72,pole:.1}[k]}
+      const w=Math.min(Math.max(0,cp.op-op),im)*.8;if(w>=1)job+=w}
+    for(const m of M){
+      const mk=(q,qual,c)=>{if(q<=0)return;const n=m.stock+q;m.q=((m.q||qual)*m.stock+qual*q)/n;m.av=((m.av||0)*m.stock+c*q)/n;putStock(m,q);m.stock=n;m.made+=q;B.made+=q;if(G.pt)G.pay.push({t:G.t+G.pt+1,a:q*c});else G.cash-=q*c};
+      const H=siteOf(f),base=70+H.q+(H.b[kind(m)]||0)-(f.rd>G.t?3:0)+SUPP[G.supp].q+(G.tech.qc?8:0)+(owned('lab')?3:0)+clamp(G.staff.eng,0,6);
+      mk(Math.floor(m.plan*kk[kind(m)]*ko+1e-6),clamp(base-(load>.95?4:0)+rnd(-3,3),30,99),unitCost(m).tot);
+      mk(m.out,clamp(68+SUPP[G.supp].q*.5+rnd(-3,3),30,99),outCost(m));
+    }
   }
+  B.load=used/Math.max(1,all);if(job)gain('Lavoro conto terzi',job*CTR);
 }
 /* ---- Negozi di proprietà ---- */
 const priceL=r=>HQ[r]?HQ[r].wage:.75, resOf=r=>RESORT.filter(z=>z[2]===r).sort((a,b)=>visits(b)-visits(a)).slice(0,30);
@@ -544,7 +550,7 @@ function editions(mi){
     if(G.t===e.t)say(`${e.nm}: serie numerata di ${e.n} in vendita`,e.a?`Firmata da ${e.a}. I collezionisti guardano a risultati e voti.`:'I collezionisti guardano a fama, voti e prezzo.','good');
     const age=G.t-e.t,q=Math.min(e.left,rint(edWant(m,e.n,e.p,edAth(e),e)*[.14,.09,.06,.04,.03,.03,.03,.05,.09,.13,.15,.16][mi]*(age<2?1.5:age>12?.45:1)*rnd(.75,1.25)));if(!q)continue;
     const w={};for(const r of keys(G.open))w[r]=G.aware[r]*segSize(r,m.seg);const by=alloc(q,w);
-    for(const r in by){const x=by[r];if(!x)continue;const net=exVat(e.p,r)*(REG[r].cur==='EUR'?1:fxr(r)),a=x*net;G.cash+=a;B.rev+=a;B.units+=x;B.rk[e.k]+=a;B.uk[e.k]+=x;B.reg[r]=(B.reg[r]||0)+x;B.rr[r]=(B.rr[r]||0)+a;B.ch.on+=a;G.year.units+=x;e.rev+=a;X('Costo del venduto',x*e.av);payX('Trasporti e dazi',x*(freight(r,e.k,net)+4));if(e.a)payX('Edizioni limitate',a*.06)}
+    for(const r in by){const x=by[r];if(!x)continue;const net=exVat(e.p,r)*(REG[r].cur==='EUR'?1:fxr(r)),a=x*net;G.cash+=a;B.rev+=a;B.units+=x;B.rk[e.k]+=a;B.uk[e.k]+=x;B.reg[r]=(B.reg[r]||0)+x;B.rr[r]=(B.rr[r]||0)+a;B.ch.on+=a;G.year.units+=x;e.rev+=a;X('Costo del venduto',x*e.av);payX('Trasporti e dazi',x*(freight(r,e.k,net,plantOf(m).hq)+4));if(e.a)payX('Edizioni limitate',a*.06)}
     e.left-=q;
     if(e.left<=0){const f=age<=4;G.rep=clamp(G.rep+(f?2:1),5,100);for(const r of keys(G.open))G.aware[r]=clamp(G.aware[r]+(f?.006:.003)*(1-G.aware[r]),.004,.95);say(`${e.nm}: edizione limitata esaurita`,f?`Tutte le ${e.n} paia in ${age+1} ${age?'mesi':'mese'}: se ne parla ovunque.`:`Vendute tutte le ${e.n} paia.`,'good')}
     else if(age===12)say(`${e.nm}: restano ${e.left} paia numerate`,'I collezionisti si sono stancati. La prossima volta fanne meno o abbassa il prezzo.','bad');
@@ -591,7 +597,7 @@ function preorders(){
   G.orders=[];const by={ski:0,boot:0,pole:0};
   for(const r of keys(G.open))if(!south(r))for(const x of demand(r)){x.m.pre=yrSeason();const q=Math.round(x.shop*.55*rnd(.9,1.15)*(G.fair===yr()?1.25:1));if(q>0){G.orders.push({m:x.m.id,r,q,s:0,p:x.m.price,n:wholesale(x.m.price,r)});by[kind(x.m)]+=q}}
   /* con il limite attivo si accetta solo ciò che le linee possono consegnare entro novembre */
-  if(G.lim!==0){const cp=capacity();for(const k in KIND)if(by[k]){const L=live().filter(m=>kind(m)===k),lb=sum(L,m=>labor(m))/L.length,can=Math.min(cp.k[k].min,cp.op/lb)*7*.9+sum(L,m=>m.stock+m.out*7);
+  if(G.lim!==0){const cp=plants().map(f=>[f,capacity(f)]);for(const k in KIND)if(by[k]){const L=live().filter(m=>kind(m)===k),lb=sum(L,m=>labor(m))/L.length,can=sum(cp.filter(([f])=>L.some(m=>plantOf(m)===f)),([,c])=>Math.min(c.k[k].min,c.op/lb))*7*.9+sum(L,m=>m.stock+m.out*7);
     if(by[k]>can){const f=can/by[k];for(const o of G.orders)if(kind(model(o.m))===k)o.q=Math.floor(o.q*f);say(KIND[k].n+': preordini limitati alla capacità',`Hai accettato il ${Math.round(f*100)}% delle richieste. Più macchine, operai o un terzista alzano il limite.`)}}}
   G.orders=G.orders.filter(o=>o.q>0);const n=sum(G.orders,o=>o.q),v=sum(G.orders,o=>o.q*o.n);
   if(n)say(`Preordini: ${n.toLocaleString('it-IT')} paia`,`Valgono ${Math.round(v).toLocaleString('it-IT')} €. Vanno consegnati tra settembre e novembre.`,'good');
@@ -628,7 +634,7 @@ function tests(){
   G.te=G.te.filter(t=>{if(t.t>G.t+1)return true;const m=model(t.m);if(!m)return false;
     const T=TEST[t.k],n=Math.max(3,Math.round(t.n*T.ppl*rnd(.8,1.2))),p=perf(m,{own:1}),av=SEGA[m.seg],w=SEG[m.seg].w,vo={},ns=6/Math.sqrt(n+4)*.35;
     for(const q in w)vo[q]=clamp(7+(p.a[q]-av[q])*.085+rnd(-ns,ns),2.5,10);
-    const cost=clamp(7+(1-effPrice(m.price,m)/segAvgPrice(m.seg))*7+(rel(m)-1)*8+rnd(-.2,.2),2,10),gx=m.gfx,look=clamp(6.3+Math.min(1.4,((gx.x||[]).length*.25+(gx.st||[]).length*.06+(gx.img?.4:0)+(gx.pat!=='tinta'?.4:0)))+rnd(-.6,.9),4,10),qual=clamp(7+((m.q||siteOf(G.co).q+72)-73)*.09+rnd(-.2,.2),3,10);
+    const cost=clamp(7+(1-effPrice(m.price,m)/segAvgPrice(m.seg))*7+(rel(m)-1)*8+rnd(-.2,.2),2,10),gx=m.gfx,look=clamp(6.3+Math.min(1.4,((gx.x||[]).length*.25+(gx.st||[]).length*.06+(gx.img?.4:0)+(gx.pat!=='tinta'?.4:0)))+rnd(-.6,.9),4,10),qual=clamp(7+((m.q||siteOf(plantOf(m)).q+72)-73)*.09+rnd(-.2,.2),3,10);
     const tot=clamp(estVote(m)*.72+qual*.12+cost*.1+look*.06+rnd(-ns,ns),2.5,9.9);
     const l=keys(w).sort((a,b)=>vo[b]-vo[a]),c=(s,q)=>COMM[s][kind(m)==='pole'&&q==='grip'?'grip2':q],tx=[c('hi',l[0])];if(vo[l[1]]>7.3)tx.push(c('hi',l[1]));if(vo[l[l.length-1]]<7)tx.push(c('lo',l[l.length-1]));
     const buy=clamp(1/(1+Math.exp(-(tot-7.1)*1.7)),.02,.97);
@@ -818,7 +824,7 @@ function goals(){scCheck();for(const k of goalsL())if(!G.goals[k]&&GOALS[k][1]()
 /* Salvataggi della prima versione: solo sci, nove macro-mercati, conti per cassa */
 /* Aggiunte recenti: chi ha già una linea riceve anche i reparti nuovi, così la fabbrica non si ferma */
 const NWM={lin:'ass',rif:'ass',gra:'pol',gri:'pol'};
-function upG(g){for(const k in NWM)if(g.mach[k]===undefined)g.mach[k]=g.mach[NWM[k]]||0;const f={},h={};for(const k in MKT)if(g.mf&&Object.hasOwn(KIND,g.mf[k]))f[k]=g.mf[k];for(const k in KIND)h[k]=clamp(+(g.mh||{})[k]||0,0,1);g.mf=f;g.mh=h;return g}
+function upG(g){for(const k in NWM)if(g.mach[k]===undefined)g.mach[k]=g.mach[NWM[k]]||0;for(const k in MACH){g.mach[k]=g.mach[k]||0;for(const f of g.fac||[])f.mach[k]=f.mach[k]||0}const f={},h={};for(const k in MKT)if(g.mf&&Object.hasOwn(KIND,g.mf[k]))f[k]=g.mf[k];for(const k in KIND)h[k]=clamp(+(g.mh||{})[k]||0,0,1);g.mf=f;g.mh=h;return g}
 function migrate(g){
   if(g.v===2)return upG(g);g.cv=CV0();
   const o=g,R={na:['us','ca'],sc:['se','no','fi'],ee:['cz','pl','sk','si']},ex=f=>{const n={};for(const r in f)for(const x of R[r]||[r])n[x]=f[r];return n};

@@ -2,16 +2,17 @@
 
 Simulatore gestionale, nel browser, di un'azienda che costruisce sci, scarponi e bastoncini. Si gioca a turni mensili contro i marchi veri.
 
-Apri `index.html`: non serve installare nulla. La partita si salva da sola nel browser.
+Apri `index.html`: non serve installare nulla. Le partite si salvano da sole nel browser: se ne possono tenere fino a 20, duplicarle e spostarle con un file.
 
 ## Che cosa si può fare
 
 - Progettare sci (punta, centro, coda, lunghezze, raggi, anima, ammortizzatori, lamine, soletta, piastra anche con pistone, attacco), scarponi (flex, volumi LV, MV e HV, ganci o BOA, scarpetta, suola) e bastoncini (asta, impugnatura, rotella, punta).
 - Progettare i propri componenti, 27 tipi: ammortizzatori, attacchi, piastre, anime, lamine, solette, scafi, scarpette, aste, impugnature, rotelle e altri. Si sviluppano in alcuni mesi, si migliorano con nuove versioni e restano solo tuoi.
 - Disegnare la grafica partendo da 16 look pronti o copiando quella di un altro prodotto: motivi, fino a otto colori, scritte, logo e fino a tre bandiere nazionali da trascinare e ridimensionare sul prodotto, segni a mano, con Annulla e Ripeti. Il prodotto resta in vista, in verticale, di fianco ai comandi e segue le misure inserite.
-- Scegliere il marchio tra 52 simboli, le proprie iniziali o un'immagine caricata, e tra 31 caratteri, anche a partita iniziata.
+- Scegliere il marchio tra 52 simboli, le proprie iniziali o un'immagine caricata, e tra 31 caratteri, e cambiare nome all'azienda, anche a partita iniziata. Il gioco propone nomi per azienda e modelli, in italiano e in inglese.
+- Scaricare la foto di ogni prodotto o di tutta la collezione in PNG.
 - Far provare i prodotti a negozi, stazioni, scuole, riviste e tecnici, e ricevere voti da 1 a 10.
-- Vendere in 52 paesi, con la fabbrica in una qualsiasi delle 52 nazioni e 124 zone tra cui scegliere (salari, qualità e specialità diverse), trasferibile anche a partita iniziata, con IVA, dazi e cambi. Ogni canale pubblicitario può parlare di tutto il marchio o solo di sci, scarponi o bastoncini.
+- Vendere in 52 paesi, con la fabbrica in una qualsiasi delle 52 nazioni e 124 zone tra cui scegliere (salari, qualità e specialità diverse), trasferibile anche a partita iniziata, e fino a otto fabbriche insieme, ognuna con i suoi operai, macchine e prodotti, con IVA, dazi e cambi. Ogni canale pubblicitario può parlare di tutto il marchio o solo di sci, scarponi o bastoncini.
 - Sponsorizzare comprensori e scuole di sci reali, fare ricerca (o partire con tutte le tecnologie pronte) e acquisire aziende.
 - Gestire conto economico, stato patrimoniale, cassa prevista, prestiti, soci e assicurazioni.
 - Seguire un mercato che cambia: ogni anno i marchi rinnovano le gamme, in meglio o in peggio, lanciano e ritirano modelli, e cambiano i gusti.
@@ -42,6 +43,8 @@ Apri `index.html`: non serve installare nulla. La partita si salva da sola nel b
 | `js/shops.js` | Misure e prezzi di listino letti nei negozi e su altri siti ufficiali. Catalogo totale: 1.111 sci, 488 scarponi e 610 bastoncini |
 | `js/race.js` | Calendario, atleti e gare di Coppa |
 | `js/diy.js` | Componenti progettati dal giocatore |
+| `js/plants.js` | Fabbriche: apertura, trasloco, macchine, chiusura |
+| `js/names.js`, `js/saves.js`, `js/photo.js` | Proposte di nomi, partite salvate, foto dei prodotti |
 | `js/engine.js` | Motore economico e mercato |
 | `js/art.js` | Disegno dei prodotti |
 | `js/marks.js` | Simboli e caratteri del marchio |
