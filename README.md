@@ -11,13 +11,14 @@ Apri `index.html`: non serve installare nulla. La partita si salva da sola nel b
 - Scegliere il marchio tra 52 simboli, le proprie iniziali o un'immagine caricata, e tra 31 caratteri, anche a partita iniziata.
 - Far provare i prodotti a negozi, stazioni, scuole, riviste e tecnici, e ricevere voti da 1 a 10.
 - Vendere in 52 paesi, partendo da 22 nazioni, con IVA, dazi e cambi.
-- Sponsorizzare comprensori e scuole di sci reali, ingaggiare atleti, fare ricerca e acquisire aziende.
+- Sponsorizzare comprensori e scuole di sci reali, fare ricerca e acquisire aziende.
 - Gestire conto economico, stato patrimoniale, cassa prevista, prestiti, soci e assicurazioni.
 - Seguire un mercato che cambia: ogni anno i marchi rinnovano le gamme, in meglio o in peggio, lanciano e ritirano modelli, e cambiano i gusti.
 - Confrontare voto e prezzo dei rivali anno per anno e leggere le quote di mercato per paese e categoria.
 - Aggiungere misure, flex e volumi anche a un prodotto già in vendita, e vedere le paia vendute per ogni misura.
 - Decidere quante paia fare di ogni misura: una può finire mentre un'altra resta in magazzino.
 - Mettere fianco a fianco misure, peso e prezzo del proprio prodotto e di un modello vero.
+- Correre la Coppa del Mondo sulle località del calendario FIS 2026/27, con Mondiali e Giochi. Gli atleti crescono, si infortunano, si ritirano e cambiano marchio; vittorie e podi spingono le vendite, soprattutto nel paese della gara.
 - Lanciare edizioni limitate numerate, anche firmate da un atleta, e aprire negozi propri in città, in stazione o outlet.
 - Giocare liberi o con uno di cinque scenari a scadenza, dall'azienda in crisi alla Coppa dei costruttori.
 - Rinnovare ogni anno i propri modelli tenendo nome e storia, con esito incerto.
@@ -35,6 +36,7 @@ Apri `index.html`: non serve installare nulla. La partita si salva da sola nel b
 | `js/catalog.js` | Modelli inseriti a memoria |
 | `js/official.js` | Modelli con misure lette sui siti ufficiali |
 | `js/shops.js` | Misure e prezzi di listino letti nei negozi e su altri siti ufficiali. Catalogo totale: 1.107 sci, 488 scarponi e 610 bastoncini |
+| `js/race.js` | Calendario, atleti e gare di Coppa |
 | `js/engine.js` | Motore economico e mercato |
 | `js/art.js` | Disegno dei prodotti |
 | `js/marks.js` | Simboli e caratteri del marchio |
@@ -45,6 +47,7 @@ Apri `index.html`: non serve installare nulla. La partita si salva da sola nel b
 - 2.012 modelli su 2.205, segnati con ✓, hanno misure trovate online a dicembre 2026. Vengono dai siti ufficiali di Blizzard, Blossom, Cober, Dalbello, Dynafit, Dynastar, Fischer, Hagan, K2, Lange, Leki, Line, Nordica, Ogasaka, One Way, Pierre Gignoux, Rossignol, Ski Trab, Stöckli, Swix, Tecnica, Van Deer e Völkl, e dalle schede dei negozi Snowcountry, Glisshop, SkiEssentials, Snow-How, Skicenter, Bergfreunde, Bergzeit, Sport Schuster e Barrabes. Sci e scarponi anche da Skipass, Skitourguru, Powder7, Speck Sports e Bootfitters. I bastoncini anche da Alpiniste, XSPO, Speck Sports, Sportano, Ski Bartlett, Christy Sports e Snowinn; per alcuni il dato trovato è solo il prezzo, il peso o il materiale.
 - 1.270 modelli partono da un prezzo di listino reale, a volte con l'attacco compreso. Gli altri prezzi, segnati con "circa", sono stimati.
 - Per gli scarponi Fischer, per i Lange e per alcuni altri senza misura dichiarata, la pianta in millimetri è ricavata dal volume (LV, MV, HV) o dalla stessa famiglia di modelli.
+- Gli atleti sono inventati e i risultati simulati. Il calendario è quello previsto per il 2026/27, ripetuto ogni stagione.
 - I modelli senza ✓ sono inseriti a memoria: nomi e misure possono contenere errori. Sono soprattutto bastoncini, qualche scarpone di marchi piccoli e gli sci da gara FIS di cui i marchi non pubblicano le larghezze.
 - Voti, vendite, valori dei marchi, presenze nelle stazioni e costi sono simulati.
 - Il peso delle aste dei bastoncini è tarato sui pesi veri trovati nelle schede.
