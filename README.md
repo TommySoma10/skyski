@@ -28,6 +28,8 @@ Apri `index.html`: non serve installare nulla. Le partite si salvano da sole nel
 - Scegliere con quanti soldi iniziare e aggiungerne quando vuoi.
 - Trattare le acquisizioni: offerte, controfferte, rate, promesse, perizia, esclusiva e gruppi rivali. Quando vendi, più compratori rilanciano.
 - Gestire i marchi acquisiti: prezzi, sviluppo, modelli da rinnovare, ritirare o creare.
+- Decidere davanti a venti imprevisti: scioperi, dazi, inverni senza neve, copie dei propri modelli, atleti contesi, macchinari rotti e altri, con la frequenza che si preferisce.
+- Affrontare concorrenti che reagiscono: più quota si ha in una categoria, più lanciano modelli contro i tuoi, tagliano i prezzi e corteggiano atleti, progettisti e negozi.
 - Imparare con una prima stagione guidata, che si può chiudere quando si vuole.
 
 ## File
@@ -44,6 +46,7 @@ Apri `index.html`: non serve installare nulla. Le partite si salvano da sole nel
 | `js/race.js` | Calendario, atleti e gare di Coppa |
 | `js/diy.js` | Componenti progettati dal giocatore |
 | `js/plants.js` | Fabbriche: apertura, trasloco, macchine, chiusura |
+| `js/events.js` | Imprevisti, decisioni e mosse dei concorrenti |
 | `js/names.js`, `js/saves.js`, `js/photo.js` | Proposte di nomi, partite salvate, foto dei prodotti |
 | `js/engine.js` | Motore economico e mercato |
 | `js/art.js` | Disegno dei prodotti |

@@ -1,6 +1,8 @@
 /* Paesi, sedi, macchinari, marketing, ricerca, prove, sponsor e aziende acquistabili */
 /* s = peso sul mercato mondiale in millesimi (stima di gioco); vat e tax = aliquote indicative;
    bloc = area doganale; du = dazio verso chi è fuori area; f = preferenze; south = stagione invertita */
+/* Preposizione davanti al nome del paese */
+const inR=r=>({us:'negli ',gb:'nel ',nl:'nei '}[r]||'in ')+REG[r].n;
 const REG = Object.fromEntries([
  ['it','Italia',78,.22,.28,'EUR','eu',.03,{to:1.5,pi:1.3}],['at','Austria',95,.2,.23,'EUR','eu',.03,{pi:1.3,sl:1.3,to:1.2}],['fr','Francia',130,.2,.25,'EUR','eu',.03,{am:1.2,ea:1.2}],
  ['ch','Svizzera',72,.081,.15,'CHF','eu',.01,{pi:1.2,fr:1.3,to:1.4}],['de','Germania',95,.19,.3,'EUR','eu',.03,{pi:1.4,to:1.2}],['es','Spagna',18,.21,.25,'EUR','eu',.03,{ea:1.3,pi:1.1}],

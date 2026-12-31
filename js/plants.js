@@ -6,11 +6,11 @@ const plants=()=>[FAB0,...(G.fac||[])], plantBy=id=>(G.fac||[]).find(f=>f.id===+
 /* Lavora: né in allestimento né in trasloco */
 const facOn=f=>!f.mv&&!(f.up>G.t), facName=f=>`${siteOf(f).n}, ${REG[f.hq].n}`;
 const machN=k=>sum(plants(),f=>f.mach[k]||0), opTot=()=>sum(plants(),f=>f.op);
-const wageOf=(k,f)=>STAFF[k].w*siteOf(f).wage;
+const wageOf=(k,f)=>STAFF[k].w*siteOf(f).wage*(k==='op'&&G.wr||1);
 /* Affitto e responsabile di una fabbrica in più: dipendono dal costo della vita del posto */
 const facLv=hq=>.35+.65*HQ[hq].wage, facRent=f=>Math.round(5000*facLv(f.hq)/50)*50, facBoss=f=>Math.round(4500*siteOf(f).wage/50)*50;
 const facFit=hq=>Math.round(14e4*facLv(hq)/1e3)*1e3;
-const facCost=f=>f.op*wageOf('op',f)+sum(keys(MACH),k=>(f.mach[k]||0)*MACH[k].u)+(f.id?facRent(f)+facBoss(f):G.diff==='garage'?2500:5000);
+const facCost=f=>f.op*wageOf('op',f)+sum(keys(MACH),k=>(f.mach[k]||0)*MACH[k].u)*enX()+(f.id?facRent(f)+facBoss(f):G.diff==='garage'?2500:5000);
 function openQ(hq,pl){const f={id:1,hq,pl:pl||'',op:0,mach:{}},fit=facFit(hq),open=G.open[hq]?0:REG[hq].open;return {fit,open,tot:fit+open,mon:facRent(f)+facBoss(f)}}
 const facSame=(hq,pl)=>plants().some(f=>f.hq===hq&&(f.pl||'')===(pl||''));
 /* Il mercato del paese dove si produce si apre insieme alla fabbrica */
