@@ -41,9 +41,11 @@ const askEur=d=>r3(d.ask*dBase(d));
 const effOf=(d,o)=>o.a/dBase(d)*(o.pay?ATT[d.att].rate:1)*(o.team&&canProm(d,'team')?ATT[d.att].team:1)*(o.name&&canProm(d,'name')?ATT[d.att].name:1);
 /* Un'offerta: o = {a: euro, pay: 1 se metà tra un anno, team, name: promesse}. Risponde con un codice di DMSG, oppure 'via' se se ne vanno */
 function dealOffer(d,o){
-  if(d.ok||!(o.a>0))return '';if(noCtrl(d))return 'ctl';if(tired(d)&&effOf(d,o)<d.ask-1e-9)return 'att';
+  if(d.ok||!(o.a>0))return '';if(noCtrl(d))return 'ctl';
+  /* pagare subito la richiesta mostrata chiude sempre, anche se l'arrotondamento la porta un filo sotto quella interna */
+  const full=!o.pay&&o.a>=askEur(d);if(tired(d)&&!full)return 'att';
   const e=effOf(d,o),thr=Math.max(d.res,d.riv?d.riv.b*1.01:0),r=e/thr,want=Math.max(thr,d.res*(1+.12*d.p/d.pm));let c,cost=1; /* want: finché ha pazienza vuole più del suo minimo */d.n++;talk(d);
-  if(e>=want||d.fin&&r>=1||e>=d.ask-1e-9){c='si';d.ok={a:o.a,pay:o.pay?1:0,team:o.team&&canProm(d,'team')?1:0,name:o.name&&canProm(d,'name')?1:0,t:G.t+2}}
+  if(full||e>=want||d.fin&&r>=1||e>=d.ask-1e-9){c='si';d.ok={a:o.a,pay:o.pay?1:0,team:o.team&&canProm(d,'team')?1:0,name:o.name&&canProm(d,'name')?1:0,t:G.t+2}}
   else if(d.fin)c='via';
   else{
     const low=e<=d.bo*1.004,s=low?0:r>=.93?.5:r>=.82?.25:0;c=low?'giu':r>=.93?'quasi':r>=.82?'meta':'no';if(low||r<.82)cost=2;
@@ -54,7 +56,7 @@ function dealOffer(d,o){
   if(c==='via'){cool(d,ATT[d.att].cold);dEnd(d)}
   return c;
 }
-const dealTake=d=>dealOffer(d,{a:askEur(d)*1.0001+1,pay:0,team:0,name:0});
+const dealTake=d=>dealOffer(d,{a:askEur(d),pay:0,team:0,name:0});
 /* Perizia: scopre carattere, prezzo minimo e sorprese. Quelle trovate le paga il venditore, con uno sconto */
 const ddCost=d=>r3(Math.max(6e3,dBase(d)*.006)), exCost=d=>r3(dBase(d)*.03);
 function dealDd(d){const c=ddCost(d);if(d.dd||G.cash<c)return false;spend('Perizie e caparre',c);d.dd=1;if(d.hid){const x=HID[d.hid].x;d.res*=x;d.ask*=x;if(d.riv){d.riv.b*=x;d.riv.mx*=x}}return true}
