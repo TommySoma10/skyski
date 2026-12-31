@@ -59,6 +59,19 @@ function space(m){
   if(k==='pole'){const L=refLen(m)*10;return {k,L,H:m.dia*KP/2,fs:m.dia*KP*.62,mw:L*.24,mn:L*.24,lz:m.dia*KP/125,up:-90}}
   const d=dims(m,refLen(m));return {k,L:d.L*10,H:Math.max(d.tip,d.tail)*KW/2+2,fs:Math.min(d.waist*KW*.6,96),mw:d.L*10*.2,mn:d.L*10*.2,lz:d.waist*KW/150,up:-90,d};
 }
+/* Verso delle scritte: 0 segue la lunghezza, -90 è di traverso. b = marchio, m = modello; 'ver' è il vecchio comando unico */
+const rotG=(g,q)=>{const v=g[q+'r'];return v===undefined?(g.mode==='ver'?-90:0):+v};
+/* Spazio per una scritta di traverso nel punto x (0 punta, 1 coda), tolto lo spostamento di lato */
+function acrossW(S,x,y){
+  let w=2*S.H;if(S.d){const {tip,waist,tail}=S.d,e=x<.56?tip:tail,f=Math.min(1,Math.abs(x-.56)/.42);w=(waist+(e-waist)*f*f)*KW}
+  return Math.max(12,w*.84-2*Math.abs(y)*S.H);
+}
+/* Un nome lungo di traverso va a capo fra le parole, scegliendo la divisione che resta più grande */
+function wrapT(t,w,max){
+  const p=t.split(/\s+/).filter(Boolean),n=p.length;let best={l:[t],fs:Math.min(max,w/t.length)};
+  for(let k=1;k<1<<Math.min(n-1,4);k++){const l=[p[0]];for(let i=1;i<n;i++)if(k>>(i-1)&1)l.push(p[i]);else l[l.length-1]+=' '+p[i];if(l.length>3)continue;const fs=Math.min(max,w/Math.max(...l.map(q=>q.length)));if(fs>best.fs*1.08)best={l,fs}}
+  return best;
+}
 /* Il cuore comune: tutto ciò che si stampa sulla superficie */
 function art(m,S,id,o={}){
   let g=m.gfx;if(o.inv)g={...g,c1:g.c2,c2:g.c1,to:'',txt:g.txt.toLowerCase()===g.c2.toLowerCase()?g.c1:g.txt,lc:g.lc.toLowerCase()===g.c2.toLowerCase()?g.c1:g.lc,cu:g.cu===g.c1?g.c2:g.cu};
@@ -66,9 +79,10 @@ function art(m,S,id,o={}){
     const zs={av:[[0,.34]],ce:[[.33,.34]],di:[[.66,.34]],es:[[0,.22],[.78,.22]]}[z],q=`${id}z${i}`,t=`translate(${L/2} 0) rotate(${rot}) scale(${sc/100*(g.fl?-1:1)} ${sc/100}) translate(${-L/2} 0)`;
     return `${zs?`<clipPath id="${q}">${zs.map(([a,b])=>`<rect x="${L*a}" y="${-H}" width="${L*b}" height="${2*H}"/>`).join('')}</clipPath>`:''}<g ${zs?`clip-path="url(#${q})"`:''} opacity="${op/100}"><g transform="${t}">${pattern(k,L,H,i?Object.assign(j=>c(j+1),{n:c.n,a:c.a}):c,id+i)}</g></g>`};
   const co=(G&&!o.co?G.co.name:o.co||'').toUpperCase(),nm=m.name.toUpperCase(),tc=esc(g.txt),out=esc(g.to||g.c1);
-  const text=(t,x,y,z,key)=>{if(!t)return '';const fs0=S.fs*z/100,fs=Math.min(fs0,(key?S.mw:S.mn)*Math.max(1,z/100)/(t.length*F[2]+.01)),at=(X,Y,r)=>`<text x="0" y="${fs*.35}" text-anchor="middle" font-size="${fs.toFixed(1)}" stroke-width="${(fs*.16).toFixed(1)}" transform="translate(${X} ${Y})${r?` rotate(${r})`:''}">${esc(t)}</text>`,Y=y/100*H;
-    if(key&&g.mode==='rip'){const w=t.length*F[2]*fs+fs*1.2,n=Math.min(40,Math.ceil(L/w)+1);return Array.from({length:n},(_,i)=>at(w*(i+.3),Y)).join('')}
-    return at(x/100*L,Y,g.mode==='ver'?-90:0)};
+  const text=(t,x,y,z,key)=>{if(!t)return '';const R0=rotG(g,key?'b':'m');if(R0&&S.k==='ski'&&!(key&&g.mode==='rip')){const w=acrossW(S,x/100,y/100),b=wrapT(t,w/F[2],S.fs*z/100);if(b.l.length>1)return b.l.map((q,i)=>`<text x="0" y="${b.fs*.35}" text-anchor="middle" font-size="${b.fs.toFixed(1)}" stroke-width="${(b.fs*.16).toFixed(1)}" transform="translate(${(x/100*L+(i-(b.l.length-1)/2)*b.fs*1.05).toFixed(1)} ${y/100*H}) rotate(-90)">${esc(q)}</text>`).join('')}
+    const R=rotG(g,key?'b':'m'),fs0=S.fs*z/100,fs=Math.min(fs0,(R&&S.k!=='boot'?acrossW(S,x/100,y/100):(key?S.mw:S.mn)*Math.max(1,z/100))/(t.length*F[2]+.01)),at=(X,Y,r)=>`<text x="0" y="${fs*.35}" text-anchor="middle" font-size="${fs.toFixed(1)}" stroke-width="${(fs*.16).toFixed(1)}" transform="translate(${X} ${Y})${r?` rotate(${r})`:''}">${esc(t)}</text>`,Y=y/100*H;
+    if(key&&g.mode==='rip'){const w=R?fs*1.7:t.length*F[2]*fs+fs*1.2,n=Math.min(R?60:40,Math.ceil(L/w)+1);return Array.from({length:n},(_,i)=>at(w*(i+.3),Y,R)).join('')}
+    return at(x/100*L,Y,R)};
   const lk=g.lk||(G&&!o.logo?G.co.logo:o.logo),lc=esc(g.lc||g.txt),bad={cer:'<circle r="62"/>',scu:'<path d="M-56-60H56V8Q50 50 0 72Q-50 50-56 8z"/>',qua:'<rect x="-60" y="-56" width="120" height="112" rx="14"/>'}[g.lb];
   const im=lk==='img'&&g.img,lo=g.lk==='no'?'':Array.from({length:g.ln||1},(_,i)=>`<g transform="translate(${((g.lx+i*(S.k==='boot'?20:(g.lz/100)*13))/100*L).toFixed(1)} ${g.ly/100*H}) scale(${(S.lz*g.lz/100).toFixed(3)}) rotate(${g.lr})">${bad?`<g fill="${lc}">${bad}</g><g transform="scale(.74)">`:''}${im?`<image href="${esc(g.img)}" x="-60" y="-60" width="120" height="120"/>`:logo(lk==='img'?'m':lk,bad?esc(g.c1):lc,co,g.f)}${bad?'</g>':''}</g>`).join('');
   return `<rect y="${-H}" width="${L}" height="${2*H}" fill="${esc(g.c1)}"/>${o.under||''}${lay(g.pat,g.ps,g.pr,g.po,g.pz,0)}${lay(g.p2,g.ps,g.pr,g.o2,g.z2,1)}${(g.st||[]).map(t=>mark(t,L)).join('')}
