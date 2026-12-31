@@ -1,12 +1,13 @@
 /* Interfaccia: ogni vista è una funzione che restituisce HTML; i click passano da ACT */
 {
-const $=s=>document.querySelector(s), KEY='builtski-1', nf=(x,d=0)=>(+x||0).toLocaleString('it-IT',{useGrouping:'always',maximumFractionDigits:d,minimumFractionDigits:d}), eu=x=>nf(Math.round(x))+'\u00a0€', keu=x=>Math.abs(x)>=1e6?nf(x/1e6,2)+'\u00a0M€':eu(x), pc=(x,d=0)=>nf(x*100,d)+'%', v1=x=>nf(x,1);
+const $=s=>document.querySelector(s), nf=(x,d=0)=>(+x||0).toLocaleString('it-IT',{useGrouping:'always',maximumFractionDigits:d,minimumFractionDigits:d}), eu=x=>nf(Math.round(x))+'\u00a0€', keu=x=>Math.abs(x)>=1e6?nf(x/1e6,2)+'\u00a0M€':eu(x), pc=(x,d=0)=>nf(x*100,d)+'%', v1=x=>nf(x,1);
 let U={dg:'l',tab:'sede',mid:0,step:'idea',kd:'ski',seg:'pi',cmp:-1,gx:'look',tool:'p',tc:'#111111',tw:14,ts:'stella',mir:0,view:0,mz:'ap',tk:'shop',tm:0,tr:'',tz:'',tn:15,sk:'r',sr:'',sq:'',pg:1,sl:0,sy:1,ft:'sin',zp:0,cme:0,sr2:'',sz2:'',la:2e5,lt:'mutuo',ak:''};
 let NEW={name:'Nevaio',color:'#d8232a',logo:'m',f:'bc',hq:'it',diff:'atelier',focus:'ski',sc:'',tk:1,sb:0,cash:0};
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 const mixW=(h,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*(1-k)+255*k).toString(16).padStart(2,'0')).join('');
 function paint(c){const r=document.documentElement.style;r.setProperty('--b',c);r.setProperty('--b2',mixW(c,.45));r.setProperty('--bt',lum(c)>.36?'#14181b':'#fff')}
-const save=()=>{try{G?localStorage.setItem(KEY,JSON.stringify(G)):localStorage.removeItem(KEY)}catch(e){}};
+let svW=0;
+const save=()=>{if(!G)return;if(svPut(G))svW=0;else if(!svW){svW=1;snack('Partita non salvata: il browser non ha spazio. Elimina una vecchia partita o scarica il file.')}};
 const bt=(a,t,v='',c='',dis='')=>`<button class="bt ${c}" data-a="${a}" data-v="${esc(v)}" ${dis?'disabled title="'+esc(dis)+'"':''}>${t}</button>`;
 const why=(d)=>d?`<small class="mut">${esc(d)}</small>`:'';
 const chip=(a,v,t,on)=>`<button class="chip" data-a="${a}" data-v="${esc(v)}" aria-pressed="${!!on}">${t}</button>`;
@@ -42,7 +43,9 @@ function vStart(){
   const h=siteOf(NEW),R=REG[NEW.hq],H0=HQ[NEW.hq];
   return `<div class="start"><div class="w"><h1 style="font-size:clamp(34px,5vw,52px)">BuiltSki</h1><p style="margin-top:10px">Progetta sci, scarponi e bastoncini e sfida i marchi veri in ${keys(REG).length} paesi.</p>
   <div id="hero">${hero()}</div>
+  ${svAll().l.length?`<div class="form" style="margin-bottom:14px"><h2>Le tue partite</h2>${savesV()}</div>`:''}
   <div class="form"><div class="g2 eq"><div class="stackv"><div><label for="n-name">Nome dell'azienda</label><input type="text" id="n-name" maxlength="18" value="${esc(NEW.name)}"></div>
+  <div>${bt('nmo',U.nm==='co'?'Chiudi le proposte':'Proponi un nome','co')}</div>${U.nm==='co'?namesUI('co','npick'):''}
   <div class="row"><label for="n-col">Colore del marchio</label><input type="color" id="n-col" value="${NEW.color}">${['#d8232a','#0a4fd0','#00805a','#ffcf0a','#14181b','#e2559b'].map(c=>`<button class="sw" style="background:${c}" data-a="ncol" data-v="${c}" aria-label="Colore ${c}" aria-pressed="${c===NEW.color}"></button>`).join('')}</div></div>
   <div class="stackv"><div><label for="n-hq">Paese della fabbrica</label>${hqSel('n-hq',NEW.hq)}</div>
   <div><label for="n-pl">Zona</label>${plSel('n-pl',NEW.hq,NEW.pl)}</div></div></div>
@@ -55,6 +58,16 @@ function vStart(){
   <div class="stackv"><b>Soldi all'inizio</b>${cashF('n-cash',cash0(),'ncash')}</div>`}
   ${NEW.sb?'':`<div class="stackv"><b>Ricerche</b><div class="opts">${[[1,'Tutte pronte',`Le ${keys(TECH).length} tecnologie sono già tue: usi subito ogni materiale.`],[0,'Da sviluppare','Le sblocchi una alla volta, con tempo e denaro.']].map(([k,n,d])=>`<button class="opt" data-a="ntk" data-v="${k}" aria-pressed="${k===NEW.tk}"><b>${n}</b><small>${d}</small></button>`).join('')}</div></div>`}
   <div class="row">${bt('begin','Apri la fabbrica','','p')}${bt('import','Carica un salvataggio')}</div></div></div></div>`;
+}
+
+/* Elenco delle partite, uguale all'avvio e in Sede */
+function savesV(){
+  const x=svAll();return `<ul class="svl">${x.l.slice().sort((a,b)=>b.w-a.w).map(e=>{const on=G&&e.id===x.c;if(on)e={...e,...svInfo(e.id,G,e.w,e.d)};return `<li><svg viewBox="-52 -52 104 104" width="34" height="34" aria-hidden="true" style="color:${e.k}">${logo(e.g,'currentColor',e.n,e.f)}</svg><div><b>${esc(e.n)}</b>${e.d?` <small class="mut">${esc(e.d)}</small>`:''}<br><small class="mut">${dateS(e.t)}, ${e.s?'sandbox':keu(e.m)+' in cassa'}</small></div><div class="row">${on?'<b class="sm">Aperta ora</b>':bt('svo','Apri',e.id,'p')}${bt('svc','Duplica',e.id)}${bt('svx','Elimina',e.id)}</div></li>`}).join('')}</ul>`;
+}
+/* Proposte di nomi: k 'co' per l'azienda, altrimenti il tipo di prodotto; a = comando che usa il nome scelto */
+function namesUI(k,a){
+  const l=U.nl||'it',th=U.nt||'ucc',key=k+l+th;if(!U.ni||U.ni.key!==key)U.ni={key,l:nameIdeas(k,l,th,7,k==='co'?[G?G.co.name:NEW.name]:G.models.map(m=>m.name))};
+  return `<div class="pan stackv"><div class="row">${chips('nla',[['it','Italiano'],['en','Inglese']],l)}${k==='co'?'':`<select data-u="nt" aria-label="Tema dei nomi" style="width:auto">${keys(NTH).map(t=>opt(t,NTH[t],th)).join('')}</select>`}${bt('nmore','Altre idee')}</div><div class="chips">${U.ni.l.map(n=>chip(a,n,esc(n))).join('')}</div><small class="mut">Nomi non usati dai marchi e dai modelli veri del gioco.</small></div>`;
 }
 
 /* Testata */
@@ -120,9 +133,9 @@ function vSede(){
   <section class="stackv"><h2>Da fare</h2>${advice().map(([t,k])=>`<button class="opt" data-a="tab" data-v="${k}"><b>${esc(t)}</b><small>Vai a ${TABS[k.split(":")[0]]}</small></button>`).join('')||'<p>Tutto sotto controllo. Vai avanti di un mese.</p>'}
   ${h.length>1&&!G.sb?`<h3>Cassa, ultimi ${h.length} mesi</h3>${cols2(h,x=>x.cash)}`:''}
   <details><summary>Traguardi: ${keys(G.goals).filter(k=>GOALS[k]).length} su ${goalsL().length}</summary><div class="chips" style="padding-top:6px">${goalsL().map(k=>`<span class="chip" style="cursor:default;min-height:0" aria-pressed="${!!G.goals[k]}">${GOALS[k][0]}</span>`).join('')}</div></details>
-  <div class="row">${bt('export','Salva o copia la partita')}${bt('reset','Nuova partita')}</div>${moneyBox()}</section></div>
-  <section class="stackv"><h2>Il tuo marchio</h2><div class="row" style="gap:10px"><svg viewBox="-52 -52 104 104" width="72" height="72" aria-hidden="true" style="flex:none;color:var(--b)">${logo(G.co.logo,'currentColor',G.co.name,G.co.f)}</svg><span style="font-size:26px;line-height:1.2;overflow-wrap:anywhere;${esc(fontCss(G.co.f))}">${esc(G.co.name)}</span></div><div>${bt('brand',U.br?'Chiudi':'Cambia simbolo e carattere')}</div>
-  ${U.br?`<p class="sm mut">Il simbolo cambia su tutti i prodotti, il carattere su quelli nuovi e sulle bozze.</p><h3>Simbolo</h3>${logoUI(G.co.logo,'colog','',G.co.name,G.co.f)}<h3>Carattere</h3>${fontUI(G.co.f||'bc','cofont','',G.co.name)}`:''}</section></main>`;
+  <details ${U.dsv?'open':''} data-dt="dsv"><summary>Le tue partite: ${svAll().l.length||1}</summary><div class="stackv" style="padding-top:6px">${savesV()}<div class="row">${bt('reset','Nuova partita')}${bt('export','Scarica o copia questa')}${bt('import','Carica una partita')}</div></div></details>${moneyBox()}</section></div>
+  <section class="stackv"><h2>Il tuo marchio</h2><div class="row" style="gap:10px"><svg viewBox="-52 -52 104 104" width="72" height="72" aria-hidden="true" style="flex:none;color:var(--b)">${logo(G.co.logo,'currentColor',G.co.name,G.co.f)}</svg><span style="font-size:26px;line-height:1.2;overflow-wrap:anywhere;${esc(fontCss(G.co.f))}">${esc(G.co.name)}</span></div><div>${bt('brand',U.br?'Chiudi':'Cambia nome, simbolo o carattere')}</div>
+  ${U.br?`<h3>Nome</h3><div class="row"><input type="text" id="c-name" maxlength="18" aria-label="Nuovo nome dell'azienda" value="${esc(G.co.name)}" style="flex:1 1 170px;width:auto;max-width:300px">${bt('ren','Usa questo nome','','p')}${bt('nmo',U.nm==='co'?'Chiudi le proposte':'Proponi un nome','co')}</div>${U.nm==='co'?namesUI('co','ren'):''}<p class="sm mut">Il nome cambia ovunque, anche sui prodotti già in vendita. Il simbolo cambia su tutti i prodotti, il carattere su quelli nuovi e sulle bozze.</p><h3>Simbolo</h3>${logoUI(G.co.logo,'colog','',G.co.name,G.co.f)}<h3>Carattere</h3>${fontUI(G.co.f||'bc','cofont','',G.co.name)}`:''}</section></main>`;
 }
 
 /* Atelier */
@@ -135,7 +148,7 @@ function vAtelier(){
   const m=cur();
   if(!m||U.view==='new')return `<main class="w stackv"><h1>Che cosa vuoi costruire?</h1>${kindChips('kd',U.kd)}<div class="opts">${segList(U.kd).map(k=>`<button class="opt" data-a="new" data-v="${k}"><b>${SEG[k].n}</b><small>${SEG[k].d}</small><i>Prezzo medio ${eu(segAvgPrice(k))}, ${nf(SEG[k].mix*100)}% del mercato</i></button>`).join('')}</div></main>`;
   const l=STEPS[kind(m)],n=l.findIndex(s=>s[0]===U.step),idea=U.step==='idea',figs=`<div class="figs ${U.step}" id="figs">${figsV(m)}</div>`;
-  return `<main class="w stackv"><div class="row" style="justify-content:space-between"><h1 id="mname">${esc(m.name)}</h1><div class="row"><select id="pick" aria-label="Scegli un prodotto" style="flex:1 1 150px;width:auto;max-width:230px">${G.models.map(x=>opt(x.id,`${x.name} (${KIND[kind(x)].n.toLowerCase()}, ${ST[x.st].toLowerCase()})`,m.id)).join('')}</select>${bt('newform','Nuovo prodotto')}</div></div><p id="descr">${descr(m)}</p>
+  return `<main class="w stackv"><div class="row" style="justify-content:space-between"><h1 id="mname">${esc(m.name)}</h1><div class="row"><select id="pick" aria-label="Scegli un prodotto" style="flex:1 1 150px;width:auto;max-width:230px">${G.models.map(x=>opt(x.id,`${x.name} (${KIND[kind(x)].n.toLowerCase()}, ${ST[x.st].toLowerCase()})`,m.id)).join('')}</select>${bt('newform','Nuovo prodotto')}${bt('photo','Foto',m.id)}</div></div><p id="descr">${descr(m)}</p>
   <div class="steps">${l.map(([k,t])=>chip('step',k,t,U.step===k)).join('')}</div>${locked(m)?`<div class="pan row"><span>${ST[m.st]}: progetto bloccato${m.regfx?', grafica modificabile fino a fine mese':''}.</span>${bt('clone','Crea una nuova versione',m.id)}</div>`:''}
   <div class="at ${kind(m)} ${dragOn(m)?'wide':''}"><div class="side ${dragOn(m)?'mv':''}" id="side">${sideV(m)}</div><section class="stackv" id="ctl">${idea?'':figs}${stepView(m)}${idea?figs:''}<div class="row stepnav">${n?bt('step','Indietro: '+l[n-1][1],l[n-1][0]):''}${l[n+1]?bt('step','Avanti: '+l[n+1][1],l[n+1][0],'p'):''}</div></section><aside><div class="stats pan stackv" id="stats">${stats(m)}</div></aside></div></main>`;
 }
@@ -185,7 +198,7 @@ function sizes(m){
 const volUI=m=>`<h3>Volumi in commercio</h3><div class="chips">${keys(VOL).map(v=>chip('vol',v,VOL[v].n,v in m.vol)).join('')}</div>${keys(VOL).filter(v=>v in m.vol).map(v=>`<div class="pan stackv" style="gap:6px"><label for="vl-${v}">Pianta ${v}<span class="v" id="vo-${v}">${m.vol[v]} mm</span></label><input type="range" id="vl-${v}" data-vol="${v}" min="${VOL[v].a}" max="${VOL[v].b}" step="1" value="${m.vol[v]}"><div class="row" style="justify-content:space-between"><small class="mut">${VOL[v].d}. Circa ${pc(volWeights(m)[v])} dei clienti.</small>${volOf(m.last)===v?'<b class="sm">Versione principale</b>':bt('mvol','Rendi principale',v)}</div></div>`).join('')}<small class="mut">Copri il ${pc(volCover(m))} dei piedi. Il voto è della versione principale.</small>`;
 function stepBody(m){
   const S=SEG[m.seg],k=kind(m);switch(U.step){
-  case 'idea':return `<div><label for="m-name">Nome del modello</label><input type="text" id="m-name" maxlength="22" value="${esc(m.name)}"></div><div class="stackv" style="gap:6px"><h3>Categoria</h3><div class="opts">${segList(k).map(q=>`<button class="opt" data-a="mseg" data-v="${q}" aria-pressed="${m.seg===q}"><b>${SEG[q].n}</b><small>${SEG[q].d}</small></button>`).join('')}</div><small class="mut">Cambiando categoria restano grafica e nome.</small></div>
+  case 'idea':return `<div><label for="m-name">Nome del modello</label><input type="text" id="m-name" maxlength="22" value="${esc(m.name)}"></div><div>${bt('nmo',U.nm===k?'Chiudi le proposte':'Proponi un nome',k)}</div>${U.nm===k?namesUI(k,'mnm'):''}<div class="stackv" style="gap:6px"><h3>Categoria</h3><div class="opts">${segList(k).map(q=>`<button class="opt" data-a="mseg" data-v="${q}" aria-pressed="${m.seg===q}"><b>${SEG[q].n}</b><small>${SEG[q].d}</small></button>`).join('')}</div><small class="mut">Cambiando categoria restano grafica e nome.</small></div>
    ${seg3('A chi è rivolto','pub',[['u','Unisex'],['m','Uomo'],['w','Donna']],m)}`;
   case 'geo':return k==='ski'?`<p>Più sciancratura, raggio più corto. Tratteggio: la base della categoria.</p>${rng('tip','Larghezza in punta',m.tip,80,155,1,FM.tip)}${rng('waist','Larghezza al centro',m.waist,60,125,1,FM.waist)}${rng('tail','Larghezza in coda',m.tail,70,145,1,FM.tail)}${rng('flex','Rigidità',m.flex,1,10,1,FM.flex)}
    ${seg3('Forma della punta','shape',[['round','Arrotondata'],['race','Race'],['taper','Affusolata freeride']],m.tx?{}:m)}${rng('tx','Punto più largo, dalla punta',+(tipPt(m)*100).toFixed(1),6,18,.5,FM.tx)}<small class="mut">Avanti: più presa. Indietro: più galleggiamento.</small>${optG('tail',m)}${optG('prof',m)}`
@@ -367,12 +380,12 @@ function edDlg(m){
 }
 function vColl(){
   if(!G.models.length)return `<main class="w stackv"><h1>Collezione</h1><p>Ancora nessun prodotto.</p><div>${bt('tab','Apri l\'atelier','atelier','p')}</div></main>`;
-  return `<main class="w"><h1 style="margin-bottom:6px">Collezione</h1><p style="margin-bottom:12px">Rinnovare un prodotto lo rende fresco, ma può riuscire meglio o peggio.</p>${edBox()}${G.models.slice().reverse().map(m=>{const l=m.st==='vendita',mc=mouldCost(m),k=kind(m),v=vote(m),race=SEG[m.seg].race,e=estVote(m),[pa,pb,ps]=PRG(m),rf=owned('graf')?0:8000;return `<article class="card ${k}">${thumb(m)}<div class="stackv"><div class="row" style="justify-content:space-between"><div><h3>${esc(m.name)}</h3><span class="mut">${KIND[k].n}, ${SEG[m.seg].n.toLowerCase()}, ${ST[m.st].toLowerCase()}${m.st==='prototipo'?`, pronto tra ${m.due} ${m.due>1?'mesi':'mese'}`:''}${m.hom?', omologato '+m.hom.join(' e '):''}${m.rank?`, ${m.rank}° al test dell'anno`:''}${m.ry0?', versione '+(+m.ry0):''}</span></div><div class="row"><span class="big" style="font-size:24px">${v?v1(v):v1(clamp(e-.6,1,10))+'–'+v1(clamp(e+.6,1,10))}</span><span class="sm mut">${v?'voto dalle prove'+(m.vy?' del '+(+m.vy):''):m.vy?'stima, voti scaduti':'stima, mai provato'}</span></div></div>
+  return `<main class="w"><h1 style="margin-bottom:6px">Collezione</h1><p style="margin-bottom:12px">Rinnovare un prodotto lo rende fresco, ma può riuscire meglio o peggio.</p>${live().length?`<div style="margin-bottom:12px">${bt('photo','Foto di tutta la collezione','all')}</div>`:''}${edBox()}${G.models.slice().reverse().map(m=>{const l=m.st==='vendita',mc=mouldCost(m),k=kind(m),v=vote(m),race=SEG[m.seg].race,e=estVote(m),[pa,pb,ps]=PRG(m),rf=owned('graf')?0:8000;return `<article class="card ${k}">${thumb(m)}<div class="stackv"><div class="row" style="justify-content:space-between"><div><h3>${esc(m.name)}</h3><span class="mut">${KIND[k].n}, ${SEG[m.seg].n.toLowerCase()}, ${ST[m.st].toLowerCase()}${m.st==='prototipo'?`, pronto tra ${m.due} ${m.due>1?'mesi':'mese'}`:''}${m.hom?', omologato '+m.hom.join(' e '):''}${m.rank?`, ${m.rank}° al test dell'anno`:''}${m.ry0?', versione '+(+m.ry0):''}</span></div><div class="row"><span class="big" style="font-size:24px">${v?v1(v):v1(clamp(e-.6,1,10))+'–'+v1(clamp(e+.6,1,10))}</span><span class="sm mut">${v?'voto dalle prove'+(m.vy?' del '+(+m.vy):''):m.vy?'stima, voti scaduti':'stima, mai provato'}</span></div></div>
   ${m.st==='pronto'?`<div class="stackv" style="gap:4px">${feedback(m).map(x=>`<p>${x}</p>`).join('')}</div>`:''}
   ${l?`<div class="kpis"><div><b>${nf(m.stock)}</b><br><small>in magazzino</small></div><div><b>${nf(m.sold)}</b><br><small>venduti in totale</small></div><div><b>${nf(yearly(m))}</b><br><small>richiesta annua stimata</small></div><div><b>${m.made?Math.round(m.q)+'/100':'n.d.'}</b><br><small>qualità costruttiva</small></div><div><b>${pc(m.nov)}</b><br><small>freschezza</small></div></div><div style="max-width:460px"><label for="pr-${m.id}">Prezzo al pubblico<span class="v" id="po-${m.id}">${eu(m.price)}</span></label><input type="range" id="pr-${m.id}" data-pr="${m.id}" min="${pa}" max="${pb}" step="${ps}" value="${m.price}"></div>`:''}
   ${l?szTable(m):''}
   ${l&&(m.hs||[]).length>1?`<details><summary>Andamento negli anni</summary>${hist2([{n:m.name,me:1,h:m.hs}])}</details>`:''}
-  <div class="row">${m.st==='pronto'?bt('launch',`Lancia sul mercato, stampi ${eu(mc)}`,m.id,'p',poor(mc)):''}${m.st==='bozza'?bt('edit','Continua il progetto',m.id,'p')+bt('vero','Confronta con i veri',m.id):bt('edit','Vedi il progetto',m.id)}${['pronto','vendita'].includes(m.st)?bt('totest','Fallo provare',m.id):''}${l?bt('renew',`Collezione ${mIdx()>9?yr()+1:yr()}, ${eu(renewCost(m))}`,m.id,'',m.rn?'Pronta tra '+m.rn+(m.rn>1?' mesi':' mese'):!canRenew(m)?'Si rinnova una volta all\'anno':poor(renewCost(m))):''}</div>
+  <div class="row">${m.st==='pronto'?bt('launch',`Lancia sul mercato, stampi ${eu(mc)}`,m.id,'p',poor(mc)):''}${m.st==='bozza'?bt('edit','Continua il progetto',m.id,'p')+bt('vero','Confronta con i veri',m.id):bt('edit','Vedi il progetto',m.id)}${bt('photo','Scarica la foto',m.id)}${['pronto','vendita'].includes(m.st)?bt('totest','Fallo provare',m.id):''}${l?bt('renew',`Collezione ${mIdx()>9?yr()+1:yr()}, ${eu(renewCost(m))}`,m.id,'',m.rn?'Pronta tra '+m.rn+(m.rn>1?' mesi':' mese'):!canRenew(m)?'Si rinnova una volta all\'anno':poor(renewCost(m))):''}</div>
   ${m.st==='bozza'?'':`<details><summary>Altre azioni</summary><div class="row" style="padding-top:6px">${['pronto','vendita'].includes(m.st)?bt('adds','Aggiungi misure',m.id):''}${m.st!=='ritirato'?bt('vero','Confronta con i veri',m.id):''}${l?bt('edit2','Edizione limitata',m.id):''}${bt('clone','Nuova versione',m.id)}${l?bt('regfx','Nuova grafica, '+eu(rf),m.id,'',m.regfx?'Già in corso':poor(rf)):''}${l&&k==='ski'&&race&&!m.hom?bt('homol','Omologa FIS, 6.000 €',m.id,'',fisAny(m).length?poor(6000):'Non rispetta le regole FIS: controlla Costi e prototipo'):''}${m.stock?bt('dump',`Svendi il magazzino, ${eu(m.stock*exVat(m.price)*.34)}`,m.id):''}${l?bt('retire','Togli dal catalogo',m.id):''}</div></details>`}</div></article>`}).join('')}</main>`;
 }
 
@@ -706,7 +719,7 @@ function vFin(){
 
 const V={sede:vSede,atelier:vAtelier,coll:vColl,prove:vProve,fab:vFab,merc:vMerc,spon:vSpon,gare:vGare,ric:vRic,conc:vConc,acq:vAcq,fin:vFin};
 function render(){
-  if(G)topUp();
+  if(G)topUp();if(G&&!svAll().c)save();
   if(G&&U.tab==='atelier'){const m=model(U.mid);if(m)trackG(m)}
   const n=$('nav')?.scrollLeft,s=$('.steps')?.scrollLeft;paint(G?G.co.color:NEW.color);
   $('#app').innerHTML=G?head()+tutBand()+V[U.tab]():vStart();
@@ -715,12 +728,28 @@ function render(){
 const buy=(k,c,...x)=>G.cash>=c&&(spend(k,c,...x),true), top0=()=>scrollTo(0,0);
 const go=(m,step)=>{U.mid=m.id;U.tab='atelier';U.view=0;if(step)U.step=step;render();top0()};
 const uset=(k,v)=>{U[k]=v;render()};
+const svFull=()=>{const f=svAll().l.length>=SVMAX;if(f)snack(`Hai già ${SVMAX} partite: eliminane una prima.`);return f};
+/* Scarica un file creato qui nel browser */
+const down=(b,n)=>{const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)};
+/* Foto: anteprima, sfondo e PNG da scaricare o condividere */
+const nLens=(m,u='')=>{const l=lensOf(m).map(Number).sort((a,b)=>a-b);return l.length>6?`da ${nf(l[0],l[0]%1?1:0)} a ${nf(l[l.length-1],l[l.length-1]%1?1:0)}${u}`:l.map(x=>nf(x,x%1?1:0)).join(', ')+u};
+const phSpec=m=>{const k=kind(m),p=perf(m,{own:1}),g=x=>nf(Math.round(p.g/x)*x)+' g';return k==='ski'?[['Lunghezze',nLens(m,' cm')],['Punta, centro, coda',`${v1(p.d.tip)} / ${v1(p.d.waist)} / ${v1(p.d.tail)} mm`],['Raggio a '+p.d.L+' cm',v1(p.d.R)+' m'],['Peso per sci',g(10)]]:k==='boot'?[['Flex',flexOf(m).join(', ')],['Pianta',vols(m).map(v=>m.vol[v]+' mm').join(', ')],['Numeri',nLens(m)],['Peso',g(10)+" l'uno"]]:[['Lunghezze',nLens(m,' cm')],['Asta',`${P('p_mat',m.p_mat).n}, ${v1(m.dia)} mm`],['Peso al paio',g(5)]]};
+const phOf=()=>U.ph.id==='all'?photoAll(live(),G.co.color,mixW(G.co.color,.45)):(m=>photoSvg(m,sides(m),phSpec(m),{bg:U.ph.bg,tx:U.ph.tx,lt:lum(G.co.color)<=.36}))(model(U.ph.id));
+function phDlg(){
+  const d=$('#dlg'),al=U.ph.id==='all',m=al?null:model(U.ph.id),f=new File([''],'a.png',{type:'image/png'}),sh=matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]});
+  d.innerHTML=`<div class="stackv"><h3>${al?'Foto della collezione':'Foto di '+esc(m.name)}</h3><div class="ph">${phWrap(phOf())}</div>${al?'':chips('phb',keys(PHB).map(k=>[k,PHB[k]]),U.ph.bg)+chips('pht',[[1,'Con nome e misure'],[0,'Solo prodotto']],U.ph.tx)}<div class="row">${bt('phs','Scarica la foto','','p')}${sh?bt('phh','Condividi'):''}${bt('dlgx','Chiudi')}</div></div>`;if(!d.open)d.showModal();
+}
+async function phGo(share){
+  const al=U.ph.id==='all',b=$('#dlg [data-a=phs]'),n=`${phSafe(G.co.name)}-${al?'collezione':phSafe(model(U.ph.id).name)}.png`;b.disabled=true;b.textContent='Preparo la foto…';
+  try{const f=await photoPng(phOf(),al?2:1.5);if(share)await navigator.share({files:[new File([f],n,{type:'image/png'})]});else{down(f,n);snack('Foto scaricata: '+n)}}catch(e){if(e.name!=='AbortError')snack('Foto non riuscita: riprova.')}
+  b.disabled=false;b.textContent='Scarica la foto';
+}
 const toNeg=()=>$('#neg')?.scrollIntoView({block:'start'});
 /* Risposta del venditore: se se ne va, il tavolo si chiude */
 const negEnd=(d,c)=>{if(!c)return;if(c==='via')snack(`${dName(d)}: se ne vanno. Hai tirato troppo la corda.`);if(c==='via')U.no=null;render()};
 const ACT={
   ncol(v){NEW.color=v;render()},nlogo(v){NEW.logo=v;render()},nfont(v){NEW.f=v;render()},brand(){U.br=!U.br;render()},colog(v){G.co.logo=v;render()},cofont(v){const o=G.co.f||'bc';G.co.f=v;for(const m of G.models)if(!locked(m)&&m.gfx.f===o)m.gfx.f=v;render()},nfocus(v){NEW.focus=v;render()},ndiff(v){NEW.diff=v;NEW.cash=0;render()},ncash(v){NEW.cash=+v;render()},ntk(v){NEW.tk=+v;render()},nsc(v){NEW.sc=SCN[v]?v:'';NEW.sb=v==='sb'?1:0;render()},
-  begin(){if(!NEW.sc&&!NEW.sb&&NEW.cash&&cashE(NEW.cash))return snack(cashE(NEW.cash));const n=NEW.name.trim()||'Nevaio';newGame({name:n,color:NEW.color,logo:NEW.logo,f:NEW.f,hq:NEW.hq,pl:NEW.pl||'',focus:NEW.focus},NEW.diff,NEW.sc,NEW.tk,NEW.sb,NEW.cash);const f=NEW.focus,m=blank({ski:'pi',boot:'bpi',pole:'ppi'}[f],{ski:'Prima neve',boot:'Prima presa',pole:'Primo ritmo'}[f]);if(f==='ski')Object.assign(m.gfx,{pat:'vette',c1:'#ffffff',c2:NEW.color,c3:'#14181b',txt:'#14181b'});G.models.push(m);Object.assign(U,{zp:0,cme:0,sr2:'',sz2:'',bm:'',cv:'mod',qr:'',qg:'',mid:m.id,tab:'sede',view:0,step:'idea',kd:f,seg:m.seg,cmp:-1,tr:'',tz:'',sr:NEW.hq,sq:'',mz:'ap',ft:'sin'});render();top0()},
+  begin(){if(svFull())return;if(!NEW.sc&&!NEW.sb&&NEW.cash&&cashE(NEW.cash))return snack(cashE(NEW.cash));const n=NEW.name.trim()||'Nevaio';newGame({name:n,color:NEW.color,logo:NEW.logo,f:NEW.f,hq:NEW.hq,pl:NEW.pl||'',focus:NEW.focus},NEW.diff,NEW.sc,NEW.tk,NEW.sb,NEW.cash);const f=NEW.focus,m=blank({ski:'pi',boot:'bpi',pole:'ppi'}[f],{ski:'Prima neve',boot:'Prima presa',pole:'Primo ritmo'}[f]);if(f==='ski')Object.assign(m.gfx,{pat:'vette',c1:'#ffffff',c2:NEW.color,c3:'#14181b',txt:'#14181b'});G.models.push(m);Object.assign(U,{zp:0,cme:0,sr2:'',sz2:'',bm:'',cv:'mod',qr:'',qg:'',mid:m.id,tab:'sede',view:0,step:'idea',kd:f,seg:m.seg,cmp:-1,tr:'',tz:'',sr:NEW.hq,sq:'',mz:'ap',ft:'sin'});render();top0()},
   tab(v){const q=v.split(':');v=q[0];if(q[1])U[{fab:'fb',merc:'mt',acq:'aq',fin:'ft'}[v]]=q[1];$('#snack').textContent='';U.ds=null;U.tab=v;U.view=0;render();top0()},
   next(v){let n=+v;const seen=new Set(G.news);for(const m of G.models)m.regfx=0;
     U.cmp=-1;while(n-->0&&!G.over){step();if(G.news.some(x=>!seen.has(x)&&x.k==='bad'))break}
@@ -806,9 +835,15 @@ const ACT={
   ft(v){uset('ft',v)},loan(v){v=+v;if(v<=debtFree()+1){borrow(U.lt,v);render()}},repay(v){const l=G.loans.find(x=>x.id===+v);if(l)repay(v,l.p);render()},fact(){factoring();render()},
   inv(){ask('Cedere il 10% dell\'azienda?',`Un socio versa circa ${eu(value()*.1/.9*.93)}. Vorrà almeno il 20% degli utili come dividendo.`,'Cedi',()=>{invest();render()})},
   bback(){const c=buyback();if(G.cash>=c){G.cash-=c;G.cap-=c;G.share=Math.min(1,G.share/.9);render()}},ins(v){G.ins[v]=G.ins[v]?0:1;render()},
-  reset(){ask('Iniziare una nuova partita?','La partita attuale verrà cancellata da questo browser.','Nuova partita',()=>{G=null;U.ds=null;GH={};save();render();top0()})},
-  export(){const d=$('#dlg');d.innerHTML=`<div class="stackv"><h3>Salvataggio</h3><p>Si salva da sola qui. Copia il codice per spostarla su un altro dispositivo.</p><textarea id="sv" rows="5" readonly aria-label="Codice di salvataggio"></textarea><div class="row"><button class="bt p" id="cp">Copia</button><button class="bt" id="im">Carica un altro codice</button><button class="bt" id="dn">Chiudi</button></div></div>`;$('#sv').value=JSON.stringify(G);$('#cp').onclick=async()=>{try{await navigator.clipboard.writeText($('#sv').value);$('#cp').textContent='Copiato'}catch(e){$('#sv').select()}};$('#dn').onclick=()=>d.close();$('#im').onclick=()=>ACT.import();if(!d.open)d.showModal()},
-  import(){const d=$('#dlg');d.innerHTML=`<div class="stackv"><h3>Carica un salvataggio</h3><label for="sv">Incolla il codice</label><textarea id="sv" rows="5"></textarea><p id="er" class="bad"></p><div class="row"><button class="bt p" id="ld">Carica</button><button class="bt" id="dn">Annulla</button></div></div>`;$('#ld').onclick=()=>{try{const g=JSON.parse($('#sv').value);if(!okSave(g))throw 0;load(g);d.close()}catch(e){$('#er').textContent='Codice non valido: controlla di averlo copiato per intero.'}};$('#dn').onclick=()=>d.close();if(!d.open)d.showModal()}
+  reset(){save();G=null;U.ds=null;GH={};svUse(0);render();top0();snack('La partita resta salvata: la trovi in «Le tue partite».')},
+  svo(v){const g=svGet(+v);if(!okSave(g))return snack('Questa partita è rovinata e non si apre.');save();svUse(+v);load(g);top0()},
+  svc(v){if(svFull())return;save();if(svCopy(+v)){snack('Copia creata');render()}else snack('Il browser non ha spazio per una copia. Elimina una vecchia partita.')},
+  svx(v){const x=svAll(),e=x.l.find(e=>e.id===+v);if(!e)return;ask('Eliminare '+e.n+'?','La partita di '+dateS(e.t).toLowerCase()+' sparisce da questo browser e non si recupera.','Elimina',()=>{const on=G&&x.c===+v;svDel(+v);if(on){G=null;U.ds=null;GH={}}render()})},
+  nmo(v){U.nm=U.nm===v?'':v;U.ni=null;render()},nmore(){U.ni=null;render()},nla(v){U.nl=v;render()},npick(v){NEW.name=v;render()},mnm(v){cur().name=v;render()},
+  ren(v){const o=G.co.name,n=(v||$('#c-name').value).trim().slice(0,18);if(!n||n===o)return;G.co.name=n;say('Nuovo nome: '+n,`${o} da oggi si chiama ${n}. Il nome cambia su tutti i prodotti.`);U.nm='';snack('Ora ti chiami '+n);render()},
+  photo(v){U.ph={id:v==='all'?'all':+v,bg:'neve',tx:1,...(U.ph||{}),...(v==='all'?{id:'all'}:{id:+v})};phDlg()},phb(v){U.ph.bg=v;phDlg()},pht(v){U.ph.tx=+v;phDlg()},phs(){phGo(0)},phh(){phGo(1)},dlgx(){$('#dlg').close()},
+  export(){const d=$('#dlg');d.innerHTML=`<div class="stackv"><h3>Porta la partita altrove</h3><p>Qui si salva da sola. Per spostarla su un altro dispositivo scarica il file, oppure copia il codice.</p><textarea id="sv" rows="4" readonly aria-label="Codice di salvataggio"></textarea><div class="row"><button class="bt p" id="fl">Scarica il file</button><button class="bt" id="cp">Copia il codice</button><button class="bt" id="im">Carica un'altra</button><button class="bt" id="dn">Chiudi</button></div></div>`;$('#sv').value=JSON.stringify(G);$('#fl').onclick=()=>down(new Blob([$('#sv').value],{type:'application/json'}),`builtski-${phSafe(G.co.name)}-${phSafe(dateS())}.json`);$('#cp').onclick=async()=>{try{await navigator.clipboard.writeText($('#sv').value);$('#cp').textContent='Copiato'}catch(e){$('#sv').select()}};$('#dn').onclick=()=>d.close();$('#im').onclick=()=>ACT.import();if(!d.open)d.showModal()},
+  import(){const d=$('#dlg');d.innerHTML=`<div class="stackv"><h3>Carica una partita</h3><label for="sf">File scaricato dal gioco</label><input type="file" id="sf" accept=".json,application/json,text/plain"><label for="sv">Oppure incolla il codice</label><textarea id="sv" rows="4"></textarea><p id="er" class="bad"></p><div class="row"><button class="bt p" id="ld">Carica</button><button class="bt" id="dn">Annulla</button></div><small class="mut">Si aggiunge alle altre partite: non ne cancella nessuna.</small></div>`;$('#sf').onchange=async e=>{const f=e.target.files[0];if(f)try{$('#sv').value=await f.text();$('#er').textContent=''}catch(x){$('#er').textContent='File non leggibile.'}};$('#ld').onclick=()=>{try{const g=JSON.parse($('#sv').value);if(!okSave(g))throw 0;if(svFull())return;save();svUse(0);load(g);d.close()}catch(e){$('#er').textContent='Partita non valida: controlla che il file o il codice siano completi.'}};$('#dn').onclick=()=>d.close();if(!d.open)d.showModal()}
 };
 /* I salvataggi finiscono in HTML e SVG: accetta solo dati ben formati */
 const hex=c=>/^#[0-9a-f]{6}$/i.test(c), num=x=>Number.isFinite(x);
@@ -824,7 +859,7 @@ const okPlus=g=>g.models.every(m=>['zs','pz','zt','zl','zy'].every(k=>zOk(m[k]))
   &&(!g.cw||(Array.isArray(g.cw)&&g.cw.every(x=>obj(x)&&num(x.y)&&num(x.me)&&(x.b==='me'||!!BRAND[x.b]))))&&(!g.sc||(SCN[g.sc.id]&&num(g.sc.end)&&num(g.sc.done)&&(g.sc.at===undefined||num(g.sc.at))))
   &&(!g.mv||(obj(g.mv)&&placeOk(g.mv.hq,g.mv.pl)&&num(g.mv.left)&&g.mv.left>0&&g.mv.left<=6))&&(!g.rd||num(g.rd))&&(!g.tk||g.tk===1)&&(!g.sb||g.sb===1)&&(!g.si||(num(g.si)&&g.si>0))&&okDeals(g);
 const okSave=g=>!!(g&&(g.v===1||g.v===2)&&g.co&&hex(g.co.color)&&(Object.hasOwn(HQ,g.co.hq)||Object.hasOwn(HQOLD,g.co.hq))&&(!g.co.pl||(SEDI[g.co.hq]||[]).some(z=>z.id===g.co.pl))&&DIFF[g.diff]&&num(g.cash)&&num(g.t)&&okDiy(g)&&Array.isArray(g.models)&&g.models.every(m=>SEG[m.seg]&&num(m.id)&&num(m.price)&&okGfx(m.gfx)&&keys(m.lens).length&&keys(m.lens).every(L=>+L>0)&&PKS[SEG[m.seg].k].every(k=>okPart(g,k,m[k]))&&(m.tail_===undefined||okPart(g,'tail',m.tail_))&&(m.tx===undefined||(num(m.tx)&&m.tx>=5&&m.tx<=20))&&(m.mp===undefined||(num(m.mp)&&Math.abs(m.mp)<=80))&&(SEG[m.seg].k!=='boot'||(m.fl&&m.vol&&num(m.last)&&num(m.flex)&&num(m.lean)))&&(SEG[m.seg].k!=='pole'||num(m.dia)))&&Array.isArray(g.news)&&(!g.cv||(Array.isArray(g.cv.nw)&&Array.isArray(g.cv.log)&&g.cv.log.every(num)&&['ev','out','tn','bw'].every(k=>g.cv[k]&&typeof g.cv[k]==='object')))&&okNew(g)&&okPlus(g)&&clean(g));
-function load(g){G=migrate(g);syncComp();U.ds=null;GH={};U.mid=0;U.tab='sede';if(!U.sr)U.sr=G.co.hq;render()}
+function load(g){G=migrate(g);syncComp();U.ds=null;Object.assign(U,{nm:'',ph:null,no:null,cmp:-1,cme:0});GH={};U.mid=0;U.tab='sede';if(!U.sr)U.sr=G.co.hq;render()}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&ACT[b.dataset.a])return ACT[b.dataset.a](b.dataset.v,b.dataset.k);
   if(e.target.id==='map'&&MP){const r=e.target.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,n=MP.reduce((a,p)=>{const d=Math.hypot(p[0]-x,p[1]-y);return d<a[0]?[d,p[2]]:a},[26,null]);if(n[1]){U.sq=n[1][1];U.pg=1;if(U.sk==='s'){const s=SCHOOL.find(s=>s[2]===n[1][0]);U.sq=s?s[1]:''}$('#q-sq').value=U.sq;$('#spl').innerHTML=spList()}}});
@@ -904,7 +939,7 @@ addEventListener('resize',()=>{if(G&&U.tab==='spon')drawMap()});
 for(const v of ['pointerover','pointerdown'])document.addEventListener(v,e=>{const q=e.target.dataset?.read;if(q)e.target.closest('figure').querySelector('output').textContent=q});
 
 function start(d){
-  let g=d&&d.G;if(!g)try{g=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  const g=d&&d.G||svGet(svAll().c);
   if(d&&d.U)U={...U,...d.U};if(d&&d.NEW)NEW={...NEW,...d.NEW};if(!Object.hasOwn(HQ,NEW.hq))NEW.hq='it';if(!(SEDI[NEW.hq]||[]).some(z=>z.id===NEW.pl))NEW.pl='';
   if(g&&okSave(g)){const t=U.tab,i=U.mid;load(g);if(V[t]&&t!=='sede'){U.tab=t;U.mid=i;render()}}else render()}
 window.claude?.hot?.snapshot?.(()=>({G,U,NEW}));
