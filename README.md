@@ -6,7 +6,7 @@ Apri `index.html`: non serve installare nulla. La partita si salva da sola nel b
 
 ## Che cosa si può fare
 
-- Progettare sci (punta, centro, coda, lunghezze, raggi, anima, ammortizzatori, lamine, soletta, piastra, attacco), scarponi (flex, volumi LV, MV e HV, ganci o BOA, scarpetta, suola) e bastoncini (asta, impugnatura, rotella, punta).
+- Progettare sci (punta, centro, coda, lunghezze, raggi, anima, ammortizzatori, lamine, soletta, piastra anche con pistone, attacco), scarponi (flex, volumi LV, MV e HV, ganci o BOA, scarpetta, suola) e bastoncini (asta, impugnatura, rotella, punta).
 - Disegnare la grafica: motivi, fino a otto colori, scritte, logo da trascinare o solo simbolo vettoriale, segni a mano. Il prodotto resta in vista, in verticale, di fianco ai comandi e segue le misure inserite.
 - Scegliere il marchio tra 52 simboli, le proprie iniziali o un'immagine caricata, e tra 31 caratteri, anche a partita iniziata.
 - Far provare i prodotti a negozi, stazioni, scuole, riviste e tecnici, e ricevere voti da 1 a 10.
