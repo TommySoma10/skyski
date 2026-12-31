@@ -128,7 +128,7 @@ const dragOn=m=>U.step==='gfx'&&['txt','logo','draw'].includes(U.gx)&&canDraw(m)
 function sides(m){
   const k=kind(m),inv=m.gfx.mir==='inv';
   if(k==='boot')return [{vb:'20 -330 460 650',g:`<g class="rot">${bootG(m)}</g>`},...(inv?[{vb:'20 -330 460 650',g:`<g class="rot">${bootG(m,{inv})}</g>`}]:[])];
-  const S=space(m),L=Math.max(boxL(m),S.L+30),h=S.H*2+14,t=m.p_gua==='hand'?170:m.p_sha==='dh'?100:62,vb=k==='ski'?`${-h/2} -10 ${h} ${L+20}`:`-165 -60 ${165+t} ${L+80}`,f=k==='ski'?skiG:poleG;
+  const S=space(m),L=Math.max(boxL(m),S.L+30),h=S.H*2+14,t=poleTop(m),vb=k==='ski'?`${-h/2} -10 ${h} ${L+20}`:`-165 -60 ${165+t} ${L+80}`,f=k==='ski'?skiG:poleG;
   return [{vb,g:`<g class="rot" transform="rotate(90)">${f(m)}</g>`},{vb,g:`<g class="rot" transform="rotate(90)">${f(m,{inv})}</g>`}];
 }
 const sideV=m=>sides(m).map((c,i)=>`<svg class="${dragOn(m)?'draw':''}" data-half="s${i}" viewBox="${c.vb}" role="img" aria-label="${esc(m.name)}${i?', il secondo del paio':''}">${c.g}</svg>`).join('');
@@ -149,9 +149,10 @@ function stats(m){
   <div class="sm">Costo ${eu(c)} al paio, ai negozi ${eu(ws)}<br><b class="${ws>c?'good':'bad'}">Margine ${eu(ws-c)} al paio</b></div>`;
 }
 const rng=(id,l,v,a,b,s,f,at='r')=>`<div><label for="r-${id}">${l}<span class="v" id="o-${id}">${f(v)}</span></label><input type="range" id="r-${id}" data-${at}="${id}" min="${a}" max="${b}" step="${s}" value="${v}"></div>`;
-const mm=v=>v1(v).replace(',0','')+' mm',FM={tip:mm,waist:mm,tail:mm,last:mm,dia:mm,lean:v=>v+'°',side:v=>v1(v)+'°',basea:v=>nf(v,2)+'°',flex:v=>m0()&&kind(m0())==='boot'?v:v+' su 10',price:eu};
+const mm=v=>v1(v).replace(',0','')+' mm',FM={tip:mm,waist:mm,tail:mm,last:mm,dia:mm,lean:v=>v+'°',side:v=>v1(v)+'°',basea:v=>nf(v,2)+'°',tx:v=>v1(v)+'%',mp:v=>v?`${Math.abs(v)} mm ${v>0?'avanti':'indietro'}`:'centrale',flex:v=>m0()&&kind(m0())==='boot'?v:v+' su 10',price:eu};
 const m0=()=>G&&model(U.mid);
-const optG=(k,m)=>`<div class="stackv" style="gap:6px"><h3>${PARTS[k].n}</h3><div class="opts">${keys(PARTS[k].o).filter(i=>!P(k,i).jr||m.seg==='jr').map(i=>{const o=P(k,i),f=k==='tail'?'tail_':k,no=o.t&&!G.tech[o.t],c=o.c*(k==='bind'?.62:SCALE[kind(m)]),ex=[o.din?'DIN '+o.din:'',o.h?o.h+' mm di altezza':'',o.g?(o.g>0&&k[0]!=='b'?'':o.g>0?'+':'−')+nf(Math.abs(o.g))+' g':'',o.c?'+'+nf(c,c<10?1:0)+' €':''].filter(Boolean).join(', ');return `<button class="opt" data-a="part" data-k="${f}" data-v="${i}" aria-pressed="${m[f]===i}" ${no?'disabled':''}><b>${o.n}</b><small>${o.d}</small><i>${no?'Serve la ricerca: '+TECH[o.t].n:ex}</i></button>`}).join('')}</div></div>`;
+const optG=(k,m)=>`<div class="stackv" style="gap:6px"><h3>${PARTS[k].n}</h3><div class="opts">${[...keys(PARTS[k].o).filter(i=>P(k,i).own).reverse(),...stockIds(k)].filter(i=>!P(k,i).jr||m.seg==='jr').map(i=>{const o=P(k,i),f=k==='tail'?'tail_':k,no=o.t&&!G.tech[o.t],c=o.c*(k==='bind'?.62:SCALE[kind(m)]),ex=[o.din?'DIN '+o.din:'',o.h?o.h+' mm di altezza':'',o.g?(o.g>0&&k[0]!=='b'?'':o.g>0?'+':'−')+nf(Math.abs(o.g))+' g':'',o.c?'+'+nf(c,c<10?1:0)+' €':''].filter(Boolean).join(', ');return `<button class="opt" data-a="part" data-k="${f}" data-v="${i}" aria-pressed="${m[f]===i}" ${no?'disabled':''}><b>${o.n}</b><small>${o.d}</small><i>${no?'Serve la ricerca: '+TECH[o.t].n:(o.own?'Tuo':'')+(o.own&&ex?', ':'')+ex}</i></button>`}).join('')}${diyQ().filter(x=>x.k===k).map(x=>`<div class="opt" style="opacity:.7"><b>${x.n}</b><small>In sviluppo, ${diyWait(x)}</small></div>`).join('')}<button class="opt new" data-a="dnew" data-v="${k}"><b>+ Progetta il tuo</b><small>${DNEW[k]}</small></button></div></div>`;
+const monT=n=>n+(n>1?' mesi':' mese'), diyWait=x=>monT(Math.max(1,Math.ceil(x.left/labSpeed())));
 const seg3=(t,k,o,m)=>`<div class="stackv" style="gap:6px"><h3>${t}</h3><div class="chips">${o.map(([v,n])=>`<button class="chip" data-a="part" data-k="${k}" data-v="${v}" aria-pressed="${String(m[k])===String(v)}">${n}</button>`).join('')}</div></div>`;
 function lenTable(m){
   const w=refWeights(m);return tbl(['Lunghezza','Punta / centro / coda','Raggio','Regola il raggio','Vendite previste',''],lensOf(m).map(L=>{const d=dims(m,L),r0=radius(L,m.tip,m.waist,m.tail,m.prof);return `<tr><td><b>${L} cm</b></td><td id="ld-${L}">${v1(d.tip)} / ${v1(d.waist)} / ${v1(d.tail)}</td><td id="lr-${L}"><b>${v1(d.R)} m</b></td><td><input type="range" data-len="${L}" aria-label="Raggio per ${L} cm" min="${Math.max(5,Math.floor(r0*.6))}" max="${Math.min(60,Math.ceil(r0*1.55))}" step="0.1" value="${d.R}">${d.fixed?`<button class="bt" data-a="rauto" data-v="${L}">Torna alla sciancratura base</button>`:''}</td><td>${pc(w[L])}</td><td><button class="bt" data-a="len" data-v="${L}" ${lensOf(m).length<2?'disabled':''}>Togli</button></td></tr>`}));
@@ -171,7 +172,7 @@ function stepBody(m){
   case 'idea':return `<div><label for="m-name">Nome del modello</label><input type="text" id="m-name" maxlength="22" value="${esc(m.name)}"></div><div class="stackv" style="gap:6px"><h3>Categoria</h3><div class="opts">${segList(k).map(q=>`<button class="opt" data-a="mseg" data-v="${q}" aria-pressed="${m.seg===q}"><b>${SEG[q].n}</b><small>${SEG[q].d}</small></button>`).join('')}</div><small class="mut">Cambiando categoria restano grafica e nome.</small></div>
    ${seg3('A chi è rivolto','pub',[['u','Unisex'],['m','Uomo'],['w','Donna']],m)}`;
   case 'geo':return k==='ski'?`<p>Più sciancratura, raggio più corto. Tratteggio: la base della categoria.</p>${rng('tip','Larghezza in punta',m.tip,80,155,1,FM.tip)}${rng('waist','Larghezza al centro',m.waist,60,125,1,FM.waist)}${rng('tail','Larghezza in coda',m.tail,70,145,1,FM.tail)}${rng('flex','Rigidità',m.flex,1,10,1,FM.flex)}
-   ${seg3('Forma della punta','shape',[['round','Arrotondata'],['race','Race'],['taper','Affusolata freeride']],m)}${optG('tail',m)}${optG('prof',m)}`
+   ${seg3('Forma della punta','shape',[['round','Arrotondata'],['race','Race'],['taper','Affusolata freeride']],m.tx?{}:m)}${rng('tx','Punto più largo, dalla punta',+(tipPt(m)*100).toFixed(1),6,18,.5,FM.tx)}<small class="mut">Avanti: più presa. Indietro: più galleggiamento.</small>${optG('tail',m)}${optG('prof',m)}`
    :k==='boot'?`<p>Pianta sul 26.5: stretta è precisa, larga è comoda. Ogni volume in più costa il 45% di stampi.</p>${volUI(m)}${rng('lean','Inclinazione in avanti',m.lean,9,19,1,FM.lean)}<small class="mut">In ${S.n.toLowerCase()} la pianta tipica è ${v1(S.la)} mm. Più inclinazione, più spinta e più fatica.</small>${optG('b_can',m)}`
    :`<p>Più diametro: più rigido e robusto, ma più pesante.</p>${rng('dia','Diametro dell\'asta',m.dia,10,18,.5,FM.dia)}<small class="mut">Diametro tipico della categoria: ${v1(S.di)} mm.</small>${optG('p_mat',m)}${optG('p_sha',m)}`;
   case 'flex':return `<p>Più flex, più spinta per piegarlo. Ogni versione costa 1.500 €.</p>${rng('flex','Versione principale',m.flex,30,150,5,FM.flex)}<h3>Genera altre versioni</h3><div class="chips">${[...new Set([...keys(S.fl).map(Number),...flexOf(m),...(m.seg==='bkd'?[30,70]:[60,80,100,120,140])])].sort((a,b)=>b-a).map(f=>chip('fl',f,f,f in m.fl)).join('')}</div><div class="stackv" style="gap:8px">${flexOf(m).map(f=>bar('Flex '+f+(f===m.flex?', principale':''),flexWeights(m)[f],pc(flexWeights(m)[f]),.6,f===m.flex,60)).join('')}</div><small class="mut">Copri il ${pc(flexCover(m))} dei flex richiesti. Il voto è della versione principale.</small>`;
@@ -182,7 +183,7 @@ function stepBody(m){
   case 'imp':return optG('p_gri',m)+optG('p_str',m)+optG('p_gua',m);
   case 'rot':return optG('p_bas',m)+optG('p_tip',m);
   case 'sol':return ['base','grind','edge'].map(q=>optG(q,m)).join('')+rng('side','Angolo laterale della lamina',m.side,86,90,.1,FM.side)+rng('basea','Angolo sulla soletta',m.basea,.5,1.3,.05,FM.basea)+'<small class="mut">Angolo più chiuso: più presa, filo meno duraturo.</small>';
-  case 'att':return `<p>Altezza sotto lo scarpone: <b>${stack(m)} mm</b> (limite FIS 50).</p>`+optG('plate',m)+optG('bind',m);
+  case 'att':return `<p>Altezza sotto lo scarpone: <b>${stack(m)} mm</b> (limite FIS 50).</p>`+optG('plate',m)+optG('bind',m)+rng('mp','Punto di montaggio',m.mp||0,-30,60,5,FM.mp)+'<small class="mut">Avanti: più agile. Indietro: più stabile e galleggia meglio.</small>';
   case 'gfx':return gfxView(m);
   case 'cost':return costView(m);}
 }
@@ -190,7 +191,7 @@ function stepBody(m){
 const TC=['#111111','#ffffff','#d8232a','#ffcf0a','#0a4fd0','#00a05a','#e2559b','#ff7a1a','#7a3fd1','#19c2d1'];
 /* Posti di partenza delle scritte: con l'ammortizzatore a vista vanno dietro l'attacco, e cambiano con il verso.
    Se le hai già spostate a mano restano dove sono */
-const hasMod=m=>m.damp==='act'||m.damp in MODS;
+const hasMod=m=>asK(m,'damp')==='act'||asK(m,'damp') in MODS;
 const GLAY={std:{bx:29,by:0,bs:100,mx:85,my:0,mz:85},tr:{bx:24,by:0,bs:100,mx:85,my:0,mz:85},m00:{bx:84,by:-25,bs:62,mx:84,my:28,mz:50},m10:{bx:74,by:0,bs:100,mx:88,my:0,mz:70},m01:{bx:80,by:0,bs:70,mx:94,my:0,mz:85},m11:{bx:77,by:0,bs:100,mx:88,my:0,mz:85}};
 const autoG=g=>keys(GLAY).some(q=>keys(GLAY[q]).every(k=>g[k]===GLAY[q][k]));
 function placeG(m){const g=m.gfx;if(kind(m)==='ski')Object.assign(g,GLAY[hasMod(m)?'m'+(rotG(g,'b')?1:0)+(rotG(g,'m')?1:0):rotG(g,'b')?'tr':'std'])}
@@ -438,7 +439,48 @@ function vGare(){
 }
 
 /* Ricerca */
-const vRic=()=>{const sp=(1+Math.max(0,G.staff.eng-1)*.15)*(owned('lab')?1.25:1);return `<main class="w stackv"><h1>Ricerca e sviluppo</h1><p>${G.res?`In corso: <b>${TECH[G.res.id].n}</b>, circa ${Math.max(1,Math.ceil(G.res.left/sp))} mesi alla fine.`:'Il laboratorio è libero.'} Più progettisti, tempi più brevi.</p>${[...keys(KIND),''].map(q=>`<h2>${q?KIND[q].n:'Per tutti i prodotti'}</h2><div class="opts" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))">${keys(TECH).filter(k=>(TECH[k].k||'')===q).map(k=>{const t=TECH[k],d=G.tech[k],on=G.res&&G.res.id===k;return `<div class="opt" ${d?'style="border-color:var(--good)"':''}><b>${t.n}</b><small>${t.d}</small><i>${d?'<span class="good">Completata</span>':on?'In corso':`${eu(t.c)}, ${t.m} mesi`}</i>${d||on?'':`<div>${bt('res','Avvia',k,'p',G.res?'Una ricerca alla volta':t.req&&!G.tech[t.req]?'Prima serve: '+TECH[t.req].n:poor(t.c))}</div>`}</div>`}).join('')}</div>`).join('')}</main>`};
+const vRic=()=>{const sp=labSpeed(),nv=`<main class="w stackv"><h1>Ricerca e sviluppo</h1>${chips('rt',[['tec','Tecnologie'],['mio','I tuoi componenti'+(diyL().length?` (${diyL().length})`:'')]],U.rt)}`;if(U.rt==='mio')return nv+(U.ds?dsView():dsList())+'</main>';return nv+`<p>${G.res?`In corso: <b>${TECH[G.res.id].n}</b>, circa ${Math.max(1,Math.ceil(G.res.left/sp))} mesi alla fine.`:'Il laboratorio è libero.'} Più progettisti, tempi più brevi.</p>${[...keys(KIND),''].map(q=>`<h2>${q?KIND[q].n:'Per tutti i prodotti'}</h2><div class="opts" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))">${keys(TECH).filter(k=>(TECH[k].k||'')===q).map(k=>{const t=TECH[k],d=G.tech[k],on=G.res&&G.res.id===k;return `<div class="opt" ${d?'style="border-color:var(--good)"':''}><b>${t.n}</b><small>${t.d}</small><i>${d?'<span class="good">Completata</span>':on?'In corso':`${eu(t.c)}, ${t.m} mesi`}</i>${d||on?'':`<div>${bt('res','Avvia',k,'p',G.res?'Una ricerca alla volta':t.req&&!G.tech[t.req]?'Prima serve: '+TECH[t.req].n:poor(t.c))}</div>`}</div>`}).join('')}</div>`).join('')}</main>`};
+
+/* ---- Componenti progettati da te ---- */
+const DNEW={build:'Altezza, spessore e materiale del fianchetto',core:'Due legni in percentuale, spessore e fibre',lam:'Titanal sopra e sotto, carbonio e tagli',damp:'Famiglia, lunghezza, durezza e posizione',base:'Peso molecolare, grafite e additivi',grind:'Disegno, profondità e passo',edge:'Larghezza, durezza e tagli',plate:'Montaggio, altezza, fori e pistone',bind:'Tipo, DIN, altezza e corsa elastica',prof:'Rocker in percentuale e ponte in mm',tail:'Altezza e rigidità',b_con:'Struttura, spessori e finestre',b_mat:'Miscela, durezza e carbonio',b_clo:'Ganci o BOA, leve e regolazione',b_lin:'Imbottitura, spessore e riscaldamento',b_sol:'Norma, altezza, gomma e inserti',b_wlk:'Escursione, blocco e comando',b_str:'Larghezza, elasticità e materiale',b_can:'Lati, gradi e blocco',p_mat:'Due materiali e spessore della parete',p_sha:'Curvatura, pieghe e sezione',p_adj:'Bloccaggio, sezioni ed escursione',p_gri:'Materiale, diametro e lunghezza',p_str:'Larghezza, imbottitura e sgancio',p_bas:'Forma, diametro e intercambiabilità',p_tip:'Materiale, lunghezza e attacco',p_gua:'Copertura e materiale'};
+/* Viste utili per ogni tipo: p è il prodotto, i numeri sono le viste tecniche */
+const DVIEW={build:[1],core:[1],lam:[1],damp:['p',0,1],base:[1,2],grind:[2],edge:[1,2],plate:['p',0],bind:['p',0],prof:[0],tail:['p',0],b_con:['p',0],b_str:['p',1],p_mat:[0],p_sha:['p',0],p_bas:['p',1]};
+/* cambiando famiglia o tipo si riparte da misure sensate */
+const DBASE={damp:{fa:Object.fromEntries(keys(DFAM).map(f=>[f,DFAM[f][1]]))},bind:{ti:{alp:'spx12',rot:'pivot',pin:'atk',ibr:'shift'}}};
+/* Il modello su cui si prova: uno dei tuoi oppure un progetto tipo */
+const dsMods=()=>G.models.filter(m=>kind(m)===kindOfPart(U.ds.k)&&m.st!=='ritirato');
+function dsModel(){const l=dsMods(),m=l.find(m=>m.id===U.ds.m)||l[0];if(m)return m;const b=blank({ski:'am',boot:'bam',pole:'ppi'}[kindOfPart(U.ds.k)],'Prova');G.nid--;return b}
+const dsPart=()=>{const o=U.ds.of&&diyL().find(x=>x.id===U.ds.of),a=o?Object.fromEntries(keys(o.adj).map(q=>[q,o.adj[q]*.5])):{};return diyMake(U.ds.k,U.ds.pr,{n:diyName(U.ds.n)||'Il tuo pezzo',adj:a})};
+function dsDraw(){
+  const k=U.ds.k,m=dsModel(),kd=kind(m);return withPart(k,dsPart(),m,x=>(DVIEW[k]||['p']).map(v=>{
+    if(v!=='p')return `<figure><figcaption>${VIEWS[kd](x)[v][0]}</figcaption>${VIEWS[kd](x)[v][1]}</figure>`;
+    if(kd==='boot')return `<figure class="bt1"><svg viewBox="20 -330 460 650" role="img" aria-label="Scarpone di prova">${bootG(x)}</svg></figure>`;
+    const S=space(x),L=S.L;if(kd==='ski'){const h=S.H*2+16;return `<figure><svg viewBox="-10 ${-h/2} ${L+20} ${h}" role="img" aria-label="Sci di prova">${skiG(x)}</svg></figure>`}
+    const t=poleTop(x),vb=['p_gri','p_str','p_gua'].includes(k)?`-70 ${-Math.max(t,90)} 560 ${Math.max(t,90)+165}`:['p_bas','p_tip'].includes(k)?`${L-420} -130 480 260`:`-60 ${-t} ${L+110} ${t+165}`;return `<figure class="pl1"><svg viewBox="${vb}" role="img" aria-label="Bastoncino di prova">${poleG(x)}</svg></figure>`}).join(''));
+}
+function dsCalc(){
+  const {k,of}=U.ds,o=dsPart(),s=P(k,o.as),m=dsModel(),kd=kind(m),A=ATTRS[kd],sg=v=>(v>0?'+':v<0?'−':'')+nf(Math.abs(v),1),c=x=>(x.c||0)*(k==='bind'?.62:SCALE[kd]),g1=k==='bind'||k==='plate',gw=x=>kd==='ski'?skiWeight(x,dims(x,refLen(x))):kd==='boot'?bootWeight(x):poleWeight(x),wO=g1?o.g1:withPart(k,o,m,gw),wS=g1?s.g1||0:withPart(k,s,m,gw),b=of&&diyL().find(x=>x.id===of);
+  const e0=estVote(m),r=withPart(k,o,m,x=>({v:estVote(x),c:unitCost(x).tot+laborC(x)})),c0=unitCost(m).tot+laborC(m),no=diyNo(k,U.ds.pr,b),mo=Math.max(1,Math.ceil(diyMon(k,b)/labSpeed())),own=diyP(m,k),L=A.filter(([q])=>o.m[q]||s.m[q]);
+  return `<div><span class="big" style="font-size:28px">${v1(r.v)}</span> <b>su 10</b> <span class="${r.v-e0>.04?'good':r.v-e0<-.04?'bad':'mut'}">${Math.abs(r.v-e0)<.05?'come ora':sg(r.v-e0)}</span><br><span class="mut sm">Stima su ${esc(m.name)}, oggi con ${P(k,partId(m,k)).n}. Costo al paio ${eu(r.c)} (${r.c-c0>=0?'+':'−'}${nf(Math.abs(r.c-c0),Math.abs(r.c-c0)<10?1:0)} €).</span></div>
+  <table class="cmpd"><thead><tr><th>Effetti</th><th class="n">Tuo</th><th class="n">${s.n}</th></tr></thead><tbody>${L.map(([q,n])=>{const a=o.m[q]||0,z=s.m[q]||0;return `<tr><td>${n}</td><td class="n"><b class="${a-z>.3?'good':a-z<-.3?'bad':''}">${sg(a)||0}</b></td><td class="n">${sg(z)||0}</td></tr>`}).join('')}<tr><td>${g1?'Peso':{ski:'Peso di uno sci',boot:'Peso di uno scarpone',pole:'Peso del paio'}[kd]}</td><td class="n"><b>${nf(wO)} g</b></td><td class="n">${nf(wS)} g</td></tr><tr><td>Costo al paio</td><td class="n"><b>${nf(c(o),1)} €</b></td><td class="n">${nf(c(s),1)} €</td></tr></tbody></table>
+  <p class="sm">Sviluppo: <b>${eu(diyCost(k,b))}</b>, ${monT(mo)}. ${b?'La nuova versione può riuscire meglio o peggio della precedente.':'Il risultato può scostarsi un po\' dal progetto, in meglio o in peggio.'}</p>
+  <div class="row">${bt('dgo',b?'Sviluppa la nuova versione':'Avvia lo sviluppo','','p',no)}${bt('dback',U.ds.back?'Torna all\'Atelier':'Annulla')}</div>${why(no)}`;
+}
+function dsView(){
+  const D=U.ds,T=DIY[D.k],b=D.of&&diyL().find(x=>x.id===D.of),l=dsMods(),own=diyL().filter(x=>x.k===D.k);D.pr=normP(D.k,D.pr);
+  const ctl=T.p.filter(q=>visP(D.k,q,D.pr)).map(q=>{if(q.o){const o=keys(q.o);return o.length>4?`<div><label for="d-${q.k}">${q.l}</label><select id="d-${q.k}" data-ds="${q.k}">${o.map(v=>opt(v,q.o[v],D.pr[q.k])).join('')}</select></div>`:`<div class="stackv" style="gap:4px"><b class="sm">${q.l}</b><div class="chips">${o.map(v=>`<button class="chip" data-a="dset" data-k="${q.k}" data-v="${v}" aria-pressed="${D.pr[q.k]===v}">${q.o[v]}</button>`).join('')}</div></div>`}const [a,z]=limP(q,D.pr);return rng('d_'+q.k,q.l,D.pr[q.k],a,z,q.s,v=>parV(q,v),'dp')}).join('');
+  return `<div class="row" style="justify-content:space-between"><h2>${b?'Nuova versione di '+b.n:'Nuovo: '+PARTS[D.k].n.toLowerCase()}</h2></div>
+  <div class="ds"><section class="stackv">${b?'':`<div class="g2 eq" style="gap:8px 16px"><div><label for="d-name">Nome</label><input type="text" id="d-name" maxlength="24" value="${esc(D.n||'')}" placeholder="${esc(PARTS[D.k].n)}"></div><div><label for="d-from">Parti da</label><select id="d-from"><option value="">Scegli una base</option>${own.map(x=>opt(x.id,x.n+' (tuo)','')).join('')}${keys(T.D).map(i=>opt(i,P(D.k,i).n,'')).join('')}</select></div></div>`}${ctl}</section>
+  <section class="stackv">${l.length>1?`<div><label for="d-mod">Prova su</label><select id="d-mod">${l.map(m=>opt(m.id,m.name,dsModel().id)).join('')}</select></div>`:''}<div class="figs dsf" id="dsf">${dsDraw()}</div></section><aside class="pan stackv" id="dsc">${dsCalc()}</aside></div>`;
+}
+function dsList(){
+  const k=KIND[U.dk]?U.dk:G.models.length?kind(cur()||G.models[0]):'ski',q=diyQ(),l=diyL().slice().reverse();
+  return `<p>Progetta un pezzo tuo: scegli le misure, guarda il disegno, paga lo sviluppo. Poi lo trovi nell'Atelier, e i concorrenti non possono usarlo.</p>
+  ${q.length?`<section class="stackv"><h2>In sviluppo</h2><div class="opts">${q.map(x=>`<div class="opt"><b>${x.n}${x.v>1?', versione '+x.v:''}</b><small>${PARTS[x.k].n}</small><i>Pronto tra ${diyWait(x)}</i></div>`).join('')}</div></section>`:''}
+  ${l.length?`<section class="stackv"><h2>I tuoi componenti</h2><div class="opts" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))">${l.map(x=>{const o=P(x.k,x.id),u=diyUsed(x.id);return `<div class="opt"><b>${x.n}${x.v>1?', versione '+x.v:''}</b><small>${PARTS[x.k].n}. ${o.d}</small><i>${keys(o.m).sort((a,b)=>Math.abs(o.m[b])-Math.abs(o.m[a])).slice(0,4).map(q=>`${ATTRS[kindOfPart(x.k)].find(a=>a[0]===q)[1].toLowerCase()} ${o.m[q]>0?'+':'−'}${nf(Math.abs(o.m[q]),1)}`).join(', ')}</i><div class="row" style="margin-top:4px">${bt('dver','Nuova versione',x.id)}${bt('ddel','Elimina',x.id,'',u.length?'Usato da '+u[0].name:'')}</div></div>`}).join('')}</div></section>`:''}
+  <section class="stackv"><h2>Che cosa progetti?</h2>${kindChips('dk',k)}<div class="opts">${diyKinds(k).map(t=>`<button class="opt" data-a="dnew" data-v="${t}"><b>${PARTS[t].n}</b><small>${DNEW[t]}</small><i>${eu(diyCost(t))}, ${monT(Math.max(1,Math.ceil(diyMon(t)/labSpeed())))}</i></button>`).join('')}</div></section>`;
+}
+const dsLive=()=>{$('#dsf').innerHTML=dsDraw();$('#dsc').innerHTML=dsCalc()};
 
 /* Quote di mercato */
 function vQuote(){
@@ -550,13 +592,13 @@ const uset=(k,v)=>{U[k]=v;render()};
 const ACT={
   ncol(v){NEW.color=v;render()},nlogo(v){NEW.logo=v;render()},nfont(v){NEW.f=v;render()},brand(){U.br=!U.br;render()},colog(v){G.co.logo=v;render()},cofont(v){const o=G.co.f||'bc';G.co.f=v;for(const m of G.models)if(!locked(m)&&m.gfx.f===o)m.gfx.f=v;render()},nfocus(v){NEW.focus=v;render()},ndiff(v){NEW.diff=v;render()},nsc(v){NEW.sc=SCN[v]?v:'';render()},
   begin(){const n=NEW.name.trim()||'Nevaio';newGame({name:n,color:NEW.color,logo:NEW.logo,f:NEW.f,hq:NEW.hq,focus:NEW.focus},NEW.diff,NEW.sc);const f=NEW.focus,m=blank({ski:'pi',boot:'bpi',pole:'ppi'}[f],{ski:'Prima neve',boot:'Prima presa',pole:'Primo ritmo'}[f]);if(f==='ski')Object.assign(m.gfx,{pat:'vette',c1:'#ffffff',c2:NEW.color,c3:'#14181b',txt:'#14181b'});G.models.push(m);Object.assign(U,{zp:0,cme:0,sr2:'',sz2:'',bm:'',cv:'mod',qr:'',qg:'',mid:m.id,tab:'sede',view:0,step:'idea',kd:f,seg:m.seg,cmp:-1,tr:'',tz:'',sr:NEW.hq,sq:'',mz:'ap',ft:'sin'});render();top0()},
-  tab(v){$('#snack').textContent='';U.tab=v;U.view=0;render();top0()},
+  tab(v){$('#snack').textContent='';U.ds=null;U.tab=v;U.view=0;render();top0()},
   next(v){let n=+v;const seen=new Set(G.news);for(const m of G.models)m.regfx=0;
     U.cmp=-1;while(n-->0&&!G.over){step();if(G.news.some(x=>!seen.has(x)&&x.k==='bad'))break}
     G.news.filter(x=>!seen.has(x)).slice(0,4).reverse().forEach(x=>snack(x.h));if(G.over)U.tab='sede';render()},
   kd(v){uset('kd',v)},new(v){const m=blank(v,KIND[SEG[v].k].one.replace(/^./,c=>c.toUpperCase())+' '+(G.models.filter(m=>kind(m)===SEG[v].k).length+1));G.models.push(m);go(m,'idea')},
   newform(){U.view='new';render()},step(v){U.step=v;render();const a=$('.at'),h=$('header'),o=getComputedStyle(h).position==='sticky'?h.offsetHeight:0,y=a?a.getBoundingClientRect().top-o-12:0;if(y<0)scrollBy(0,y)},
-  part(v,k){const m=cur();if(locked(m))return;const au=k==='damp'&&autoG(m.gfx);m[k]=isNaN(v)||v===''?v:+v;if(au)placeG(m);render()},
+  part(v,k){const m=cur();if(locked(m))return;const au=k==='damp'&&autoG(m.gfx);if(k==='shape')delete m.tx;m[k]=isNaN(v)||v===''?v:+v;if(au)placeG(m);render()},
   mseg(v){const m=cur();if(locked(m)||m.seg===v)return;const b=blank(v,m.name);G.nid--;Object.assign(m,b,{id:m.id,gfx:m.gfx,pub:m.pub});render()},
   len(v){const m=cur();if(locked(m))return;if(v in m.lens){if(lensOf(m).length>1)delete m.lens[v]}else m.lens[v]=0;render()},
   fl(v){const m=cur();if(locked(m))return;if(v in m.fl){if(flexOf(m).length>1){delete m.fl[v];if(+v===m.flex)m.flex=flexOf(m)[0]}}else m.fl[v]=1;render()},
@@ -599,6 +641,13 @@ const ACT={
   hire(v){const a=hireA(v);if(a){snack(`${a.n} firma fino al ${+a.end}${canRace(a).length?'':'. Ora serve uno sci omologato per '+FIS[a.ev].n.toLowerCase()}`);render()}},
   arenew(v){const a=renewA(v);if(a){snack(`${a.n} resta fino al ${+a.end}`);render()}},
   fire(v){const a=G.ath.find(a=>a.i===+v);if(!a)return;ask('Interrompere il contratto?',`Paghi una penale di ${eu(a.cost/4)} e ${esc(a.n)} andrà da un altro marchio.`,'Interrompi',()=>{fireA(v);render()})},
+  rt(v){U.rt=v;U.ds=null;render()},dk(v){uset('dk',v)},
+  dnew(v){const at=U.tab==='atelier',m=at?cur():null;U.ds={k:v,pr:{...(m&&parK(m,v)||Object.values(DIY[v].D)[0])},n:'',m:m?m.id:U.mid,back:at?1:0};U.tab='ric';U.rt='mio';render();top0()},
+  dver(v){const x=diyL().find(x=>x.id===v);U.ds={k:x.k,pr:{...x.pr},n:x.n,of:x.id,m:U.mid};render();top0()},
+  dset(v,k){const D=U.ds,b=(DBASE[D.k]||{})[k];D.pr=normP(D.k,b?{...DIY[D.k].D[b[v]],...(D.k==='bind'?{di:D.pr.di,ma:D.pr.ma}:{po:D.pr.po})}:{...D.pr,[k]:v});render()},
+  dback(){const b=U.ds.back;U.ds=null;if(b)U.tab='atelier';render();top0()},
+  dgo(){const D=U.ds,x=diyStart(D.k,D.pr,D.n,D.of);if(!x)return;snack(`${x.n} in sviluppo: pronto tra ${diyWait(x)}`);ACT.dback()},
+  ddel(v){const x=diyL().find(x=>x.id===v);ask('Eliminare '+x.n+'?','Il progetto si perde e lo sviluppo non viene rimborsato.','Elimina',()=>{diyDel(v);render()})},
   res(v){if(!G.res&&buy(TECH[v].n,TECH[v].c,'imm',60)){G.res={id:v,left:TECH[v].m};render()}},
   ck(v){U.cmp=-1;U.cp=1;uset('seg',{ski:'pi',boot:'bpi',pole:'ppi'}[v])},seg(v){U.cmp=-1;U.cp=1;uset('seg',v)},aall(){uset('aa',1)},cmore(){uset('cp',(U.cp||1)+1)},cmp(v){U.cmp=+v;render();$('#cmp').scrollIntoView({block:'center'})},
   tutoff(){G.tut=0;render()},renew(v){const m=model(v);startRenew(m);if(m.rn)snack('Collezione nuova in lavorazione: pronta tra due mesi');render()},
@@ -612,7 +661,7 @@ const ACT={
   ft(v){uset('ft',v)},loan(v){v=+v;if(v<=debtFree()+1){borrow(U.lt,v);render()}},repay(v){const l=G.loans.find(x=>x.id===+v);if(l)repay(v,l.p);render()},fact(){factoring();render()},
   inv(){ask('Cedere il 10% dell\'azienda?',`Un socio versa circa ${eu(value()*.1/.9*.93)}. Vorrà almeno il 20% degli utili come dividendo.`,'Cedi',()=>{invest();render()})},
   bback(){const c=buyback();if(G.cash>=c){G.cash-=c;G.cap-=c;G.share=Math.min(1,G.share/.9);render()}},ins(v){G.ins[v]=G.ins[v]?0:1;render()},
-  reset(){ask('Iniziare una nuova partita?','La partita attuale verrà cancellata da questo browser.','Nuova partita',()=>{G=null;save();render();top0()})},
+  reset(){ask('Iniziare una nuova partita?','La partita attuale verrà cancellata da questo browser.','Nuova partita',()=>{G=null;U.ds=null;save();render();top0()})},
   export(){const d=$('#dlg');d.innerHTML=`<div class="stackv"><h3>Salvataggio</h3><p>Si salva da sola qui. Copia il codice per spostarla su un altro dispositivo.</p><textarea id="sv" rows="5" readonly aria-label="Codice di salvataggio"></textarea><div class="row"><button class="bt p" id="cp">Copia</button><button class="bt" id="im">Carica un altro codice</button><button class="bt" id="dn">Chiudi</button></div></div>`;$('#sv').value=JSON.stringify(G);$('#cp').onclick=async()=>{try{await navigator.clipboard.writeText($('#sv').value);$('#cp').textContent='Copiato'}catch(e){$('#sv').select()}};$('#dn').onclick=()=>d.close();$('#im').onclick=()=>ACT.import();if(!d.open)d.showModal()},
   import(){const d=$('#dlg');d.innerHTML=`<div class="stackv"><h3>Carica un salvataggio</h3><label for="sv">Incolla il codice</label><textarea id="sv" rows="5"></textarea><p id="er" class="bad"></p><div class="row"><button class="bt p" id="ld">Carica</button><button class="bt" id="dn">Annulla</button></div></div>`;$('#ld').onclick=()=>{try{const g=JSON.parse($('#sv').value);if(!okSave(g))throw 0;load(g);d.close()}catch(e){$('#er').textContent='Codice non valido: controlla di averlo copiato per intero.'}};$('#dn').onclick=()=>d.close();if(!d.open)d.showModal()}
 };
@@ -628,8 +677,8 @@ const okPlus=g=>g.models.every(m=>['zs','pz','zt','zl','zy'].every(k=>zOk(m[k]))
   &&(!g.st||(Array.isArray(g.st)&&g.st.every(s=>obj(s)&&STK[s.k]&&REG[s.r]&&(s.k==='sta'?!!RZ[s.z]:s.z==='')&&['id','t','u','rev','mg','u1','p1'].every(k=>num(s[k])))))
   &&(!g.ed||(Array.isArray(g.ed)&&g.ed.every(e=>obj(e)&&KIND[e.k]&&g.models.some(m=>m.id===e.m)&&hex(e.c)&&typeof e.a==='string'&&typeof e.nm==='string'&&['id','n','left','av','p','t','rev'].every(k=>num(e[k]))&&(e.dn===undefined||num(e.dn)))))
   &&(!g.cw||(Array.isArray(g.cw)&&g.cw.every(x=>obj(x)&&num(x.y)&&num(x.me)&&(x.b==='me'||!!BRAND[x.b]))))&&(!g.sc||(SCN[g.sc.id]&&num(g.sc.end)&&num(g.sc.done)&&(g.sc.at===undefined||num(g.sc.at))));
-const okSave=g=>!!(g&&(g.v===1||g.v===2)&&g.co&&hex(g.co.color)&&(HQ[g.co.hq]||HQOLD[g.co.hq])&&DIFF[g.diff]&&num(g.cash)&&num(g.t)&&Array.isArray(g.models)&&g.models.every(m=>SEG[m.seg]&&num(m.id)&&num(m.price)&&okGfx(m.gfx)&&keys(m.lens).length&&keys(m.lens).every(L=>+L>0)&&PKS[SEG[m.seg].k].every(k=>P(k,m[k]))&&(SEG[m.seg].k!=='boot'||(m.fl&&m.vol&&num(m.last)&&num(m.flex)&&num(m.lean)))&&(SEG[m.seg].k!=='pole'||num(m.dia)))&&Array.isArray(g.news)&&(!g.cv||(Array.isArray(g.cv.nw)&&Array.isArray(g.cv.log)&&g.cv.log.every(num)&&['ev','out','tn','bw'].every(k=>g.cv[k]&&typeof g.cv[k]==='object')))&&okNew(g)&&okPlus(g)&&clean(g));
-function load(g){G=migrate(g);syncComp();U.mid=0;U.tab='sede';if(!U.sr)U.sr=G.co.hq;render()}
+const okSave=g=>!!(g&&(g.v===1||g.v===2)&&g.co&&hex(g.co.color)&&(HQ[g.co.hq]||HQOLD[g.co.hq])&&DIFF[g.diff]&&num(g.cash)&&num(g.t)&&okDiy(g)&&Array.isArray(g.models)&&g.models.every(m=>SEG[m.seg]&&num(m.id)&&num(m.price)&&okGfx(m.gfx)&&keys(m.lens).length&&keys(m.lens).every(L=>+L>0)&&PKS[SEG[m.seg].k].every(k=>okPart(g,k,m[k]))&&(m.tail_===undefined||okPart(g,'tail',m.tail_))&&(m.tx===undefined||(num(m.tx)&&m.tx>=5&&m.tx<=20))&&(m.mp===undefined||(num(m.mp)&&Math.abs(m.mp)<=80))&&(SEG[m.seg].k!=='boot'||(m.fl&&m.vol&&num(m.last)&&num(m.flex)&&num(m.lean)))&&(SEG[m.seg].k!=='pole'||num(m.dia)))&&Array.isArray(g.news)&&(!g.cv||(Array.isArray(g.cv.nw)&&Array.isArray(g.cv.log)&&g.cv.log.every(num)&&['ev','out','tn','bw'].every(k=>g.cv[k]&&typeof g.cv[k]==='object')))&&okNew(g)&&okPlus(g)&&clean(g));
+function load(g){G=migrate(g);syncComp();U.ds=null;U.mid=0;U.tab='sede';if(!U.sr)U.sr=G.co.hq;render()}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&ACT[b.dataset.a])return ACT[b.dataset.a](b.dataset.v,b.dataset.k);
   if(e.target.id==='map'&&MP){const r=e.target.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,n=MP.reduce((a,p)=>{const d=Math.hypot(p[0]-x,p[1]-y);return d<a[0]?[d,p[2]]:a},[26,null]);if(n[1]){U.sq=n[1][1];U.pg=1;if(U.sk==='s'){const s=SCHOOL.find(s=>s[2]===n[1][0]);U.sq=s?s[1]:''}$('#q-sq').value=U.sq;$('#spl').innerHTML=spList()}}});
@@ -641,6 +690,8 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
   else if(t.id==='q-cq'){U.cq=t.value;U.cp=1;const x=document.createElement('div');x.innerHTML=vConc();$('#ctab').innerHTML=x.querySelector('#ctab').innerHTML}
   else if(t.id==='m-name'){m.name=t.value||'Senza nome';$('#mname').textContent=m.name;live2(m)}
   else if(d.r){const k=d.r,v=+t.value;if(k==='flex'&&m.fl){if(v!==m.flex)delete m.fl[m.flex];m.fl[v]=1}m[k]=v;if(k==='waist'){for(const q of ['tip','tail'])if(m[q]<m.waist+4){m[q]=m.waist+4;const r=$('#r-'+q);if(r){r.value=m[q];$('#o-'+q).textContent=FM[q](m[q])}}}else if((k==='tip'||k==='tail')&&m[k]<m.waist+4){m[k]=m.waist+4;t.value=m[k]}$('#o-'+k).textContent=FM[k](m[k]);live2(m)}
+  else if(d.dp&&U.ds){const k=d.dp.slice(2),q=DIY[U.ds.k].p.find(q=>q.k===k);U.ds.pr[k]=+t.value;U.ds.pr=normP(U.ds.k,U.ds.pr);$('#o-d_'+k).textContent=parV(q,U.ds.pr[k]);dsLive()}
+  else if(t.id==='d-name'){U.ds.n=t.value}
   else if(d.vol){const old=m.vol[d.vol];m.vol[d.vol]=+t.value;if(volOf(m.last)===d.vol)m.last=+t.value;$('#vo-'+d.vol).textContent=t.value+' mm';live2(m)}
   else if(d.len){m.lens[d.len]=+t.value;const x=dims(m,+d.len);$('#lr-'+d.len).innerHTML='<b>'+v1(x.R)+' m</b>';$('#ld-'+d.len).textContent=`${v1(x.tip)} / ${v1(x.waist)} / ${v1(x.tail)}`;live2(m)}
   else if(d.g){if(/^x\d$/.test(d.g))m.gfx.x[+d.g[1]]=t.value;else m.gfx[d.g]=t.value;live2(m);cvs(m)}
@@ -653,6 +704,8 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
   else if(d.pz){const x=zCur();if(!x||!x.pz)return;x.pz[d.pz]=0;const rest=sum(lensOf(x),L=>+x.pz[L]||0);x.pz[d.pz]=clamp(Math.round(+t.value||0),0,50000-rest);x.plan=rest+x.pz[d.pz];$('#ztot').textContent=nf(x.plan);const e=$('#pl-'+x.id);if(e)e.value=x.plan;$('#cap').innerHTML=capBox()}
   if(!m)save()});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(t.id==='n-hq'){NEW.hq=t.value;render()}else if(t.id==='n-col'){NEW.color=t.value;render()}else if(t.id==='pick'){U.mid=+t.value;render()}
+  else if(d.ds&&U.ds)ACT.dset(t.value,d.ds);else if(d.dp&&U.ds)render();else if(t.id==='d-mod'){U.ds.m=+t.value;render()}
+  else if(t.id==='d-from'){const x=diyL().find(x=>x.id===t.value);if(t.value){U.ds.pr={...(x?x.pr:DIY[U.ds.k].D[t.value])};render()}}
   else if(t.id==='lim'){G.lim=t.checked?1:0;save()}else if(t.id==='ct'){G.ct=t.checked?1:0;save()}else if(t.id==='hedge'){G.hedge=t.checked?1:0;render()}else if(d.auto){G.sp[+d.auto].auto=t.checked?1:0;save()}
   else if(d.gc){cur().gfx[d.gc]=t.checked?1:0;render()}else if(d.gs){cur().gfx[d.gs]=t.value;render()}
   else if(t.id==='g-file'&&t.files[0])upload(t.files[0]);
