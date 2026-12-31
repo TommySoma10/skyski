@@ -12,7 +12,7 @@ Apri `index.html`: non serve installare nulla. La partita si salva da sola nel b
 - Scegliere il marchio tra 52 simboli, le proprie iniziali o un'immagine caricata, e tra 31 caratteri, anche a partita iniziata.
 - Far provare i prodotti a negozi, stazioni, scuole, riviste e tecnici, e ricevere voti da 1 a 10.
 - Vendere in 52 paesi, con la fabbrica in una qualsiasi delle 52 nazioni e 124 zone tra cui scegliere (salari, qualità e specialità diverse), trasferibile anche a partita iniziata, con IVA, dazi e cambi. Ogni canale pubblicitario può parlare di tutto il marchio o solo di sci, scarponi o bastoncini.
-- Sponsorizzare comprensori e scuole di sci reali, fare ricerca e acquisire aziende.
+- Sponsorizzare comprensori e scuole di sci reali, fare ricerca (o partire con tutte le tecnologie pronte) e acquisire aziende.
 - Gestire conto economico, stato patrimoniale, cassa prevista, prestiti, soci e assicurazioni.
 - Seguire un mercato che cambia: ogni anno i marchi rinnovano le gamme, in meglio o in peggio, lanciano e ritirano modelli, e cambiano i gusti.
 - Confrontare voto e prezzo dei rivali anno per anno e leggere le quote di mercato per paese e categoria.
@@ -23,6 +23,8 @@ Apri `index.html`: non serve installare nulla. La partita si salva da sola nel b
 - Lanciare edizioni limitate numerate, anche firmate da un atleta, e aprire negozi propri in città, in stazione o outlet.
 - Giocare liberi o con uno di cinque scenari a scadenza, dall'azienda in crisi alla Coppa dei costruttori.
 - Rinnovare ogni anno i propri modelli tenendo nome e storia, con esito incerto.
+- Giocare in sandbox: soldi illimitati, ricerche pronte e nessun fallimento, dall'inizio o a partita avviata.
+- Scegliere con quanti soldi iniziare e aggiungerne quando vuoi.
 - Trattare le acquisizioni: offerte, controfferte, rate, promesse, perizia, esclusiva e gruppi rivali. Quando vendi, più compratori rilanciano.
 - Gestire i marchi acquisiti: prezzi, sviluppo, modelli da rinnovare, ritirare o creare.
 - Imparare con una prima stagione guidata, che si può chiudere quando si vuole.

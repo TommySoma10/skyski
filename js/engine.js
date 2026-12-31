@@ -224,10 +224,21 @@ const effPrice=(p,s)=>p+(s.bind==='flat'?170:0);
 const segAvgPrice=seg=>{const k=G?G.t:-1;if(APC.k!==k||APC.g!==G)APC={k,g:G};return APC[seg]||(APC[seg]=sum(CPS[seg],c=>effPrice(cPrice(c),c.s))/CPS[seg].length)};
 
 /* Nuova partita */
-function newGame(co,diff,sc){
+/* Tutte le ricerche pronte, gratis: a inizio partita o quando il giocatore lo chiede. tk esclude il traguardo delle sei ricerche */
+const techLeft=()=>keys(TECH).filter(k=>!G.tech[k]);
+function allTech(){if(!G.tech.bio)G.rep=clamp(G.rep+8,0,100);for(const k in TECH)G.tech[k]=1;G.res=null;G.tk=1}
+/* Sandbox: la cassa si riempie da sola con capitale versato, così il bilancio quadra. si è il totale versato, escluso dal valore dell'azienda */
+const SBC=1e9, topUp=()=>{if(!G.sb||G.cash>=SBC/2)return;const a=SBC-G.cash;G.cash+=a;G.cap+=a;G.si=(G.si||0)+a};
+/* Soldi scelti dal giocatore: quelli aggiunti a partita avviata sono capitale versato e chiudono lo scenario */
+const CMIN=1e4, CMAX=1e9;
+function addCash(a){a=Math.round(clamp(a,CMIN,CMAX));G.cash+=a;G.cap+=a;G.si=(G.si||0)+a;delete G.sc;if(G.cash>0){G.over=0;G.debt=0}return a}
+function sandbox(){G.sb=1;allTech();delete G.sc;G.over=0;G.debt=0;topUp()}
+const goalsL=()=>keys(GOALS).filter(k=>k!=='tech'||!G.tk||G.goals.tech);
+function newGame(co,diff,sc,tk,sb,cash){
+  if(sb){diff='marchio';sc='';tk=1}
   if(sc&&SCN[sc])diff=SCN[sc].diff;
   const D=DIFF[diff],h=co.hq;
-  G={v:2,mf:{},mh:{ski:0,boot:0,pole:0},cv:CV0(),hs:{},qs:[],ct:0,tut:1,co,diff,t:0,cash:D.cash,cap:0,re:0,loans:[],pay:[],assets:[],taxp:0,loss:0,share:1,div:0,rep:50,supp:'eu',matk:1,wh:.6,pt:1,dt:1,hedge:0,ins:{},fx:{},aware:{},dealers:{},open:{[h]:1},models:[],nid:1,mach:{},staff:{op:D.op,eng:D.eng,sales:D.sales,mkt:D.mkt},
+  G={v:2,mf:{},mh:{ski:0,boot:0,pole:0},cv:CV0(),hs:{},qs:[],ct:0,tut:1,co,diff,t:0,cash:cash&&!sc&&!sb?Math.round(clamp(cash,CMIN,CMAX)):D.cash,cap:0,re:0,loans:[],pay:[],assets:[],taxp:0,loss:0,share:1,div:0,rep:50,supp:'eu',matk:1,wh:.6,pt:1,dt:1,hedge:0,ins:{},fx:{},aware:{},dealers:{},open:{[h]:1},models:[],nid:1,mach:{},staff:{op:D.op,eng:D.eng,sales:D.sales,mkt:D.mkt},
     mk:{},tech:{},res:null,ath:[],pool:[],orders:[],recv:[],hist:[],news:[],comp:{},st:[],ed:[],snow:{n:1,s:1},offers:[],deals:[],goals:{},last:null,cup:{b:{},races:[]},rm:{},year:{rev:0,cost:0,units:0},years:[],over:0,debt:0,te:[],tr:[],sp:[],firms:{},own:{},ng:[],nx:{},nb:{},bp:{},pend:{}};
   for(const r in REG){G.aware[r]=0;G.dealers[r]=0}for(const k in MKT)G.mk[k]=0;for(const k in MACH)G.mach[k]=diff==='marchio'?D.m[k]:0;
   if(diff!=='marchio'){const f=co.focus||'ski';if(f==='ski')for(const k in D.m)G.mach[k]=D.m[k];else for(const k in MACH)if(MACH[k].k===f)G.mach[k]=1}
@@ -235,7 +246,8 @@ function newGame(co,diff,sc){
   {const v=HQ[h].v;if(v&&diff!=='marchio'){G.open[v]=1;G.aware[v]=D.aw*.7;G.dealers[v]=Math.min(Math.round(D.dl*.8),Math.round(REG[v].max*.25))}}
   if(diff==='marchio')for(const r of ['at','de','it','ch'])if(!G.open[r]){G.open[r]=1;G.aware[r]=D.aw*.6;G.dealers[r]=60}
   for(const k in G.mach)if(G.mach[k])G.assets.push({n:MACH[k].n,k,c:G.mach[k]*MACH[k].c*.6,left:96,tot:96,t:'mat'});
-  syncComp();G.cap=equity();
+  if(tk)allTech();
+  syncComp();G.cap=equity();if(sb)sandbox();
   if(sc&&SCN[sc]){G.sc={id:sc,end:SCN[sc].end,done:0};if(sc==='crisi'){setCrisis();return G}}
   say('Benvenuto nel mercato','A marzo i negozi firmano i preordini per l\'inverno. Hai due mesi per disegnare un prodotto e costruire il prototipo.','good');
   return G;
@@ -335,7 +347,7 @@ const debtMax=()=>Math.max(0,Math.round((DIFF[G.diff].cash*.5+Math.max(0,equity(
 const fido=()=>Math.round((DIFF[G.diff].cash*.12+revOf(12)*.07)/1e3)*1e3;
 function borrow(k,a,name,rate){const L=LOAN[k]||{m:48},r=rate||loanRate(k),i=r/12,inst=L.bullet?a*i:a*i/(1-Math.pow(1+i,-L.m));G.loans.push({id:G.nid++,n:name||L.n,p:a,r,left:L.m,inst,b:L.bullet?1:0});if(!name)G.cash+=a}
 function repay(id,a){const l=G.loans.find(x=>x.id===+id);if(!l)return;a=Math.min(a,l.p,Math.max(0,G.cash));const k=l.p?(l.p-a)/l.p:0;G.cash-=a;l.p-=a;l.inst*=k;if(l.p<1)G.loans=G.loans.filter(x=>x!==l)}
-const value=()=>Math.max(0,equity())+revOf(12)*.55*(G.rep/60)+Math.max(0,ebitda())*2;
+const value=()=>Math.max(0,equity()-(G.si||0))+revOf(12)*.55*(G.rep/60)+Math.max(0,ebitda())*2;
 function invest(){const v=value()*.1/.9*.93;G.cash+=v;G.cap+=v;G.share*=.9;if(!G.div)G.div=.2;return v}
 const buyback=()=>value()*.1*1.08;
 function factoring(){const a=recvTot();G.recv=[];G.cash+=a*.968;G.pend['Sconto fatture']=(G.pend['Sconto fatture']||0)+a*.032;return a*.968}
@@ -439,7 +451,7 @@ function step(){
   B.tot=sum(Object.values(B.cost),x=>x);G.year.rev+=B.rev;G.year.cost+=B.tot;G.re+=B.rev-B.tot;
   if(mi===3)closeYear();
   B.cash=G.cash;B.eq=equity();G.hist.push(B);if(G.hist.length>60)G.hist.shift();G.last=B;
-  const lim=fido();if(G.cash<-lim){G.debt++;if(G.debt>=5){G.over=1;say('Fallimento','Cinque mesi oltre il fido: la banca chiude i conti.','bad')}else say('La banca è preoccupata',`Conto oltre il fido da ${G.debt} ${G.debt>1?'mesi':'mese'}. Al quinto si chiude.`,'bad')}else G.debt=0;
+  topUp();const lim=fido();if(G.cash<-lim){G.debt++;if(G.debt>=5){G.over=1;say('Fallimento','Cinque mesi oltre il fido: la banca chiude i conti.','bad')}else say('La banca è preoccupata',`Conto oltre il fido da ${G.debt} ${G.debt>1?'mesi':'mese'}. Al quinto si chiude.`,'bad')}else G.debt=0;
   moving();G.t++;goals();
 }
 /* ---- Trasloco della fabbrica: si paga subito, la produzione interna si ferma e poi serve un rodaggio ---- */
@@ -801,7 +813,7 @@ function setCrisis(){
     const l=lensOf(m),w={};l.forEach((L,i)=>w[L]=i===0||i===l.length-1?5:i===1||i===l.length-2?2:.4);m.zs=alloc(q,w);G.models.push(m)});
   G.cap=equity();G.news=[];say('Una fabbrica da salvare','Debiti alti, prodotti vecchi e un magazzino pieno di misure che nessuno cerca. La banca aspetta un piano.','bad');
 }
-function goals(){scCheck();for(const k in GOALS)if(!G.goals[k]&&GOALS[k][1]()){G.goals[k]=G.t||1;say('Traguardo: '+GOALS[k][0],'Un passo avanti per il marchio.','good')}}
+function goals(){scCheck();for(const k of goalsL())if(!G.goals[k]&&GOALS[k][1]()){G.goals[k]=G.t||1;say('Traguardo: '+GOALS[k][0],'Un passo avanti per il marchio.','good')}}
 
 /* Salvataggi della prima versione: solo sci, nove macro-mercati, conti per cassa */
 /* Aggiunte recenti: chi ha già una linea riceve anche i reparti nuovi, così la fabbrica non si ferma */

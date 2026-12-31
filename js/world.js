@@ -114,9 +114,9 @@ for(const k in SEDI)SEDI[k]=SEDI[k].map(([id,n,wage,q,d,b={}])=>({id,n,wage,q,d,
 const siteOf=c=>(SEDI[c.hq]||[]).find(z=>z.id===c.pl)||HQ[c.hq];
 const HQOLD={dolo:'it',sali:'at',savo:'fr',luce:'ch',carn:'si'};
 const DIFF = {
- garage:{n:'Garage',cash:450e3,m:{cnc:1,press:1,fin:1,pri:1},op:4,eng:1,sales:1,mkt:0,aw:.02,dl:10,d:'450.000 € e una pressa sola.'},
- atelier:{n:'Atelier',cash:1600e3,m:{cnc:1,press:2,fin:1,pri:1},op:7,eng:2,sales:2,mkt:0,aw:.045,dl:35,d:'1,6 milioni e una piccola squadra.'},
- marchio:{n:'Marchio affermato',cash:6000e3,m:{cnc:3,press:6,fin:3,pri:2,inj:1,lin:1,rif:1,ass:1,tub:1,gra:1,gri:1,pol:1},op:26,eng:4,sales:5,mkt:2,aw:.12,dl:120,d:'6 milioni, linee per sci, scarponi e bastoncini, spese alte.'}
+ garage:{n:'Garage',cash:450e3,m:{cnc:1,press:1,fin:1,pri:1},op:4,eng:1,sales:1,mkt:0,aw:.02,dl:10,d:'Una pressa sola e quattro operai.'},
+ atelier:{n:'Atelier',cash:1600e3,m:{cnc:1,press:2,fin:1,pri:1},op:7,eng:2,sales:2,mkt:0,aw:.045,dl:35,d:'Due presse e una piccola squadra.'},
+ marchio:{n:'Marchio affermato',cash:6000e3,m:{cnc:3,press:6,fin:3,pri:2,inj:1,lin:1,rif:1,ass:1,tub:1,gra:1,gri:1,pol:1},op:26,eng:4,sales:5,mkt:2,aw:.12,dl:120,d:'Linee per sci, scarponi e bastoncini, spese alte.'}
 };
 const MACH = {
  cnc:{k:'ski',n:'Fresa CNC per anime',cap:420,c:95e3,u:500,d:'Sagoma le anime in legno.'},
