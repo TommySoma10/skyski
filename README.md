@@ -11,7 +11,7 @@ Apri `index.html`: non serve installare nulla. La partita si salva da sola nel b
 - Disegnare la grafica partendo da 16 look pronti o copiando quella di un altro prodotto: motivi, fino a otto colori, scritte, logo e fino a tre bandiere nazionali da trascinare e ridimensionare sul prodotto, segni a mano, con Annulla e Ripeti. Il prodotto resta in vista, in verticale, di fianco ai comandi e segue le misure inserite.
 - Scegliere il marchio tra 52 simboli, le proprie iniziali o un'immagine caricata, e tra 31 caratteri, anche a partita iniziata.
 - Far provare i prodotti a negozi, stazioni, scuole, riviste e tecnici, e ricevere voti da 1 a 10.
-- Vendere in 52 paesi, con la fabbrica in una qualsiasi delle 52 nazioni e 124 zone tra cui scegliere (salari, qualità e specialità diverse), con IVA, dazi e cambi. Ogni canale pubblicitario può parlare di tutto il marchio o solo di sci, scarponi o bastoncini.
+- Vendere in 52 paesi, con la fabbrica in una qualsiasi delle 52 nazioni e 124 zone tra cui scegliere (salari, qualità e specialità diverse), trasferibile anche a partita iniziata, con IVA, dazi e cambi. Ogni canale pubblicitario può parlare di tutto il marchio o solo di sci, scarponi o bastoncini.
 - Sponsorizzare comprensori e scuole di sci reali, fare ricerca e acquisire aziende.
 - Gestire conto economico, stato patrimoniale, cassa prevista, prestiti, soci e assicurazioni.
 - Seguire un mercato che cambia: ogni anno i marchi rinnovano le gamme, in meglio o in peggio, lanciano e ritirano modelli, e cambiano i gusti.
