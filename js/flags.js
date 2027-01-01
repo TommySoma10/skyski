@@ -91,11 +91,11 @@ function flagG(k,sh,b,id){
 }
 /* Fino a tre bandiere per prodotto. h, i e j sono le iniziali delle loro proprietà: k nazione, x y posizione, z grandezza, r verso, s forma, b bordo */
 const FSL=['h','i','j'], hasF=(g,q)=>Object.hasOwn(FLAG,g[q+'k']||'');
-const FPOS={ski:{h:[76,0],i:[20,0],j:[95,0]},boot:{h:[62,8],i:[21,66],j:[70,-44]},pole:{h:[55,0],i:[86,0],j:[30,0]}};
-const flagNew=(g,q,k,kd)=>{const [x,y]=FPOS[kd][q];Object.assign(g,{[q+'k']:k,[q+'x']:x,[q+'y']:y,[q+'z']:100,[q+'r']:kd==='boot'?0:-90,[q+'s']:'ret',[q+'b']:'#ffffff'})};
+const FPOS={ski:{h:[76,0],i:[20,0],j:[95,0]},boot:{h:[62,8],i:[21,66],j:[70,-44]},pole:{h:[55,0],i:[86,0],j:[30,0]},helm:{h:[84,-14],i:[20,-10],j:[50,-60]},gogg:{h:[12,0],i:[88,0],j:[6,0]}};
+const flagNew=(g,q,k,kd)=>{const [x,y]=FPOS[kd][q];Object.assign(g,{[q+'k']:k,[q+'x']:x,[q+'y']:y,[q+'z']:100,[q+'r']:isL(kd)?-90:0,[q+'s']:'ret',[q+'b']:'#ffffff'})};
 /* La fascia copre tutta la larghezza del prodotto; di traverso o per il lungo, la grandezza cambia solo l'altra misura */
 function flagsG(g,S,id){return FSL.map(q=>{if(!hasF(g,q))return '';
   const k=g[q+'k'],z=S.lz*g[q+'z']/100,b=g[q+'b']||'',w=FLAG[k][1],X=(g[q+'x']/100*S.L).toFixed(1);
-  if(g[q+'s']==='fas'&&S.k!=='boot'){const up=Math.abs(Math.sin(g[q+'r']*Math.PI/180))>.7,t=2.5*z,l=(up?60:w)*z/2;
+  if(g[q+'s']==='fas'&&isL(S.k)){const up=Math.abs(Math.sin(g[q+'r']*Math.PI/180))>.7,t=2.5*z,l=(up?60:w)*z/2;
     return `<g data-el="${q}" transform="translate(${X} 0)"><g transform="${up?`rotate(-90) scale(${(2*S.H/w).toFixed(3)} ${z.toFixed(3)})`:`scale(${z.toFixed(3)} ${(2*S.H/60).toFixed(3)})`}">${flagG(k,'ret','',id+q)}</g>${b?[-l-t,l].map(x=>`<rect x="${x.toFixed(1)}" y="${-S.H}" width="${t.toFixed(1)}" height="${2*S.H}" fill="${b}"/>`).join(''):''}</g>`}
   return `<g data-el="${q}" transform="translate(${X} ${(g[q+'y']/100*S.H).toFixed(1)}) rotate(${g[q+'r']}) scale(${z.toFixed(3)})">${flagG(k,g[q+'s']==='fas'?'ret':g[q+'s'],b,id+q)}</g>`}).join('')}

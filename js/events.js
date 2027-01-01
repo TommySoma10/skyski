@@ -36,14 +36,14 @@ sciop:{w:()=>plants().some(f=>facOn(f)&&f.op>=6)?1.2:0,mk:()=>({f:plants().filte
 dazi:{w:()=>dutyL().length?1.1:0,mk:()=>({r:dutyL()[Math.floor(Math.random()*Math.min(3,dutyL().length))],x:Math.round(rnd(7,15))/100}),ok:e=>!!G.open[e.r],def:0,
  t:e=>`${REG[e.r].n}: nuovi dazi del ${Math.round(e.x*100)}%`,d:e=>'Colpiscono chi produce fuori dalla sua area doganale, per 18 mesi. Una fabbrica lì li eviterebbe.',
  o:e=>{const c=r500(2e4+revOf(12)*.004);return [
-  ['Pagali tu',`Su ogni paio venduto lì guadagni il ${Math.round(e.x*100)}% in meno.`,0,()=>{effOn('duty',18,{r:e.r,x:e.x});return 'I prezzi non cambiano, il margine sì.'}],
+  ['Pagali tu',`Su ogni vendita lì guadagni il ${Math.round(e.x*100)}% in meno.`,0,()=>{effOn('duty',18,{r:e.r,x:e.x});return 'I prezzi non cambiano, il margine sì.'}],
   ['Alza i prezzi in quel paese',`Il margine resta, ma lì vendi circa il ${Math.round(e.x*220)}% in meno.`,0,()=>{effOn('dem',18,{r:e.r,x:1-2.2*e.x});return 'I clienti pagano il dazio e qualcuno rinuncia.'}],
   ['Fai ricorso con gli altri marchi','Quattro volte su dieci il dazio salta. Se va male lo paghi tu.',c,()=>{spend('Spese legali',c);if(luck(.4))return 'Ricorso accolto: niente dazio per nessuno.';effOn('duty',18,{r:e.r,x:e.x});return 'Ricorso respinto: il dazio resta.'}]]}},
 neve:{w:()=>[11,0,1].includes(mIdx())&&G.snow.n<1.03&&sum(live(),m=>m.stock)>60?4:0,mk:()=>{G.snow.n*=.86;return {}},def:2,
  t:()=>'Le piste sono verdi',d:()=>'Un inverno quasi senza neve: i negozi riordinano meno.',
  o:()=>[
-  ['Sconta del 15% per due mesi','Vendi circa il 45% in più, ma incassi meno su ogni paio.',0,()=>{effOn('promo',2,{x:.85});effOn('dem',2,{x:1.45,sh:1});return 'Saldi partiti in tutti i paesi.'}],
-  ['Vendi un quinto del magazzino in blocco','Incassi subito, a meno di metà prezzo. Reputazione −1.',0,()=>{const q=sellOff(.2,.36);addRep(-1);return `${itN(q.u)} paia agli outlet per ${itE(q.a)}.`}],
+  ['Sconta del 15% per due mesi','Vendi circa il 45% in più, ma incassi meno su ogni vendita.',0,()=>{effOn('promo',2,{x:.85});effOn('dem',2,{x:1.45,sh:1});return 'Saldi partiti in tutti i paesi.'}],
+  ['Vendi un quinto del magazzino in blocco','Incassi subito, a meno di metà prezzo. Reputazione −1.',0,()=>{const q=sellOff(.2,.36);addRep(-1);return `${itN(q.u)} pezzi agli outlet per ${itE(q.a)}.`}],
   ['Aspetta la neve','Una volta su tre arriva davvero.',0,()=>{if(luck(.34)){G.snow.n=clamp(G.snow.n/.86*1.02,.6,1.2);return 'Nevica: i negozi tornano a ordinare.'}return 'La neve non arriva e il magazzino resta pieno.'}]]},
 atleta:{w:()=>G.ath.some(a=>!a.exp)?1.2:0,mk:(q={})=>{const a=wpick(G.ath.filter(a=>!a.exp),a=>a.sk-40),b=q.b||rivalB('',1);return b?{a:a.i,b,c:Math.round(a.cost*rnd(1.25,1.45)/1000)*1000}:null},ok:e=>!!athBy(e.a),def:2,
  t:e=>`${BRAND[e.b].n} vuole ${athBy(e.a).n}`,d:e=>`Offre ${itE(e.c)} all'anno. Con te ne prende ${itE(athBy(e.a).cost)}.`,
@@ -77,10 +77,10 @@ guasto:{w:()=>gstL().length?1.1:0,mk:()=>{const [f,k]=pick(gstL());return {f:f.i
   ['Riparazione economica','Quasi metà delle volte cede di nuovo e la fabbrica si ferma un mese.',b,()=>{spend('Manutenzione',b);if(luck(.45)){effOn('stop',1,{f:e.f});return 'Si rompe di nuovo: un mese di fermo.'}return 'Tiene, per ora.'}],
   ['Comprane uno nuovo','Qualità +2 in questa fabbrica per un anno.',n,()=>{const l=G.assets.filter(x=>x.k===e.m),t=machN(e.m),v=sum(l,netA)/t;for(const x of l)x.c*=(t-1)/t;G.assets=G.assets.filter(x=>x.c>0);if(v)G.pend.Minusvalenze=(G.pend.Minusvalenze||0)+v;spend(MACH[e.m].n,n,'mat',96,e.m);effOn('qual',12,{x:2,f:e.f});return 'Macchinario nuovo in funzione.'}]]}},
 catena:{w:()=>live().some(m=>m.plan>0)&&mIdx()>=2&&mIdx()<=7?1:0,mk:()=>{const m=pick(live().filter(m=>m.plan>0)),r=pick(openBy().slice(0,5)),n=Math.round(clamp(m.plan*rnd(1.2,3),40,4000)/10)*10;return {m:m.id,r,n,p:Math.round(exVat(m.price,r)*rnd(.44,.5))}},ok:e=>model(e.m)&&model(e.m).st==='vendita',def:2,
- t:e=>`Una catena di discount vuole ${itN(e.n)} paia`,d:e=>`${model(e.m).name}, da vendere ${inR(e.r)}, a ${itE(e.p)} il paio. Consegna entro novembre.`,
+ t:e=>`Una catena di discount vuole ${itN(e.n)} ${unK(model(e.m))}`,d:e=>`${model(e.m).name}, da vendere ${inR(e.r)}, a ${itE(e.p)} al ${KIND[kind(model(e.m))].u1}. Consegna entro novembre.`,
  o:e=>{const go=(p,w)=>{G.deals.push({id:G.nid++,seg:model(e.m).seg,r:e.r,n:e.n,p,dur:0,exp:G.t+2,due:Math.floor(G.t/12)*12+10,who:w,m:e.m})};return [
   ['Accetta con il tuo marchio','I negozianti di fiducia si offendono: reputazione −3 e 5% di negozi in meno in quel paese.',0,()=>{go(e.p,'Catena di discount');addRep(-3);G.dealers[e.r]*=.95;return 'Ordine firmato: parte quando il magazzino basta.'}],
-  ['Accetta, ma senza marchio',`Ti pagano ${itE(e.p*.86)} al paio. Nessuno saprà che li fai tu.`,0,()=>{go(Math.round(e.p*.86),'Catena di discount, senza marchio');return 'Ordine firmato, etichetta anonima.'}],
+  ['Accetta, ma senza marchio',`Ti pagano ${itE(e.p*.86)} al ${KIND[kind(model(e.m))].u1}. Nessuno saprà che li fai tu.`,0,()=>{go(Math.round(e.p*.86),'Catena di discount, senza marchio');return 'Ordine firmato, etichetta anonima.'}],
   ['Rifiuta','Reputazione +1 tra i negozianti.',0,()=>{addRep(1);return 'I negozianti apprezzano.'}]]}},
 cert:{w:()=>keys(G.open).some(r=>REG[r].bloc==='eu')&&G.t>10?.7:0,mk:()=>({}),def:1,
  t:()=>'Nuove regole europee sui materiali',d:()=>'Colle, vernici e plastiche vanno certificate.',
@@ -166,7 +166,7 @@ const NOEV=[
  ()=>{const l=openBy().filter(r=>!south(r)).slice(0,8);if(![9,10,11].includes(mIdx())||!l.length||!live().length)return 0;const r=pick(l);effOn('dem',2,{r,x:1.3,sh:1});say(`Neve in anticipo ${inR(r)}`,'Per due mesi lì si vende il 30% in più.','good')},
  ()=>{const l=openBy().filter(r=>!south(r)).slice(0,8);if(![0,1,2].includes(mIdx())||!l.length||!live().length)return 0;const r=pick(l);effOn('dem',1,{r,x:.65,sh:1});say(`Bufere ${inR(r)}: impianti chiusi`,'Per un mese lì si vende un terzo in meno.','bad')},
  ()=>{const l=[...new Set(keys(G.open).map(r=>REG[r].cur))].filter(c=>c!=='EUR');if(!l.length)return 0;const c=pick(l),up=luck(.5);G.fx[c]=clamp((G.fx[c]||1)*(up?1.08:.92),.7,1.35);say(`${up?'Si rafforza':'Crolla'} la valuta ${c}`,`I ricavi in quei paesi valgono l'8% in ${up?'più':'meno'}.${G.hedge?' La copertura ne assorbe gran parte.':''}`,up?'good':'bad')},
- ()=>{const m=live().filter(m=>m.stock>60)[0];if(!m)return 0;const n=Math.min(40,Math.ceil(m.stock*.02)),v=n*m.av;takeAny(m,n);m.stock-=n;zfix(m);G.pend['Svalutazione magazzino']=(G.pend['Svalutazione magazzino']||0)+v;say('Furto in magazzino',`Spariscono ${n} paia di ${m.name}.`,'bad')},
+ ()=>{const m=live().filter(m=>m.stock>60)[0];if(!m)return 0;const n=Math.min(40,Math.ceil(m.stock*.02)),v=n*m.av;takeAny(m,n);m.stock-=n;zfix(m);G.pend['Svalutazione magazzino']=(G.pend['Svalutazione magazzino']||0)+v;say('Furto in magazzino',`Spariscono ${n} ${unK(m)} di ${m.name}.`,'bad')},
  ()=>{const m=live().filter(m=>(m.gfx.x||[]).length||(m.gfx.st||[]).length||m.gfx.pat!=='tinta')[0];if(!m)return 0;addRep(2);m.nov=Math.min(1,m.nov+.06);say(`${m.name} premiato per la grafica`,'Una fiera di design lo mette in vetrina: reputazione +2.','good')}
 ];
 const EVP=[.12,.26,.42], NEP=[.1,.2,.32];
