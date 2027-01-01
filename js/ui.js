@@ -5,7 +5,10 @@ let U={dg:'l',tab:'sede',mid:0,step:'idea',kd:'ski',seg:'pi',cmp:-1,gx:'look',to
 let NEW={name:'Nevaio',color:'#d8232a',logo:'m',f:'bc',hq:'it',diff:'atelier',focus:'ski',sc:'',tk:1,sb:0,cash:0};
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 const mixW=(h,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*(1-k)+255*k).toString(16).padStart(2,'0')).join('');
-function paint(c){const r=document.documentElement.style;r.setProperty('--b',c);r.setProperty('--b2',mixW(c,.45));r.setProperty('--bt',lum(c)>.36?'#14181b':'#fff')}
+function paint(c){const r=document.documentElement.style;r.setProperty('--b',c);r.setProperty('--b2',mixW(c,.45));r.setProperty('--bt',lum(c)>.36?'#14181b':'#fff');const t=document.querySelector('meta[name=theme-color]');if(t)t.content=c}
+/* iPhone e iPad: nel browser si spiega come aggiungere il gioco alla schermata Home. HAPP = aperto da quell'icona */
+const IDEV=/iPhone|iPod/.test(navigator.userAgent)?'iPhone':/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'iPad':'', HAPP=navigator.standalone===true;
+const homeTip=()=>IDEV&&!HAPP?`<details ${U.dhm?'open':''} data-dt="dhm"><summary>Metti BuiltSki sul tuo ${IDEV}</summary><div class="home"><img src="img/icona-180.png" alt="Icona di BuiltSki" width="56" height="56"><ol><li>In Safari tocca Condividi. Se non lo vedi, è nel menu con i tre puntini.</li><li>Scegli «Aggiungi alla schermata Home».</li><li>Tocca «Aggiungi».</li></ol><small class="mut">L'app può partire senza le partite fatte qui. Per portarle con te, prima usa «Scarica o copia questa» in Sede, poi caricala nell'app.</small></div></details>`:'';
 let svW=0;
 const save=()=>{if(!G)return;if(svPut(G))svW=0;else if(!svW){svW=1;snack('Partita non salvata: il browser non ha spazio. Elimina una vecchia partita o scarica il file.')}};
 const bt=(a,t,v='',c='',dis='')=>`<button class="bt ${c}" data-a="${a}" data-v="${esc(v)}" ${dis?'disabled title="'+esc(dis)+'"':''}>${t}</button>`;
@@ -57,7 +60,7 @@ function vStart(){
   ${NEW.sc||NEW.sb?'':`<div class="stackv"><b>Da dove parti</b><div class="opts">${keys(DIFF).map(k=>`<button class="opt" data-a="ndiff" data-v="${k}" aria-pressed="${k===NEW.diff}"><b>${DIFF[k].n}</b><small>${DIFF[k].d}</small><i>${eu(DIFF[k].cash)} in cassa</i></button>`).join('')}</div></div>
   <div class="stackv"><b>Soldi all'inizio</b>${cashF('n-cash',cash0(),'ncash')}</div>`}
   ${NEW.sb?'':`<div class="stackv"><b>Ricerche</b><div class="opts">${[[1,'Tutte pronte',`Le ${keys(TECH).length} tecnologie sono già tue: usi subito ogni materiale.`],[0,'Da sviluppare','Le sblocchi una alla volta, con tempo e denaro.']].map(([k,n,d])=>`<button class="opt" data-a="ntk" data-v="${k}" aria-pressed="${k===NEW.tk}"><b>${n}</b><small>${d}</small></button>`).join('')}</div></div>`}
-  <div class="row">${bt('begin','Apri la fabbrica','','p')}${bt('import','Carica un salvataggio')}</div></div></div></div>`;
+  <div class="row">${bt('begin','Apri la fabbrica','','p')}${bt('import','Carica un salvataggio')}</div>${homeTip()}</div></div></div>`;
 }
 
 /* Elenco delle partite, uguale all'avvio e in Sede */
@@ -142,7 +145,7 @@ function vSede(){
   <section class="stackv"><h2>Da fare</h2>${advice().map(([t,k])=>`<button class="opt" data-a="tab" data-v="${k}"><b>${esc(t)}</b><small>Vai a ${TABS[k.split(":")[0]]}</small></button>`).join('')||'<p>Tutto sotto controllo. Vai avanti di un mese.</p>'}
   ${h.length>1&&!G.sb?`<h3>Cassa, ultimi ${h.length} mesi</h3>${cols2(h,x=>x.cash)}`:''}
   <details><summary>Traguardi: ${keys(G.goals).filter(k=>GOALS[k]).length} su ${goalsL().length}</summary><div class="chips" style="padding-top:6px">${goalsL().map(k=>`<span class="chip" style="cursor:default;min-height:0" aria-pressed="${!!G.goals[k]}">${GOALS[k][0]}</span>`).join('')}</div></details>
-  <details ${U.dsv?'open':''} data-dt="dsv"><summary>Le tue partite: ${svAll().l.length||1}</summary><div class="stackv" style="padding-top:6px">${savesV()}<div class="row">${bt('reset','Nuova partita')}${bt('export','Scarica o copia questa')}${bt('import','Carica una partita')}</div></div></details>${moneyBox()}${evSet()}</section></div>
+  <details ${U.dsv?'open':''} data-dt="dsv"><summary>Le tue partite: ${svAll().l.length||1}</summary><div class="stackv" style="padding-top:6px">${savesV()}<div class="row">${bt('reset','Nuova partita')}${bt('export','Scarica o copia questa')}${bt('import','Carica una partita')}</div></div></details>${homeTip()}${moneyBox()}${evSet()}</section></div>
   <section class="stackv"><h2>Il tuo marchio</h2><div class="row" style="gap:10px"><svg viewBox="-52 -52 104 104" width="72" height="72" aria-hidden="true" style="flex:none;color:var(--b)">${logo(G.co.logo,'currentColor',G.co.name,G.co.f)}</svg><span style="font-size:26px;line-height:1.2;overflow-wrap:anywhere;${esc(fontCss(G.co.f))}">${esc(G.co.name)}</span></div><div>${bt('brand',U.br?'Chiudi':'Cambia nome, simbolo o carattere')}</div>
   ${U.br?`<h3>Nome</h3><div class="row"><input type="text" id="c-name" maxlength="18" aria-label="Nuovo nome dell'azienda" value="${esc(G.co.name)}" style="flex:1 1 170px;width:auto;max-width:300px">${bt('ren','Usa questo nome','','p')}${bt('nmo',U.nm==='co'?'Chiudi le proposte':'Proponi un nome','co')}</div>${U.nm==='co'?namesUI('co','ren'):''}<p class="sm mut">Il nome cambia ovunque, anche sui prodotti già in vendita. Il simbolo cambia su tutti i prodotti, il carattere su quelli nuovi e sulle bozze.</p><h3>Simbolo</h3>${logoUI(G.co.logo,'colog','',G.co.name,G.co.f)}<h3>Carattere</h3>${fontUI(G.co.f||'bc','cofont','',G.co.name)}`:''}</section></main>`;
 }
@@ -798,20 +801,22 @@ const buy=(k,c,...x)=>G.cash>=c&&(spend(k,c,...x),true), top0=()=>scrollTo(0,0);
 const go=(m,step)=>{U.mid=m.id;U.tab='atelier';U.view=0;if(step)U.step=step;render();top0()};
 const uset=(k,v)=>{U[k]=v;render()};
 const svFull=()=>{const f=svAll().l.length>=SVMAX;if(f)snack(`Hai già ${SVMAX} partite: eliminane una prima.`);return f};
-/* Scarica un file creato qui nel browser */
-const down=(b,n)=>{const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)};
+/* Scarica un file creato qui nel browser. Dall'icona su iPhone i download non sono affidabili: si apre il menu Condividi, che salva in File o Foto */
+const down=async(b,n)=>{if(HAPP){const f=new File([b],n,{type:b.type});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name==='NotAllowedError')snack('Il file è pronto: tocca di nuovo.');else if(e.name!=='AbortError')snack('Non riuscito: riprova.')}return false}}
+  const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);return true};
 /* Foto: anteprima, sfondo e PNG da scaricare o condividere */
 const nLens=(m,u='')=>{if(SZN[kind(m)]){const l=lensOf(m).map(Number).sort((a,b)=>a-b).map(x=>szName(kind(m),x));return l.length>6?`da ${l[0]} a ${l[l.length-1]}`:l.join(', ')}const l=lensOf(m).map(Number).sort((a,b)=>a-b);return l.length>6?`da ${nf(l[0],l[0]%1?1:0)} a ${nf(l[l.length-1],l[l.length-1]%1?1:0)}${u}`:l.map(x=>nf(x,x%1?1:0)).join(', ')+u};
 const phSpec=m=>{const k=kind(m),p=perf(m,{own:1}),g=x=>nf(Math.round(p.g/x)*x)+' g';return k==='ski'?[['Lunghezze',nLens(m,' cm')],['Punta, centro, coda',`${v1(p.d.tip)} / ${v1(p.d.waist)} / ${v1(p.d.tail)} mm`],['Raggio a '+p.d.L+' cm',v1(p.d.R)+' m'],['Peso per sci',g(10)]]:k==='boot'?[['Flex',flexOf(m).join(', ')],['Pianta',vols(m).map(v=>m.vol[v]+' mm').join(', ')],['Numeri',nLens(m)],['Peso',g(10)+" l'uno"]]:k==='helm'?[['Taglie',nLens(m)],['Imbottitura',m.eps+' mm, '+FM.vent(m.vent)],['Norma','EN 1077, classe '+helmNorm(m).cls],['Peso',g(5)]]:k==='gogg'?[['Misure',nLens(m)],['Lente',P('g_len',m.g_len).n+', '+m.lh+' mm'],['Luce',m.vlt+'%, categoria '+FCAT(m.vlt)],['Peso',g(5)]]:[['Lunghezze',nLens(m,' cm')],['Asta',`${P('p_mat',m.p_mat).n}, ${v1(m.dia)} mm`],['Peso al paio',g(5)]]};
 const phOf=()=>U.ph.id==='all'?photoAll(live(),G.co.color,mixW(G.co.color,.45)):(m=>photoSvg(m,sides(m),phSpec(m),{bg:U.ph.bg,tx:U.ph.tx,lt:lum(G.co.color)<=.36}))(model(U.ph.id));
 function phDlg(){
-  const d=$('#dlg'),al=U.ph.id==='all',m=al?null:model(U.ph.id),f=new File([''],'a.png',{type:'image/png'}),sh=matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]});
-  d.innerHTML=`<div class="stackv"><h3>${al?'Foto della collezione':'Foto di '+esc(m.name)}</h3><div class="ph">${phWrap(phOf())}</div>${al?'':chips('phb',keys(PHB).map(k=>[k,PHB[k]]),U.ph.bg)+chips('pht',[[1,'Con nome e misure'],[0,'Solo prodotto']],U.ph.tx)}<div class="row">${bt('phs','Scarica la foto','','p')}${sh?bt('phh','Condividi'):''}${bt('dlgx','Chiudi')}</div></div>`;if(!d.open)d.showModal();
+  const d=$('#dlg'),al=U.ph.id==='all',m=al?null:model(U.ph.id),f=new File([''],'a.png',{type:'image/png'}),sh=!HAPP&&matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]});
+  d.innerHTML=`<div class="stackv"><h3>${al?'Foto della collezione':'Foto di '+esc(m.name)}</h3><div class="ph">${phWrap(phOf())}</div>${al?'':chips('phb',keys(PHB).map(k=>[k,PHB[k]]),U.ph.bg)+chips('pht',[[1,'Con nome e misure'],[0,'Solo prodotto']],U.ph.tx)}<div class="row">${bt('phs',HAPP?'Salva o condividi':'Scarica la foto','','p')}${sh?bt('phh','Condividi'):''}${bt('dlgx','Chiudi')}</div></div>`;if(!d.open)d.showModal();
 }
+let PHC={};
 async function phGo(share){
   const al=U.ph.id==='all',b=$('#dlg [data-a=phs]'),n=`${phSafe(G.co.name)}-${al?'collezione':phSafe(model(U.ph.id).name)}.png`;b.disabled=true;b.textContent='Preparo la foto…';
-  try{const f=await photoPng(phOf(),al?2:1.5);if(share)await navigator.share({files:[new File([f],n,{type:'image/png'})]});else{down(f,n);snack('Foto scaricata: '+n)}}catch(e){if(e.name!=='AbortError')snack('Foto non riuscita: riprova.')}
-  b.disabled=false;b.textContent='Scarica la foto';
+  try{const s=phOf(),q=JSON.stringify(s),f=PHC.q===q?PHC.f:await photoPng(s,al?2:1.5);PHC={q,f};if(share)await navigator.share({files:[new File([f],n,{type:'image/png'})]});else if(await down(f,n))snack('Foto scaricata: '+n)}catch(e){if(e.name!=='AbortError')snack('Foto non riuscita: riprova.')}
+  b.disabled=false;b.textContent=HAPP?'Salva o condividi':'Scarica la foto';
 }
 const toNeg=()=>$('#neg')?.scrollIntoView({block:'start'});
 /* Risposta del venditore: se se ne va, il tavolo si chiude */

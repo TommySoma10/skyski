@@ -2,6 +2,8 @@
 
 Simulatore gestionale, nel browser, di un'azienda che costruisce sci, scarponi, bastoncini, caschi e maschere. Si gioca a turni mensili contro i marchi veri.
 
+Su iPhone: apri il sito in Safari, tocca Condividi e poi «Aggiungi alla schermata Home». Il gioco si apre a tutto schermo con la sua icona.
+
 Apri `index.html`: non serve installare nulla. Le partite si salvano da sole nel browser: se ne possono tenere fino a 20, duplicarle e spostarle con un file.
 
 ## Che cosa si può fare
@@ -29,7 +31,7 @@ Apri `index.html`: non serve installare nulla. Le partite si salvano da sole nel
 - Scegliere con quanti soldi iniziare e aggiungerne quando vuoi.
 - Trattare le acquisizioni: offerte, controfferte, rate, promesse, perizia, esclusiva e gruppi rivali. Quando vendi, più compratori rilanciano.
 - Gestire i marchi acquisiti: prezzi, sviluppo, modelli da rinnovare, ritirare o creare.
-- Decidere davanti a venti imprevisti: scioperi, dazi, inverni senza neve, copie dei propri modelli, atleti contesi, macchinari rotti e altri, con la frequenza che si preferisce.
+- Decidere davanti a 21 imprevisti: scioperi, dazi, inverni senza neve, copie dei propri modelli, atleti contesi, macchinari rotti e altri, con la frequenza che si preferisce.
 - Affrontare concorrenti che reagiscono: più quota si ha in una categoria, più lanciano modelli contro i tuoi, tagliano i prezzi e corteggiano atleti, progettisti e negozi.
 - Imparare con una prima stagione guidata, che si può chiudere quando si vuole.
 
@@ -38,6 +40,7 @@ Apri `index.html`: non serve installare nulla. Le partite si salvano da sole nel
 | File | Contenuto |
 |---|---|
 | `index.html` | Pagina e stili |
+| `manifest.webmanifest`, `img/` | Nome, icona e apertura a tutto schermo sul telefono |
 | `js/data.js`, `js/gear.js` | Categorie, componenti, marchi e primi modelli |
 | `js/world.js` | Paesi, nazioni di partenza, macchinari, prove, sponsor |
 | `js/resorts.js` | 3.404 comprensori e 300 scuole di sci |
