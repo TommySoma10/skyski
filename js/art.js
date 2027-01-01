@@ -1,4 +1,4 @@
-/* Disegno dei prodotti. Sci, scarponi e bastoncini usano lo stesso motore grafico:
+/* Disegno dei prodotti. Tutti usano lo stesso motore grafico (caschi e maschere sono in head.js):
    colori, motivi, disegno a mano, timbri, testi e logo. Le sagome nascono dalle misure inserite. */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let uid=0;
@@ -60,6 +60,7 @@ const mark=(t,L)=>t.k==='s'?`<path d="${STAMP[t.s]||STAMP.stella}" fill="${esc(t
 /* Spazio di disegno di un prodotto: x da 0 a L, y da −H a H; fs corpo base dei testi, mw larghezza massima */
 function space(m){
   const k=kind(m);if(k==='boot')return {k,L:600,H:320,fs:58,mw:190,mn:88,lz:.62,up:0};
+  if(k==='helm')return {k,L:524,H:250,fs:44,mw:170,mn:84,lz:.5,up:0};if(k==='gogg')return {k,L:800,H:150,fs:44,mw:118,mn:118,lz:.5,up:0};
   if(k==='pole'){const L=refLen(m)*10;return {k,L,H:m.dia*KP/2,fs:m.dia*KP*.62,mw:L*.24,mn:L*.24,lz:m.dia*KP/125,up:-90}}
   const d=dims(m,refLen(m));return {k,L:d.L*10,H:Math.max(d.tip,d.tail)*KW/2+2,fs:Math.min(d.waist*KW*.6,96),mw:d.L*10*.2,mn:d.L*10*.2,lz:d.waist*KW/150,up:-90,d};
 }
@@ -84,11 +85,11 @@ function art(m,S,id,o={}){
     return `${zs?`<clipPath id="${q}">${zs.map(([a,b])=>`<rect x="${L*a}" y="${-H}" width="${L*b}" height="${2*H}"/>`).join('')}</clipPath>`:''}<g ${zs?`clip-path="url(#${q})"`:''} opacity="${op/100}"><g transform="${t}">${pattern(k,L,H,i?Object.assign(j=>c(j+1),{n:c.n,a:c.a}):c,id+i)}</g></g>`};
   const co=(G&&!o.co?G.co.name:o.co||'').toUpperCase(),nm=m.name.toUpperCase(),tc=esc(g.txt),out=esc(g.to||g.c1);
   const text=(t,x,y,z,key)=>{if(!t)return '';const R0=rotG(g,key?'b':'m');if(R0&&S.k==='ski'&&!(key&&g.mode==='rip')){const w=acrossW(S,x/100,y/100),b=wrapT(t,w/F[2],S.fs*z/100);if(b.l.length>1)return b.l.map((q,i)=>`<text x="0" y="${b.fs*.35}" text-anchor="middle" font-size="${b.fs.toFixed(1)}" stroke-width="${(b.fs*.16).toFixed(1)}" transform="translate(${(x/100*L+(i-(b.l.length-1)/2)*b.fs*1.05).toFixed(1)} ${y/100*H}) rotate(-90)">${esc(q)}</text>`).join('')}
-    const R=rotG(g,key?'b':'m'),fs0=S.fs*z/100,fs=Math.min(fs0,(R&&S.k!=='boot'?acrossW(S,x/100,y/100):(key?S.mw:S.mn)*Math.max(1,z/100))/(t.length*F[2]+.01)),at=(X,Y,r)=>`<text x="0" y="${fs*.35}" text-anchor="middle" font-size="${fs.toFixed(1)}" stroke-width="${(fs*.16).toFixed(1)}" transform="translate(${X} ${Y})${r?` rotate(${r})`:''}">${esc(t)}</text>`,Y=y/100*H;
-    if(key&&g.mode==='rip'){const w=R?fs*1.7:t.length*F[2]*fs+fs*1.2,n=Math.min(R?60:40,Math.ceil(L/w)+1);return Array.from({length:n},(_,i)=>at(w*(i+.3),Y,R)).join('')}
+    const R=rotG(g,key?'b':'m'),fs0=S.fs*z/100,fs=Math.min(fs0,(R&&isL(S.k)?acrossW(S,x/100,y/100):(key?S.mw:S.mn)*Math.max(1,z/100))/(t.length*F[2]+.01)),at=(X,Y,r)=>`<text x="0" y="${fs*.35}" text-anchor="middle" font-size="${fs.toFixed(1)}" stroke-width="${(fs*.16).toFixed(1)}" transform="translate(${X} ${Y})${r?` rotate(${r})`:''}">${esc(t)}</text>`,Y=y/100*H;
+    if(key&&g.mode==='rip'&&S.k!=='gogg'){const w=R?fs*1.7:t.length*F[2]*fs+fs*1.2,n=Math.min(R?60:40,Math.ceil(L/w)+1);return Array.from({length:n},(_,i)=>at(w*(i+.3),Y,R)).join('')}
     return at(x/100*L,Y,R)};
   const lk=g.lk||(G&&!o.logo?G.co.logo:o.logo),lc=esc(g.lc||g.txt),bad={cer:'<circle r="62"/>',scu:'<path d="M-56-60H56V8Q50 50 0 72Q-50 50-56 8z"/>',qua:'<rect x="-60" y="-56" width="120" height="112" rx="14"/>'}[g.lb];
-  const im=lk==='img'&&g.img,lo=g.lk==='no'?'':Array.from({length:g.ln||1},(_,i)=>`<g transform="translate(${((g.lx+i*(S.k==='boot'?20:(g.lz/100)*13))/100*L).toFixed(1)} ${g.ly/100*H}) scale(${(S.lz*g.lz/100).toFixed(3)}) rotate(${g.lr})">${bad?`<g fill="${lc}">${bad}</g><g transform="scale(.74)">`:''}${im?`<image href="${esc(g.img)}" x="-60" y="-60" width="120" height="120"/>`:logo(lk==='img'?'m':lk,bad?esc(g.c1):lc,co,g.f)}${bad?'</g>':''}</g>`).join('');
+  const im=lk==='img'&&g.img,lo=g.lk==='no'?'':Array.from({length:g.ln||1},(_,i)=>`<g transform="translate(${((g.lx+i*(isL(S.k)?(g.lz/100)*13:S.k==='gogg'?76:20))/100*L).toFixed(1)} ${g.ly/100*H}) scale(${(S.lz*g.lz/100).toFixed(3)}) rotate(${g.lr})">${bad?`<g fill="${lc}">${bad}</g><g transform="scale(.74)">`:''}${im?`<image href="${esc(g.img)}" x="-60" y="-60" width="120" height="120"/>`:logo(lk==='img'?'m':lk,bad?esc(g.c1):lc,co,g.f)}${bad?'</g>':''}</g>`).join('');
   return `<rect y="${-H}" width="${L}" height="${2*H}" fill="${esc(g.c1)}"/>${o.under||''}${lay(g.pat,g.ps,g.pr,g.po,g.pz,0)}${lay(g.p2,g.ps,g.pr,g.o2,g.z2,1)}${(g.st||[]).map(t=>mark(t,L)).join('')}${flagsG(g,S,id+'f')}
   ${o.text===0?'':`<g font-family="'${F[0]}','Barlow Condensed',sans-serif" ${F[1]} fill="${tc}" stroke="${out}" stroke-linejoin="round" paint-order="stroke">${g.sb?`<g data-el="b">${text(co,g.bx,g.by,g.bs,1)}</g>`:''}${g.sm?`<g data-el="m">${text(nm,g.mx,g.my,g.mz)}</g>`:''}</g><g data-el="l">${lo}</g>`}`;
 }
@@ -161,7 +162,7 @@ function shapeSvg(s){
 }
 /* Tutte le lunghezze in commercio, alla stessa scala */
 function sizesSvg(s){
-  const l=lensOf(s),k=kind(s),W=boxL(s)+230;
+  const l=lensOf(s),k=kind(s),W=boxL(s)+230;if(SZN[k])return headSizes(s);
   if(k==='pole')return `<svg viewBox="0 0 ${W} ${l.length*46+6}" role="img" aria-label="Lunghezze in scala">${l.map((x,i)=>`<g transform="translate(0 ${i*46+24})"><rect y="-7" width="${x*10}" height="14" rx="7" fill="var(--b)"/><rect y="-13" width="120" height="26" rx="10" fill="var(--ink)"/><text x="${x*10+24}" y="13" font-size="38" font-weight="700" fill="var(--ink)">${x} cm</text></g>`).join('')}</svg>`;
   let y=6;return `<svg viewBox="-10 0 ${W} ${l.reduce((a,x)=>{const d=dims(s,x);return a+Math.max(d.tip,d.tail)*1.3+16},14)}" role="img" aria-label="Lunghezze in scala">${l.map(x=>{const d=dims(s,x),h=Math.max(d.tip,d.tail)*1.3,o=`<g transform="translate(0 ${y+h/2})"><path d="${outline(d,s,1.3)}" fill="${esc(s.gfx.c1)}" stroke="var(--ink)" stroke-width="3"/><text x="${x*10+22}" y="14" font-size="42" font-weight="700" fill="var(--ink)">${x} cm</text></g>`;y+=h+16;return o}).join('')}</svg>`;
 }
@@ -281,14 +282,15 @@ function tubeSvg(m){
 function basketSvg(m){const b=P('p_bas',m.p_bas),r=b.r*1.45;return `<svg viewBox="0 0 450 172" role="img" aria-label="Rotella dall'alto"><g transform="translate(96 86)"><circle r="${r}" fill="${esc(m.gfx.cb)}" stroke="var(--ink)" stroke-width="2"/>${asK(m,'p_bas')==='con'||(diyP(m,'p_bas')||{}).fo==='pie'?'':[0,60,120,180,240,300].map(a=>`<circle cx="${r*.62}" r="${r*.2}" fill="var(--bg)" transform="rotate(${a})"/>`).join('')}<circle r="8" fill="#4a5157" stroke="var(--ink)"/></g><g font-size="17" fill="var(--ink)"><text x="196" y="78" font-weight="700">${b.n}</text><text x="196" y="104">Diametro ${b.r*2} mm</text></g></svg>`}
 
 /* ---- Viste comuni ---- */
-const prodG=(m,o)=>({ski:skiG,boot:bootG,pole:poleG})[kind(m)](m,o);
+const prodG=(m,o)=>({ski:skiG,boot:bootG,pole:poleG,helm:helmG,gogg:goggG})[kind(m)](m,o);
 const VIEWS={ski:m=>[['Di lato',sideSvg(m)],['Sezione',crossSvg(m)],['Soletta',baseSvg(m)]],boot:m=>[['Pianta',lastSvg(m)],['Risposta alla spinta',flexSvg(m)]],pole:m=>[['Asta',tubeSvg(m)],['Rotella',basketSvg(m)]]};
 const guaK=p=>.5+p.co*.0064, poleTop=m=>diyP(m,'p_gua')?Math.max(100,Math.round(182*guaK(diyP(m,'p_gua')))):m.p_gua==='hand'?170:m.p_sha==='dh'?100:diyP(m,'p_sha')?62+diyP(m,'p_sha').cu*.62:62;
-function thumb(m){const k=kind(m);if(k==='boot')return `<svg class="tb" viewBox="20 -330 460 650" role="img" aria-label="${esc(m.name)}">${bootG(m)}</svg>`;
+const HBOX={helm:'8 -186 508 440',gogg:'0 -160 800 320'};
+function thumb(m){const k=kind(m);if(HBOX[k])return `<svg class="${k==='helm'?'tb':'tg'}" viewBox="${HBOX[k]}" role="img" aria-label="${esc(m.name)}">${prodG(m)}</svg>`;if(k==='boot')return `<svg class="tb" viewBox="20 -330 460 650" role="img" aria-label="${esc(m.name)}">${bootG(m)}</svg>`;
   const S=space(m);if(k==='ski'){const h=S.H*2+14;return `<svg class="tl" viewBox="-10 ${-h/2} ${boxL(m)+20} ${h}" role="img" aria-label="${esc(m.name)}">${skiG(m)}</svg>`}
   const t=poleTop(m);return `<svg class="tl" viewBox="-60 ${-t} ${boxL(m)+80} ${t+165}" role="img" aria-label="${esc(m.name)}">${poleG(m)}</svg>`}
-/* Tele per disegnare: due metà per sci e bastoncini, un pezzo solo per lo scarpone */
-function canvases(m){const S=space(m);if(S.k==='boot')return [{vb:'20 -330 460 650',g:bootG(m)}];const h=S.k==='pole'?S.H*2+22:S.H*2+16,g=S.k==='pole'?shaftG(m):skiG(m,{bind:0});return [0,1].map(i=>({vb:`${i?S.L/2-10:-10} ${-h/2} ${S.L/2+20} ${h}`,g}))}
+/* Tele per disegnare: due metà per sci e bastoncini, un pezzo solo per gli altri. Sulla maschera si disegna sulla fascia */
+function canvases(m){const S=space(m);if(HBOX[S.k])return [{vb:S.k==='gogg'?'0 -76 800 152':HBOX.helm,g:prodG(m)}];if(S.k==='boot')return [{vb:'20 -330 460 650',g:bootG(m)}];const h=S.k==='pole'?S.H*2+22:S.H*2+16,g=S.k==='pole'?shaftG(m):skiG(m,{bind:0});return [0,1].map(i=>({vb:`${i?S.L/2-10:-10} ${-h/2} ${S.L/2+20} ${h}`,g}))}
 
 /* Scena della sede: i tuoi prodotti nella neve */
 function scene(ms){
@@ -300,6 +302,7 @@ function scene(ms){
   <path d="M0 356Q180 262 380 318T760 300 1200 306V430H0z" fill="#fff" opacity=".55"/><g fill="#14323a" opacity=".55">${Array.from({length:22},(_,i)=>{const x=20+i*56+(i%3)*9,h=26+(i*7)%22,y=330+((i*13)%18);return `<path d="M${x} ${y}l${h*.32} 0l-${h*.32}-${h}l-${h*.32} ${h}z"/>`}).join('')}</g>
   <path d="M0 372Q300 326 640 366T1200 350V430H0z" fill="#fff"/>
   ${sl.map((m,i)=>{const kd=kind(m),x=600+(i-(sl.length-1)/2)*step,a=(i%2?3:-3),sh=`<path d="M${x-14} 398l150 14-130 6z" fill="#7fa3ad" opacity=".45"/>`;
+    if(kd==='helm')return `<ellipse cx="${x}" cy="402" rx="56" ry="7" fill="#7fa3ad" opacity=".45"/><g transform="translate(${x-262*.24} ${402-190*.24}) scale(.24)">${helmG(m)}</g>`;if(kd==='gogg')return `<ellipse cx="${x}" cy="400" rx="62" ry="7" fill="#7fa3ad" opacity=".45"/><g transform="translate(${x-400*.18} ${i%2?376:384}) rotate(${i%2?3:-3} 72 0) scale(.18)">${goggG(m)}</g>`;
     if(kd==='boot'){const k=.19*bootScale(m);return sh+[0,1].map(j=>`<g transform="translate(${x-46+j*46} ${404-306*k+j*4}) scale(${k})">${bootG(m)}</g>`).join('')}
     const L=space(m).L,k=kd==='pole'?.19:.185;return sh+[0,1].map(j=>`<g transform="translate(${x+j*(kd==='pole'?26:31)} ${404-L*k*.98}) rotate(${90+a+j*2}) scale(${k} ${kd==='pole'?k*.8:k*.72})">${prodG(m,{sw:5})}</g>`).join('')}).join('')}
   <path d="M0 412Q300 390 620 406T1200 398V430H0z" fill="#eef5f6"/></svg>`;

@@ -1,6 +1,8 @@
 /* Paesi, sedi, macchinari, marketing, ricerca, prove, sponsor e aziende acquistabili */
 /* s = peso sul mercato mondiale in millesimi (stima di gioco); vat e tax = aliquote indicative;
    bloc = area doganale; du = dazio verso chi è fuori area; f = preferenze; south = stagione invertita */
+/* Preposizione davanti al nome del paese */
+const inR=r=>({us:'negli ',gb:'nel ',nl:'nei '}[r]||'in ')+REG[r].n;
 const REG = Object.fromEntries([
  ['it','Italia',78,.22,.28,'EUR','eu',.03,{to:1.5,pi:1.3}],['at','Austria',95,.2,.23,'EUR','eu',.03,{pi:1.3,sl:1.3,to:1.2}],['fr','Francia',130,.2,.25,'EUR','eu',.03,{am:1.2,ea:1.2}],
  ['ch','Svizzera',72,.081,.15,'CHF','eu',.01,{pi:1.2,fr:1.3,to:1.4}],['de','Germania',95,.19,.3,'EUR','eu',.03,{pi:1.4,to:1.2}],['es','Spagna',18,.21,.25,'EUR','eu',.03,{ea:1.3,pi:1.1}],
@@ -24,7 +26,7 @@ const HQ = {
  at:{n:'Salisburghese',wage:1.18,q:6,d:'Il distretto storico dello sci: qualità alta, salari alti.',b:{ski:2}},
  ch:{n:'Canton Lucerna',wage:1.6,q:9,d:'Il meglio della precisione, a caro prezzo.',b:{}},
  fr:{n:'Savoia',wage:1.1,q:4,d:'Uno dei mercati di casa più grandi.',b:{ski:1}},
- de:{n:'Baviera',wage:1.22,q:6,d:'Ingegneria solida e bastoncini di tradizione.',b:{pole:4}},
+ de:{n:'Baviera',wage:1.22,q:6,d:'Ingegneria solida: bastoncini, caschi e maschere di tradizione.',b:{pole:4,helm:3,gogg:3}},
  si:{n:'Alta Carniola',wage:.78,q:2,d:'Manodopera esperta e conveniente.',b:{ski:1}},
  es:{n:'Pirenei aragonesi',wage:.8,q:0,d:'Costi contenuti, mercato in crescita.',b:{}},
  cz:{n:'Monti dei Giganti',wage:.66,q:0,d:'Buona industria meccanica, salari bassi.',b:{pole:2}},
@@ -32,8 +34,8 @@ const HQ = {
  pl:{n:'Podhale',wage:.62,q:-1,d:'Costi bassi, tanti piccoli comprensori.',b:{}},
  ro:{n:'Transilvania',wage:.48,q:-3,d:'Grande produzione conto terzi, poco costosa.',b:{boot:2}},
  bg:{n:'Monti Rila',wage:.45,q:-3,d:'I salari più bassi d\'Europa.',b:{ski:1}},
- se:{n:'Jämtland',wage:1.2,q:4,d:'Freeride e freestyle nel DNA.',b:{}},
- no:{n:'Lillehammer',wage:1.5,q:6,d:'Cultura dello scialpinismo, costi alti.',b:{pole:2}},
+ se:{n:'Jämtland',wage:1.2,q:4,d:'Freeride e freestyle nel DNA, tanta attenzione alla sicurezza.',b:{helm:2}},
+ no:{n:'Lillehammer',wage:1.5,q:6,d:'Cultura dello scialpinismo, costi alti.',b:{pole:2,helm:2}},
  fi:{n:'Lapponia',wage:1.2,q:4,d:'Neve per sei mesi: prove facili.',b:{}},
  gb:{n:'Highlands scozzesi',wage:1.1,q:1,d:'Fuori dal mercato unico, con dazi in uscita.',b:{}},
  us:{n:'Utah',wage:1.5,q:4,d:'Il mercato più grande sotto casa.',b:{}},
@@ -80,10 +82,10 @@ const HQ2={
 for(const k in HQ2){const [n,v,wage,q,d,b={}]=HQ2[k];HQ[k]={n,v,wage,q,d,b}}
 /* Altre zone della stessa nazione: la prima di ogni paese è quella in HQ */
 const SEDI={
- it:[['mont','Montebelluna',1.08,3,'La capitale dello scarpone: fornitori e stampisti in casa.',{boot:6}],['bass','Bassano del Grappa',1,2,'Metalmeccanica e bastoncini di tradizione.',{pole:5}],['valt','Valtellina',.98,3,'Artigiani dello sci e dello scialpinismo.',{ski:2}],['aost','Valle d\'Aosta',1.06,4,'Prove in alta quota quasi tutto l\'anno.'],['emil','Appennino emiliano',.94,1,'Meccanica di precisione della pianura.',{pole:2}],['abru','Abruzzo',.84,0,'Costi più bassi, più lontano dalle Alpi.']],
+ it:[['mont','Montebelluna',1.08,3,'La capitale dello scarpone: fornitori e stampisti in casa.',{boot:6}],['bass','Bassano del Grappa',1,2,'Metalmeccanica, bastoncini di tradizione e caschi.',{pole:5,helm:2}],['valt','Valtellina',.98,3,'Artigiani dello sci e dello scialpinismo.',{ski:2}],['aost','Valle d\'Aosta',1.06,4,'Prove in alta quota quasi tutto l\'anno.'],['cado','Cadore',1.04,4,'Il distretto dell\'occhiale: montature e lenti da un secolo e mezzo.',{gogg:6}],['emil','Appennino emiliano',.94,1,'Meccanica di precisione della pianura.',{pole:2}],['abru','Abruzzo',.84,0,'Costi più bassi, più lontano dalle Alpi.']],
  at:[['innv','Innviertel',1.2,5,'La zona di Ried: grande industria dello sci.',{ski:4}],['mond','Mondsee',1.16,5,'La casa dei bastoncini austriaci.',{pole:5}],['vora','Vorarlberg',1.32,8,'Industria raffinata al confine svizzero.',{ski:2}],['tiro','Tirolo',1.24,7,'Tradizione e piste fuori dalla porta.'],['stir','Stiria',1.08,4,'Acciaio, meccanica e salari più bassi.',{boot:1}]],
  ch:[['vall','Vallese',1.5,8,'Alta quota e ghiacciai per provare.'],['grig','Grigioni',1.55,9,'Clienti esigenti e artigiani fini.'],['tici','Ticino',1.3,6,'Si produce in Svizzera, con mani italiane.',{boot:1}]],
- fr:[['iser','Isère',1.08,4,'La culla dello sci industriale francese.',{ski:3}],['hsav','Alta Savoia',1.16,6,'Meccanici e sciatori ai piedi del Monte Bianco.',{ski:2}],['alpm','Alpi del Sud',1,2,'Sole, neve e costi più bassi.'],['vosg','Vosgi',.98,2,'Tessile e plastica vicino alla Germania.',{boot:1}],['pire','Pirenei francesi',.94,1,'A un passo dalla Spagna.']],
+ fr:[['iser','Isère',1.08,4,'La culla dello sci industriale francese.',{ski:3}],['hsav','Alta Savoia',1.16,6,'Meccanici e sciatori ai piedi del Monte Bianco.',{ski:2}],['giur','Giura',1.02,4,'Morez e Oyonnax: occhiali e plastica stampata.',{gogg:6,helm:2}],['alpm','Alpi del Sud',1,2,'Sole, neve e costi più bassi.'],['vosg','Vosgi',.98,2,'Tessile e plastica vicino alla Germania.',{boot:1}],['pire','Pirenei francesi',.94,1,'A un passo dalla Spagna.']],
  de:[['stra','Straubing',1.2,6,'Sul Danubio, con esperti di sci da corsa.',{ski:4}],['svev','Svevia',1.28,7,'Meccanici e grandi marchi del bastoncino.',{pole:6}],['fner','Foresta Nera',1.2,6,'Orologiai e legno pregiato.',{ski:1}],['sass','Sassonia',.95,3,'Industria solida a costi più bassi.']],
  si:[['ziri','Žiri',.78,2,'Il paese dei calzolai e degli scarponi.',{boot:4}],['poho','Pohorje',.74,1,'Legno e officine vicino a Maribor.',{ski:1}]],
  es:[['arte','Artés, Catalogna',.86,1,'Qui si fanno sci in grandi volumi.',{ski:3}],['sner','Sierra Nevada',.74,-1,'Il sud dello sci europeo, costi bassi.']],
@@ -96,11 +98,11 @@ const SEDI={
  no:[['tele','Telemark',1.45,6,'Dove è nato lo sci moderno.',{ski:2}],['trom','Tromsø',1.55,6,'Neve e fiordi oltre il Circolo polare.']],
  fi:[['laht','Lahti',1.16,4,'Città di trampolini e di fabbriche.',{ski:1,pole:1}],['ostr','Ostrobotnia',1.08,3,'Officine e compositi per barche.',{pole:2}]],
  gb:[['midl','Midlands',1.14,3,'Il cuore della meccanica inglese.',{pole:1}],['gall','Galles',.98,0,'Costi più bassi, tanta pioggia.']],
- us:[['denv','Denver, Colorado',1.55,5,'Diverse fabbriche di sci e snowboard in città.',{ski:3}],['reno','Reno, Nevada',1.38,3,'Sci artigianali vicino al lago Tahoe.',{ski:2}],['port','Portland, Oregon',1.45,4,'Freeride fatto a mano e tanta creatività.',{ski:2}],['verm','Vermont',1.36,4,'La tradizione della costa est.'],['idah','Idaho',1.2,2,'Spazio, neve e salari più bassi.']],
+ us:[['denv','Denver, Colorado',1.55,5,'Diverse fabbriche di sci e snowboard in città.',{ski:3}],['reno','Reno, Nevada',1.38,3,'Sci artigianali vicino al lago Tahoe.',{ski:2}],['port','Portland, Oregon',1.45,4,'Freeride fatto a mano, caschi e maschere.',{ski:2,helm:2,gogg:2}],['verm','Vermont',1.36,4,'La tradizione della costa est.'],['idah','Idaho',1.2,2,'Spazio, neve e salari più bassi.',{gogg:2,helm:1}]],
  ca:[['queb','Québec',1.1,3,'Inverni duri e aziende dello sport.',{boot:2}],['albe','Alberta',1.24,3,'Le Rocciose dietro l\'officina.']],
- jp:[['hokk','Hokkaido',.98,7,'La neve più leggera del mondo.'],['niig','Niigata',1.02,8,'Maestri del metallo da secoli.',{pole:4}],['yama','Yamagata',.92,6,'Qualità giapponese, costi più bassi.']],
+ jp:[['hokk','Hokkaido',.98,7,'La neve più leggera del mondo.'],['niig','Niigata',1.02,8,'Maestri del metallo da secoli.',{pole:4}],['fuku','Fukui',.98,8,'A Sabae nasce quasi ogni montatura giapponese.',{gogg:5}],['yama','Yamagata',.92,6,'Qualità giapponese, costi più bassi.']],
  kr:[['gyeo','Gyeonggi',1.05,4,'La grande industria attorno a Seul.',{boot:2}],['daeg','Daegu',.88,2,'Tessile e fibre di carbonio.',{pole:3}]],
- cn:[['guan','Guangdong',.46,-3,'La fabbrica del mondo: stampi e tubi.',{pole:4,boot:2}],['zhej','Zhejiang',.48,-2,'Tanti fornitori di articoli sportivi.',{pole:3}],['jili','Jilin',.38,-5,'Il nord-est freddo, salari minimi.',{ski:1}]],
+ cn:[['guan','Guangdong',.46,-3,'La fabbrica del mondo: stampi, tubi e caschi.',{pole:4,boot:2,helm:4}],['zhej','Zhejiang',.48,-2,'Tanti fornitori di articoli sportivi e occhiali.',{pole:3,gogg:4}],['jili','Jilin',.38,-5,'Il nord-est freddo, salari minimi.',{ski:1}]],
  nz:[['cant','Canterbury',1,1,'Pianura, porto e Alpi del Sud.'],['wana','Wānaka',1.08,3,'Prove d\'agosto per tutto il mondo.']],
  au:[['nsgs','Nuovo Galles del Sud',1.35,4,'La zona più industriale del paese.']],
  ua:[['ivan','Ivano-Frankivsk',.39,-3,'Ai piedi dei Carpazi, molto economica.',{ski:1}]],
@@ -116,7 +118,7 @@ const HQOLD={dolo:'it',sali:'at',savo:'fr',luce:'ch',carn:'si'};
 const DIFF = {
  garage:{n:'Garage',cash:450e3,m:{cnc:1,press:1,fin:1,pri:1},op:4,eng:1,sales:1,mkt:0,aw:.02,dl:10,d:'Una pressa sola e quattro operai.'},
  atelier:{n:'Atelier',cash:1600e3,m:{cnc:1,press:2,fin:1,pri:1},op:7,eng:2,sales:2,mkt:0,aw:.045,dl:35,d:'Due presse e una piccola squadra.'},
- marchio:{n:'Marchio affermato',cash:6000e3,m:{cnc:3,press:6,fin:3,pri:2,inj:1,lin:1,rif:1,ass:1,tub:1,gra:1,gri:1,pol:1},op:26,eng:4,sales:5,mkt:2,aw:.12,dl:120,d:'Linee per sci, scarponi e bastoncini, spese alte.'}
+ marchio:{n:'Marchio affermato',cash:6000e3,m:{cnc:3,press:6,fin:3,pri:2,inj:1,lin:1,rif:1,ass:1,tub:1,gra:1,gri:1,pol:1},op:26,eng:4,sales:5,mkt:2,aw:.12,dl:120,d:'Linee per sci, scarponi, bastoncini e per il tuo primo prodotto. Spese alte.'}
 };
 const MACH = {
  cnc:{k:'ski',n:'Fresa CNC per anime',cap:420,c:95e3,u:500,d:'Sagoma le anime in legno.'},
@@ -166,10 +168,10 @@ const TECH = {
  sim:{n:'Simulazione numerica',c:95e3,m:5,d:'Prototipi in un mese e tutte le prestazioni +2.'}
 };
 const TEST = {
- shop:{n:'Negozi',d:'Paia in conto prova ai negozianti: apre porte e alza i preordini nel paese.',ppl:9,fix:1500,un:32,min:10,w:1},
+ shop:{n:'Negozi',d:'Prodotti in conto prova ai negozianti: apre porte e alza i preordini nel paese.',ppl:9,fix:1500,un:32,min:10,w:1},
  resort:{n:'Centro prove in un comprensorio',d:'Gli sciatori provano sulla neve di una stazione reale.',ppl:16,fix:2600,un:40,min:15,w:1.3},
  school:{n:'Maestri di sci',d:'Una scuola reale usa il prodotto per un mese. Giudizi esperti.',ppl:4,fix:1200,un:30,min:6,w:1.8},
- press:{n:'Riviste e siti',d:'Poche paia, molta risonanza: un buon voto fa crescere la notorietà.',ppl:2.5,fix:6500,un:45,min:4,w:2.2},
+ press:{n:'Riviste e siti',d:'Pochi pezzi, molta risonanza: un buon voto fa crescere la notorietà.',ppl:2.5,fix:6500,un:45,min:4,w:2.2},
  tech:{n:'Collaudatori interni',d:'Voto tecnico riservato: utile prima del lancio, non cambia le vendite.',ppl:1.5,fix:1800,un:20,min:4,w:0}
 };
 const SPL=[{n:'Cartelli e impianti',k:1,d:'Logo su seggiovie e piste.'},{n:'Partner tecnico',k:2.4,d:'Anche il noleggio usa i tuoi prodotti: ordine ogni autunno.'},{n:'Sponsor principale',k:5.5,d:'Una pista col tuo nome e vendite più alte nel paese.'}];
@@ -177,7 +179,7 @@ const SPL=[{n:'Cartelli e impianti',k:1,d:'Logo su seggiovie e piste.'},{n:'Part
 const FIRM = {
  legno:{n:'Segheria Valfredda',t:'Anime in legno',c:650e3,p:62e3,d:'Materiali degli sci −8%.'},
  lam:{n:'Officine Lamex',t:'Lamine e Titanal',c:900e3,p:84e3,d:'Tenuta su ghiaccio +2, materiali degli sci −4%.'},
- stampi:{n:'Stampi Brenta',t:'Stampi e iniezione',c:1400e3,p:125e3,d:'Materiali degli scarponi −10%, stampi a metà prezzo.'},
+ stampi:{n:'Stampi Brenta',t:'Stampi e iniezione',c:1400e3,p:125e3,d:'Scarponi: materiali −10%, stampi a metà prezzo. Caschi e maschere: materiali −7%, stampi −40%.'},
  tubi:{n:'Tubificio Alpe',t:'Tubi in alluminio e carbonio',c:520e3,p:50e3,d:'Materiali dei bastoncini −14%.'},
  graf:{n:'Studio Fuoripista',t:'Grafica e agenzia',c:480e3,p:44e3,d:'Campagne +20%, nuove grafiche gratuite.'},
  negozi:{n:'Catena Pista Uno',t:'40 negozi sportivi',c:3200e3,p:270e3,d:'+40 negozi nel paese di casa e più vendite dirette.'},
@@ -193,5 +195,5 @@ const SCN={
  coppa:{n:'La Coppa in cinque anni',diff:'marchio',end:63,d:'Atleti, sci omologati e punti: vinci la Coppa dei costruttori contro i grandi marchi.'},
  milione:{n:'Dal garage al milione',diff:'garage',end:52,d:'Parti con una pressa sola e arriva a un milione di ricavi in un anno, senza cedere quote.'},
  mondo:{n:'Venti paesi',diff:'atelier',end:40,d:'Apri venti paesi e vendi davvero in almeno quindici.'},
- voti:{n:'Tripla eccellenza',diff:'atelier',end:40,d:'Sci, scarponi e bastoncini in vendita, tutti con voto 8,5 o più nelle prove, e 10.000 paia vendute.'}
+ voti:{n:'Tripla eccellenza',diff:'atelier',end:40,d:'Sci, scarponi e bastoncini in vendita, tutti con voto 8,5 o più nelle prove, e 10.000 prodotti venduti.'}
 };

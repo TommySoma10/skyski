@@ -1,5 +1,13 @@
 /* Scarponi e bastoncini: categorie, componenti, basi di partenza e modelli reali dei concorrenti */
-const KIND = {ski:{n:'Sci',one:'sci',base:3.2e6,on:1,mul:1,sz:'cm',lab:'Lunghezze'},boot:{n:'Scarponi',one:'scarpone',base:3.4e6,on:.65,mul:1.35,sz:'MP',lab:'Numeri'},pole:{n:'Bastoncini',one:'bastoncino',base:3e6,on:1.5,mul:1.8,sz:'cm',lab:'Lunghezze'}};
+/* Numeri di ogni tipo di prodotto. base = vendite mondiali all'anno; on, mul = peso dell'online e forza di un marchio; un, u1 = unità; long = si disegna per il lungo;
+   sc = scala dei costi dei componenti; gx, gt, gm = grafica di base, materica e massima; pk = imballo; jm = sconto materiali junior; lb = lavoro di un pezzo tipico;
+   fr, wh, mv = trasporto, magazzino, trasloco; ed = edizione limitata; ad, tu = pubblicità e prove; b1, b2 = rinnovo e novità di un marchio controllato;
+   st = passo tra due misure; oq, cq = quantità di forniture e commesse; os = spedizione online; rd = arrotondamento dei prezzi; s0, s1 = categoria tipo e primo prodotto */
+const KIND = {
+ ski:{n:'Sci',one:'sci',base:3.2e6,on:1,mul:1,sz:'cm',lab:'Lunghezze',un:'paia',u1:'paio',long:1,sc:.62,gx:8,gt:6,gm:5,pk:7,jm:.62,lb:1,fr:1,wh:1.2,mv:3,ed:9000,ad:1,tu:1,b1:6e4,b2:14e4,st:7,oq:1,cq:1,os:16,rd:10,s0:'am',s1:['pi','Prima neve']},
+ boot:{n:'Scarponi',one:'scarpone',base:3.4e6,on:.65,mul:1.35,sz:'MP',lab:'Numeri',un:'paia',u1:'paio',sc:.88,gx:7,gt:2,gm:5,pk:4,jm:.5,lb:.72,fr:.8,wh:.9,mv:3.5,ed:8000,ad:.8,tu:.8,b1:5e4,b2:11e4,st:1,oq:1,cq:1,os:16,rd:10,s0:'bam',s1:['bpi','Prima presa']},
+ pole:{n:'Bastoncini',one:'bastoncino',base:3e6,on:1.5,mul:1.8,sz:'cm',lab:'Lunghezze',un:'paia',u1:'paio',long:1,flat:1,sc:.36,gx:1.5,gt:2,gm:1.5,pk:1.2,jm:.62,lb:.1,fr:.25,wh:.25,mv:.6,ed:2500,ad:.6,tu:.35,b1:15e3,b2:35e3,st:5,oq:2,cq:7,os:6,rd:1,s0:'ppi',s1:['ppi','Primo ritmo']}
+};
 const ATTRS = {ski:ATTR,
  boot:[['power','Trasmissione'],['hold','Tenuta del tallone'],['prec','Precisione'],['comf','Comfort'],['ease','Calzata facile'],['warm','Calore'],['light','Leggerezza'],['walk','Camminata'],['damp','Assorbimento'],['dur','Durata']],
  pole:[['stiff','Rigidità'],['light','Leggerezza'],['swing','Bilanciamento'],['grip','Impugnatura'],['safe','Sicurezza'],['aero','Aerodinamica'],['versa','Versatilità'],['dur','Durata']]};
