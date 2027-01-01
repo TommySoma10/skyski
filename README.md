@@ -10,7 +10,10 @@ Apri `index.html`: non serve installare nulla. Le partite si salvano da sole nel
 
 - Progettare sci (punta, centro, coda, lunghezze, raggi, anima, ammortizzatori, lamine, soletta, piastra anche con pistone, attacco), scarponi (flex, volumi LV, MV e HV, ganci o BOA, scarpetta, suola), bastoncini (asta, impugnatura, rotella, punta), caschi (calotta, imbottitura, prese d'aria, protezione dagli urti obliqui, visiera, paraorecchie, taglie) e maschere (forma e altezza della lente, luce che passa, tecnologia, cambio lente, montatura, fascia, misure).
 - Progettare i propri componenti, 46 tipi: ammortizzatori, attacchi, piastre, anime, lamine, solette, scafi, scarpette, aste, impugnature, rotelle, calotte, visiere, lenti, montature e altri. Si sviluppano in alcuni mesi, si migliorano con nuove versioni e restano solo tuoi.
-- Disegnare la grafica partendo da 16 look pronti o copiando quella di un altro prodotto: motivi, fino a otto colori, scritte, logo e fino a tre bandiere nazionali da trascinare e ridimensionare sul prodotto, segni a mano, con Annulla e Ripeti. Il prodotto resta in vista, in verticale, di fianco ai comandi e segue le misure inserite.
+- Disegnare la grafica partendo da 28 look pronti o copiando quella di un altro prodotto: 50 motivi, fino a otto colori, scritte, logo e fino a tre bandiere nazionali da trascinare e ridimensionare sul prodotto, segni a mano, con Annulla e Ripeti. Il prodotto resta in vista, in verticale, di fianco ai comandi e segue le misure inserite.
+- Fissare i colori del gruppo, da due a otto: ogni prodotto nuovo nasce con quelli, i look pronti si possono vestire con gli stessi colori e li si ritrova in ogni scelta di colore.
+- Salvare fino a 30 grafiche con un nome e usarle su altri sci o su altri prodotti.
+- Passare dal tema chiaro a quello scuro con un tasto, o lasciarlo seguire il dispositivo.
 - Controllare le norme: per gli sci i limiti FIS, per i caschi la classe EN 1077 e l'idoneità a slalom, gigante e velocità (regole semplificate).
 - Scegliere il marchio tra 52 simboli, le proprie iniziali o un'immagine caricata, e tra 31 caratteri, e cambiare nome all'azienda, anche a partita iniziata. Il gioco propone nomi per azienda e modelli, in italiano e in inglese.
 - Scaricare la foto di ogni prodotto o di tutta la collezione in PNG.
@@ -54,7 +57,7 @@ Apri `index.html`: non serve installare nulla. Le partite si salvano da sole nel
 | `js/events.js` | Imprevisti, decisioni e mosse dei concorrenti |
 | `js/names.js`, `js/saves.js`, `js/photo.js` | Proposte di nomi, partite salvate, foto dei prodotti |
 | `js/engine.js` | Motore economico e mercato |
-| `js/art.js`, `js/head.js` | Disegno dei prodotti; in `head.js` caschi e maschere |
+| `js/art.js`, `js/pats.js`, `js/head.js` | Disegno dei prodotti; in `pats.js` altri 25 motivi, in `head.js` caschi e maschere |
 | `js/marks.js` | Simboli e caratteri del marchio |
 | `js/flags.js` | 56 bandiere nazionali in vettoriale, forme e posizione sui prodotti |
 | `js/ui.js` | Schermate |

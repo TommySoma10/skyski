@@ -5,7 +5,15 @@ let U={dg:'l',tab:'sede',mid:0,step:'idea',kd:'ski',seg:'pi',cmp:-1,gx:'look',to
 let NEW={name:'Nevaio',color:'#d8232a',logo:'m',f:'bc',hq:'it',diff:'atelier',focus:'ski',sc:'',tk:1,sb:0,cash:0};
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 const mixW=(h,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*(1-k)+255*k).toString(16).padStart(2,'0')).join('');
-function paint(c){const r=document.documentElement.style;r.setProperty('--b',c);r.setProperty('--b2',mixW(c,.45));r.setProperty('--bt',lum(c)>.36?'#14181b':'#fff');const t=document.querySelector('meta[name=theme-color]');if(t)t.content=c}
+/* --bm: colore del marchio dentro le pagine, corretto se si confonde con lo sfondo del tema */
+function paint(c){const r=document.documentElement.style,d=isDark();r.setProperty('--b',c);r.setProperty('--bm',d&&ctr(c,'#111416')<2.2?mixW(c,.55):!d&&ctr(c,'#ffffff')<1.25?'#8d979e':c);r.setProperty('--b2',mixW(c,.45));r.setProperty('--bt',lum(c)>.36?'#14181b':'#fff');const t=document.querySelector('meta[name=theme-color]');if(t)t.content=c}
+/* Tema chiaro o scuro. Senza una scelta segue il dispositivo; la scelta vale per tutte le partite */
+/* Il tema si legge qui e non prima: letta nei primissimi istanti, la memoria del browser a volte risulta vuota e la partita non si riapre */
+const TEMA='builtski-tema';try{const t=localStorage.getItem(TEMA);if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
+const temaV=()=>document.documentElement.dataset.theme||'', isDark=()=>temaV()?temaV()==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+function setTema(v){if(v)document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme;try{v?localStorage.setItem(TEMA,v):localStorage.removeItem(TEMA)}catch(e){}render()}
+const temaB=()=>{const d=isDark(),t=d?'Passa al tema chiaro':'Passa al tema scuro';return `<button class="bt ico" data-a="tema" data-v="${d?'light':'dark'}" aria-label="${t}" title="${t}"><svg viewBox="0 0 24 24" aria-hidden="true">${d?'<circle cx="12" cy="12" r="4.6" fill="currentColor"/><path d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>':'<path d="M20.500 14.200A8.600 8.600 0 0 1 9.800 3.500 8.800 8.800 0 1 0 20.500 14.200Z" fill="currentColor"/>'}</svg></button>`};
+const temaSet=()=>`<details ${U.dtm?'open':''} data-dt="dtm"><summary>Aspetto: ${{dark:'scuro',light:'chiaro'}[temaV()]||'come il dispositivo'}</summary><div style="padding-top:6px">${chips('tema',[['','Come il dispositivo'],['light','Chiaro'],['dark','Scuro']],temaV())}</div></details>`;
 /* iPhone e iPad: nel browser si spiega come aggiungere il gioco alla schermata Home. HAPP = aperto da quell'icona */
 const IDEV=/iPhone|iPod/.test(navigator.userAgent)?'iPhone':/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'iPad':'', HAPP=navigator.standalone===true;
 const homeTip=()=>IDEV&&!HAPP?`<details ${U.dhm?'open':''} data-dt="dhm"><summary>Metti BuiltSki sul tuo ${IDEV}</summary><div class="home"><img src="img/icona-180.png" alt="Icona di BuiltSki" width="56" height="56"><ol><li>In Safari tocca Condividi. Se non lo vedi, è nel menu con i tre puntini.</li><li>Scegli «Aggiungi alla schermata Home».</li><li>Tocca «Aggiungi».</li></ol><small class="mut">L'app può partire senza le partite fatte qui. Per portarle con te, prima usa «Scarica o copia questa» in Sede, poi caricala nell'app.</small></div></details>`:'';
@@ -44,7 +52,7 @@ const cashF=(id,v,a)=>`<div style="max-width:420px"><label for="${id}">Cifra in 
 const moneyBox=()=>{if(U.ac<0)U.ac=0;return G.sb?'':`<details ${U.dmb?'open':''} data-dt="dmb"><summary>Aggiungi soldi o passa a sandbox</summary><div class="stackv" style="padding-top:6px">${cashF('v-cash',U.ac||2e6,'acash')}<div class="row">${bt('addm','Aggiungi alla cassa','','p')}${bt('sbox','Passa a sandbox')}</div><small class="mut">Sono capitale versato: non cambiano utili né valore dell'azienda.${G.sc?' Lo scenario finisce.':''}</small></div></details>`};
 function vStart(){
   const h=siteOf(NEW),R=REG[NEW.hq],H0=HQ[NEW.hq];
-  return `<div class="start"><div class="w"><h1 style="font-size:clamp(34px,5vw,52px)">BuiltSki</h1><p style="margin-top:10px">Progetta sci, scarponi, bastoncini, caschi e maschere e sfida i marchi veri in ${keys(REG).length} paesi.</p>
+  return `<div class="start"><div class="w"><div class="row" style="justify-content:space-between"><h1 style="font-size:clamp(34px,5vw,52px)">BuiltSki</h1>${temaB()}</div><p style="margin-top:10px">Progetta sci, scarponi, bastoncini, caschi e maschere e sfida i marchi veri in ${keys(REG).length} paesi.</p>
   <div id="hero">${hero()}</div>
   ${svAll().l.length?`<div class="form" style="margin-bottom:14px"><h2>Le tue partite</h2>${savesV()}</div>`:''}
   <div class="form"><div class="g2 eq"><div class="stackv"><div><label for="n-name">Nome dell'azienda</label><input type="text" id="n-name" maxlength="18" value="${esc(NEW.name)}"></div>
@@ -76,7 +84,7 @@ function namesUI(k,a){
 /* Testata */
 const TABS={sede:'Sede',atelier:'Atelier',coll:'Collezione',prove:'Prove',fab:'Fabbrica',merc:'Mercati',spon:'Sponsor',gare:'Gare',ric:'Ricerca',conc:'Concorrenti',acq:'Acquisizioni',fin:'Finanza'};
 const head=()=>`<header><div class="w"><div class="top"><div class="co big"><svg viewBox="-52 -44 104 88">${logo(G.co.logo,'currentColor',G.co.name,G.co.f)}</svg><span style="${esc(fontCss(G.co.f))}">${esc(G.co.name)}</span></div>
- <div class="kp"><b>${dateS()}</b><small>${FASI[mIdx()]}</small></div><div class="kp"><b>${G.sb?'Illimitata':keu(G.cash)}</b><small>${G.sb?'cassa, sandbox':'in cassa'}</small></div>${bt('next','Avanti un mese','1','y',G.over?'Partita finita':'')}${bt('next','3 mesi','3','',G.over?'Partita finita':'').replace('class="bt "','class="bt" style="border-color:currentColor"')}</div>
+ <div class="kp"><b>${dateS()}</b><small>${FASI[mIdx()]}</small></div><div class="kp"><b>${G.sb?'Illimitata':keu(G.cash)}</b><small>${G.sb?'cassa, sandbox':'in cassa'}</small></div>${bt('next','Avanti un mese','1','y',G.over?'Partita finita':'')}${bt('next','3 mesi','3','',G.over?'Partita finita':'').replace('class="bt "','class="bt" style="border-color:currentColor"')}${temaB()}</div>
  <nav aria-label="Reparti">${keys(TABS).map(k=>`<button data-a="tab" data-v="${k}" ${U.tab===k?'aria-current="page"':''}>${TABS[k]}${k==='sede'&&(G.ev||[]).length?` <span class="bdg" aria-label="${G.ev.length} da decidere">${G.ev.length}</span>`:''}</button>`).join('')}</nav></div></header>`;
 
 /* Prima stagione guidata: ogni passo si chiude da solo quando l'azione è fatta */
@@ -145,8 +153,9 @@ function vSede(){
   <section class="stackv"><h2>Da fare</h2>${advice().map(([t,k])=>`<button class="opt" data-a="tab" data-v="${k}"><b>${esc(t)}</b><small>Vai a ${TABS[k.split(":")[0]]}</small></button>`).join('')||'<p>Tutto sotto controllo. Vai avanti di un mese.</p>'}
   ${h.length>1&&!G.sb?`<h3>Cassa, ultimi ${h.length} mesi</h3>${cols2(h,x=>x.cash)}`:''}
   <details><summary>Traguardi: ${keys(G.goals).filter(k=>GOALS[k]).length} su ${goalsL().length}</summary><div class="chips" style="padding-top:6px">${goalsL().map(k=>`<span class="chip" style="cursor:default;min-height:0" aria-pressed="${!!G.goals[k]}">${GOALS[k][0]}</span>`).join('')}</div></details>
-  <details ${U.dsv?'open':''} data-dt="dsv"><summary>Le tue partite: ${svAll().l.length||1}</summary><div class="stackv" style="padding-top:6px">${savesV()}<div class="row">${bt('reset','Nuova partita')}${bt('export','Scarica o copia questa')}${bt('import','Carica una partita')}</div></div></details>${homeTip()}${moneyBox()}${evSet()}</section></div>
+  <details ${U.dsv?'open':''} data-dt="dsv"><summary>Le tue partite: ${svAll().l.length||1}</summary><div class="stackv" style="padding-top:6px">${savesV()}<div class="row">${bt('reset','Nuova partita')}${bt('export','Scarica o copia questa')}${bt('import','Carica una partita')}</div></div></details>${homeTip()}${moneyBox()}${evSet()}${temaSet()}</section></div>
   <section class="stackv"><h2>Il tuo marchio</h2><div class="row" style="gap:10px"><svg viewBox="-52 -52 104 104" width="72" height="72" aria-hidden="true" style="flex:none;color:var(--b)">${logo(G.co.logo,'currentColor',G.co.name,G.co.f)}</svg><span style="font-size:26px;line-height:1.2;overflow-wrap:anywhere;${esc(fontCss(G.co.f))}">${esc(G.co.name)}</span></div><div>${bt('brand',U.br?'Chiudi':'Cambia nome, simbolo o carattere')}</div>
+  <h3>Colori del gruppo</h3><div class="row">${gpRow()}${bt('gpe',U.gpe?'Chiudi':'Modifica')}</div>${U.gpe?gpEd():''}
   ${U.br?`<h3>Nome</h3><div class="row"><input type="text" id="c-name" maxlength="18" aria-label="Nuovo nome dell'azienda" value="${esc(G.co.name)}" style="flex:1 1 170px;width:auto;max-width:300px">${bt('ren','Usa questo nome','','p')}${bt('nmo',U.nm==='co'?'Chiudi le proposte':'Proponi un nome','co')}</div>${U.nm==='co'?namesUI('co','ren'):''}<p class="sm mut">Il nome cambia ovunque, anche sui prodotti già in vendita. Il simbolo cambia su tutti i prodotti, il carattere su quelli nuovi e sulle bozze.</p><h3>Simbolo</h3>${logoUI(G.co.logo,'colog','',G.co.name,G.co.f)}<h3>Carattere</h3>${fontUI(G.co.f||'bc','cofont','',G.co.name)}`:''}</section></main>`;
 }
 
@@ -251,7 +260,24 @@ const GLAY={std:{bx:29,by:0,bs:100,mx:85,my:0,mz:85},tr:{bx:24,by:0,bs:100,mx:85
 const autoG=g=>[GLAY,HLAY].some(Q=>keys(Q).some(q=>keys(Q[q]).every(k=>g[k]===Q[q][k])));
 function placeG(m){const g=m.gfx;if(kind(m)==='helm'){Object.assign(g,HLAY[visLen(m)?'si':'no']);const A=FPOS[flK(m)],B=FPOS[visLen(m)?'helm':'helmv'];for(const q of FSL)if(hasF(g,q)&&g[q+'x']===B[q][0]&&g[q+'y']===B[q][1]){g[q+'x']=A[q][0];g[q+'y']=A[q][1]}}if(kind(m)==='ski')Object.assign(g,GLAY[hasMod(m)?'m'+(rotG(g,'b')?1:0)+(rotG(g,'m')?1:0):rotG(g,'b')?'tr':'std'])}
 const PCOL={ski:[['cs','Fianchetti'],['cb','Soletta'],['ct','Attacco']],boot:[['cu','Gambetto'],['cs','Ganci e rotelle'],['cb','Suola'],['ct','Scarpetta e strap']],pole:[['cs','Impugnatura'],['cb','Rotella'],['ct','Lacciolo']],helm:[['cs','Comandi e fibbia'],['cb','Cinturino'],['ct','Orecchie e interno']],gogg:[['cb','Lente'],['cs','Montatura'],['ct','Schiuma e fibbie']]};
-const col=(k,n,v,ex='')=>`<span class="row" style="gap:7px"><input type="color" id="g-${k}" data-g="${k}" value="${v}"><label for="g-${k}">${n}</label>${ex}</span>`;
+/* Colori del gruppo: sempre gli stessi su ogni prodotto. Finché non li scegli partono dal colore del marchio */
+const GPN=['Fondo','Secondo','Terzo'], gpN=i=>GPN[i]||(i+1)+'°', GPMAX=8;
+const gpal=()=>G.co.pal||[G.co.color,G.co.color==='#ffffff'?'#d8232a':'#ffffff',lum(G.co.color)<.03?'#6d757c':'#14181b',mixW(G.co.color,.55)];
+/* Colore delle scritte: quello del gruppo che si legge meglio sul fondo, altrimenti bianco o nero */
+const ctr=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)};
+const gpTxt=p=>{const b=p.slice(1).sort((a,c)=>ctr(c,p[0])-ctr(a,p[0]))[0];return b&&ctr(b,p[0])>=4.5?b:lum(p[0])>.18?'#111111':'#ffffff'};
+function gpDress(m){const p=gpal(),g=m.gfx,k=kind(m);Object.assign(g,{c1:p[0],c2:p[1],c3:p[2]||p[0],x:p.slice(3),txt:gpTxt(p),to:'',lc:''});if(k==='gogg')g.cb=vivid(p);if(k==='helm')g.cu=vivid(p)}
+const gpRow=()=>`<span class="gpr" role="img" aria-label="Colori del gruppo">${gpal().map(c=>`<i style="background:${c}"></i>`).join('')}</span>`;
+const gpSet=(i,v)=>{const p=gpal().slice();if(!hex(v)||!(i<p.length))return;p[i]=v;G.co.pal=p;document.querySelectorAll('.gpr').forEach(e=>e.children[i].style.background=v)};
+/* Modifica dei colori del gruppo: in Sede e nell'Atelier; m = prodotto aperto, se c'è */
+const gpEd=m=>{const p=gpal(),dr=G.models.filter(canDraw);return `<div class="pan stackv"><div class="cols">${p.map((c,i)=>`<span class="row" style="gap:7px"><input type="color" id="gp-${i}" data-gp="${i}" value="${c}"><label for="gp-${i}">${gpN(i)}</label>${p.length>2?`<button class="bt x" data-a="gpdel" data-v="${i}" aria-label="Togli il ${i+1}° colore">×</button>`:''}</span>`).join('')}${bt('gpadd','+ Colore','','',p.length>=GPMAX?'Massimo otto colori':'')}</div>
+  <div class="row">${m?bt('gpfrom','Prendi i colori di questo prodotto'):''}${dr.length?bt('gpall',`Usa su tutte le bozze (${dr.length})`):''}</div>
+  <details ${U.dgp?'open':''} data-dt="dgp"><summary>Parti da una palette pronta</summary><div class="pals">${palsB('gppal',p)}</div></details><small class="mut">Ogni prodotto nuovo nasce con questi colori. Quelli già in vendita non cambiano.</small></div>`};
+const palsB=(a,c)=>PALS.map((p,i)=>`<button class="opt" data-a="${a}" data-v="${i}" aria-label="Palette ${i+1}" aria-pressed="${p.every((x,j)=>x===c[j])}">${p.map(c=>`<span style="background:${c}"></span>`).join('')}</button>`).join('');
+/* Ogni colore è un tasto: si apre con i colori del gruppo, quelli del prodotto e la scelta libera */
+const swB=(a,k,c,on)=>`<button class="sw" style="background:${c}" data-a="${a}" data-k="${k}" data-v="${c}" aria-label="Colore ${c}" aria-pressed="${!!on}"></button>`;
+const col=(k,n,v,ex='')=>{const on=U.cop===k,g=on?cur().gfx:0,p=on?gpal():0,o=on?[...new Set([g.c1,g.c2,g.c3,...g.x,g.txt])].filter(c=>!p.includes(c)):0;
+  return `<span class="row" style="gap:7px"><button class="sw cb" style="background:${v}" data-a="cop" data-v="${k}" aria-expanded="${on}" aria-label="${n}: ${v}"></button><span>${n}</span>${ex}</span>${on?`<div class="pan cpk"><b class="sm">${n}: colori del gruppo</b><div class="row">${p.map(c=>swB('cset',k,c,c===v)).join('')}</div>${o.length?`<small class="mut">Già su questo prodotto</small><div class="row">${o.map(c=>swB('cset',k,c,c===v)).join('')}</div>`:''}<div class="row"><input type="color" id="g-${k}" data-g="${k}" value="${v}"><label for="g-${k}" style="font-weight:500">Un altro colore</label></div></div>`:''}`};
 const gr=(id,l,g,a,b,s,f)=>rng('g_'+id,l,g[id],a,b,s,f||(v=>v+'%'),'gn'), gsel=(id,l,o,g)=>`<div><label for="s-${id}">${l}</label><select id="s-${id}" data-gs="${id}">${o.map(([v,n])=>opt(v,n,g[id])).join('')}</select></div>`;
 const gchk=(id,l,g)=>`<label class="row" style="flex-wrap:nowrap"><input type="checkbox" data-gc="${id}" ${g[id]?'checked':''} style="width:22px;height:22px;flex:none"> ${l}</label>`;
 /* Annulla e ripeti valgono per ogni modifica della grafica: si confronta il disegno prima e dopo */
@@ -276,16 +302,44 @@ const LOOKS=[
  {n:'Anni Ottanta',c:['#ffffff','#ff5fa2','#19c2d1','#ffcf0a'],txt:'#23204f',pat:'diag',f:'ru',p2:'punti',o2:35,z2:'es',cs:'#ff5fa2'},
  {n:'Fuoco',c:['#111111','#ff4d2e','#ffb400','#ffe14a'],txt:'#ffffff',pat:'fiamme',f:'bu'},
  {n:'Pixel',c:['#23204f','#7a3fd1','#19c2d1'],txt:'#ffffff',pat:'pixel',f:'tk'},
- {n:'Racer blu',c:['#0a4fd0','#ffffff','#0b1d3a'],txt:'#ffffff',pat:'raggi',f:'sy',ps:110}];
+ {n:'Racer blu',c:['#0a4fd0','#ffffff','#0b1d3a'],txt:'#ffffff',pat:'raggi',f:'sy',ps:110},
+ {n:'Maglione',c:['#a3192b','#ffffff','#14181b'],txt:'#ffffff',pat:'nordico',f:'al',fin:'opaca',cs:'#14181b'},
+ {n:'Abetaia',c:['#f3ead7','#1f4d3a','#7ea36b','#c9753d'],txt:'#1f3b2d',pat:'abeti',f:'rk',fin:'opaca',cs:'#1f3b2d'},
+ {n:'Alba',c:['#1d2a55','#eef3f6','#ff7a4d','#8fb3c9'],txt:'#14181b',to:'#ffffff',pat:'alba',f:'ba'},
+ {n:'Strisce 76',c:['#4a2a1a','#f2b33d','#e2622b','#f3e3c3'],txt:'#f3e3c3',pat:'retro',f:'ri',cs:'#4a2a1a'},
+ {n:'Synth',c:['#1a1038','#19e0e8','#ff4fb0'],txt:'#ffffff',pat:'griglia',f:'or',cs:'#ff4fb0'},
+ {n:'Rally',c:['#ffffff','#0a4fd0','#d8232a','#ffcf0a'],txt:'#14181b',pat:'schegge',f:'rs'},
+ {n:'Scozzese',c:['#7d1420','#14361f','#f2d26b','#14181b'],txt:'#ffffff',pat:'tartan',f:'ab',fin:'opaca',cs:'#14181b'},
+ {n:'Safari',c:['#d9a55b','#3b2416','#1b1410'],txt:'#1b1410',to:'#f3e3c3',pat:'leo',f:'pa',fin:'opaca',cs:'#1b1410'},
+ {n:'Iceberg',c:['#dff1f7','#3a8fb7','#0e3b57'],txt:'#0e3b57',pat:'ghiaccio',f:'mi',cs:'#0e3b57'},
+ {n:'Festa',c:['#23204f','#ffcf0a','#ff5fa2','#19c2d1','#ffffff'],txt:'#ffffff',pat:'cori',f:'bu'},
+ {n:'Colata',c:['#14181b','#c7ff3d','#00a05a'],txt:'#ffffff',pat:'colate',f:'pm',cs:'#c7ff3d'},
+ {n:'Brillante',c:['#0b1d3a','#4f8dd8','#a9c9ea','#ffffff'],txt:'#ffffff',pat:'cristalli',to:'#0b1d3a',f:'ex'}];
 /* Il colore più vivo di un look: diventa la tinta della lente o della visiera */
 const vivid=c=>c.slice().sort((a,b)=>{const f=x=>{const [,q,l]=hsl(x);return q*(1-Math.abs(2*l-1))};return f(b)-f(a)})[0];
-const lookG=(m,l,own)=>{const g=m.gfx,o={...g,pat:l.pat,p2:l.p2||'',ps:l.ps||100,pr:0,po:l.po||100,pz:'tutto',o2:l.o2||100,z2:l.z2||'tutto',fl:0,f:l.f,fin:l.fin||'lucida'};
-  if(!own)Object.assign(o,{c1:l.c[0],c2:l.c[1],c3:l.c[2],x:l.c.slice(3),txt:l.txt,to:'',lc:'',cu:'',cs:kind(m)==='boot'?(lum(l.c[0])>.5?'#14181b':'#d9dfe3'):l.cs||'#16191b'});
+/* own: '' colori del look, 'g' colori del gruppo, '1' colori che il prodotto ha già */
+const lkC=()=>U.lkc===undefined?(G.co.pal?'g':''):U.lkc;
+const lookG=(m,l,own)=>{if(own==='g'){const p=gpal();l={...l,c:[p[0],p[1],p[2]||p[0],...p.slice(3)],txt:gpTxt(p),to:''};own=''}const g=m.gfx,o={...g,pat:l.pat,p2:l.p2||'',ps:l.ps||100,pr:0,po:l.po||100,pz:'tutto',o2:l.o2||100,z2:l.z2||'tutto',fl:0,f:l.f,fin:l.fin||'lucida'};
+  if(!own)Object.assign(o,{c1:l.c[0],c2:l.c[1],c3:l.c[2],x:l.c.slice(3),txt:l.txt,to:l.to||'',lc:'',cu:'',cs:kind(m)==='boot'?(lum(l.c[0])>.5?'#14181b':'#d9dfe3'):l.cs||'#16191b'});
   if(!own&&kind(m)==='gogg')o.cb=vivid(l.c);if(!own&&kind(m)==='helm')o.cu=vivid(l.c);
   if(l.bs)Object.assign(o,{bs:Math.round(g.bs*l.bs/100/5)*5,mz:Math.round(g.mz*l.mz/85/5)*5});return o};
 /* Copia il look di un altro prodotto. Tra tipi diversi passano colori, motivo, caratteri e logo, non le posizioni */
 const GCOP=['c1','c2','c3','txt','to','pat','p2','ps','pr','po','pz','o2','z2','fl','f','mode','lk','lc','lb','img','fin','mir','sb','sm'];
 function copyG(from,to){const a=JSON.parse(JSON.stringify(from.gfx));if(kind(from)===kind(to))return a;const g={...to.gfx,x:a.x,cu:kind(to)==='helm'?to.gfx.cu:''};for(const k of GCOP)if(a[k]!==undefined)g[k]=a[k];for(const q of FSL)if(hasF(a,q)){flagNew(g,q,a[q+'k'],flK(to));g[q+'s']=a[q+'s'];g[q+'b']=a[q+'b']}else g[q+'k']='';return g}
+/* Copia pronta per il prodotto m: se le scritte sono ai posti di partenza si adattano a visiera e ammortizzatore */
+const useG=(x,m)=>{const t={...m,gfx:copyG(x,m)};if(autoG(t.gfx))placeG(t);return t.gfx};
+/* Grafiche salvate: stanno nella partita e valgono per ogni sci; sugli altri prodotti passano colori, motivo, carattere e logo */
+const GLMAX=30, glL=()=>G.gl||[];
+function glDlg(){
+  const m=cur(),d=$('#dlg'),L=glL();let n=m.name,i=2;while(L.some(x=>nKey(x.nm)===nKey(n)))n=(m.name.slice(0,19)+' '+i++);
+  d.innerHTML=`<div class="stackv"><h3>Salva questa grafica</h3><div class="looks ${kind(m)}" style="grid-template-columns:minmax(0,1fr)"><div>${mini(m,m.gfx)}</div></div><div><label for="gl-n">Nome</label><input type="text" id="gl-n" maxlength="22" value="${esc(n)}"></div><p id="er" class="sm mut">La ritrovi in Grafica, Look. Salva colori, motivo, scritte, logo, bandiere e disegno.</p><div class="row"><button class="bt p" id="gl-s">Salva</button><button class="bt" id="dn">Annulla</button></div></div>`;
+  const f=$('#gl-n'),go=()=>{const v=f.value.trim(),o=L.find(x=>nKey(x.nm)===nKey(v));if(!v){$('#er').textContent='Scrivi un nome.';return}
+    if(o&&$('#gl-s').dataset.r!==v){$('#gl-s').dataset.r=v;$('#gl-s').textContent='Sostituisci';$('#er').textContent=`«${o.nm}» esiste già: tocca Sostituisci oppure cambia nome.`;return}
+    if(!o&&L.length>=GLMAX){$('#er').textContent=`Hai già ${GLMAX} grafiche: eliminane una prima.`;return}
+    const g=JSON.parse(JSON.stringify(m.gfx));if(g.lk!=='img')g.img='';const e={id:o?o.id:G.nid++,nm:v,seg:m.seg,gfx:g};G.gl=o?L.map(x=>x===o?e:x):[e,...L];d.close();render();snack('Grafica salvata: '+v)};
+  $('#gl-s').onclick=go;f.oninput=()=>{$('#gl-s').textContent='Salva';delete $('#gl-s').dataset.r};f.onkeydown=e=>{if(e.key==='Enter')go()};$('#dn').onclick=()=>d.close();if(!d.open)d.showModal();f.select();
+}
+const glV=m=>{const k=kind(m),l=glL().slice().sort((a,b)=>(kind(b)===k)-(kind(a)===k));return l.length?`<h3>Le tue grafiche</h3><div class="looks ${k}">${l.map(x=>`<div class="gl"><button class="opt" data-a="gla" data-v="${x.id}">${mini(m,useG(x,m))}<b class="sm">${esc(x.nm)}</b>${kind(x)===k?'':`<small class="mut">da ${KIND[kind(x)].n.toLowerCase()}</small>`}</button><button class="bt x" data-a="gld" data-v="${x.id}" aria-label="Elimina la grafica ${esc(x.nm)}">×</button></div>`).join('')}</div>`:''};
 /* Colori: varianti dello stesso gruppo */
 const hsl=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m;return [d?((M===r?(g-b)/d+6:M===g?(b-r)/d+2:(r-g)/d+4)*60)%360:0,d?d/(1-Math.abs(2*l-1)):0,l]};
 const hexL=(h,s,l)=>{const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return Math.round((l-a*Math.max(-1,Math.min(k-3,9-k,1)))*255).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)};
@@ -300,17 +354,17 @@ const mini=(m,g)=>{const x={...m,gfx:g},k=kind(m),S=space(x);if(HBOX[k])return `
 function gfxView(m){
   const g=m.gfx,k=kind(m),lg=isL(k),PX=lg?"Distanza dall'alto":'In orizzontale',PY=lg?'Di lato':'In verticale',two=c=>`<div class="g2 eq" style="gap:6px 22px">${c}</div>`,Z=keys(ZONE).filter(z=>k!=='gogg'||!['ce','es'].includes(z)).map(z=>[z,k==='gogg'&&z!=='tutto'?{av:'A sinistra',di:'A destra'}[z]:ZONE[z]]),YM=k==='gogg'?30:90;if(!GTAB.some(t=>t[0]===U.gx))U.gx='look';
   const gx=U.gx,h=ghOf(m),pick3=(a,q,o,on)=>`<div class="chips">${o.map(([v,n])=>`<button class="chip" data-a="${a}" data-k="${q}" data-v="${v}" aria-pressed="${on(v)}">${n}</button>`).join('')}</div>`;
-  const nav=`<div class="gbar"><div class="steps">${GTAB.map(([v,n])=>chip('gx',v,n,gx===v)).join('')}</div><div class="row" id="gund">${undoB(m)}</div></div>`;
+  const nav=`<div class="gbar"><div class="steps">${GTAB.map(([v,n])=>chip('gx',v,n,gx===v)).join('')}</div><div class="row"><div class="row" id="gund">${undoB(m)}</div>${bt('gsv','Salva grafica')}</div></div>`;
   if(gx==='look'){
     const ot=G.models.filter(x=>x.id!==m.id).sort((a,b)=>(kind(b)===k)-(kind(a)===k)).slice(0,U.gm2?60:6),dr=G.models.filter(x=>x.id!==m.id&&canDraw(x));
-    return nav+`<div class="row" style="justify-content:space-between"><h3>Look pronti</h3>${chips('lkc',[['','Colori del look'],['1','Tieni i miei colori']],U.lkc||'')}</div>
-    <div class="looks ${k}">${LOOKS.map((l,i)=>`<button class="opt" data-a="look" data-v="${i}">${mini(m,lookG(m,l,U.lkc))}<b class="sm">${l.n}</b></button>`).join('')}</div>
-    <div class="row">${bt('lrand','Sorprendimi')}${dr.length?bt('lall',`Usa questo look su tutte le bozze (${dr.length})`):''}</div>
+    return nav+glV(m)+`<div class="row" style="justify-content:space-between"><h3>Look pronti</h3><div class="row" style="gap:6px"><small class="mut">Colori</small>${chips('lkc',[['','Del look'],['g','Del gruppo'],['1','Attuali']],lkC())}</div></div>
+    <div class="looks ${k}">${LOOKS.slice(0,U.lk2?99:12).map((l,i)=>`<button class="opt" data-a="look" data-v="${i}">${mini(m,lookG(m,l,lkC()))}<b class="sm">${l.n}</b></button>`).join('')}</div>
+    <div class="row">${U.lk2?'':bt('lk2',`Altri look (${LOOKS.length-12})`)}${bt('lrand','Sorprendimi')}${dr.length?bt('lall',`Usa questo look su tutte le bozze (${dr.length})`):''}</div>
     ${ot.length?`<h3>Copia da un tuo prodotto</h3><div class="looks">${ot.map(x=>`<button class="opt" data-a="lcopy" data-v="${x.id}">${mini(x,x.gfx)}<b class="sm">${esc(x.name)}</b></button>`).join('')}</div>${!U.gm2&&G.models.length>7?bt('gm2','Mostra tutti'):''}`:''}`}
   if(gx==='pat'){
     const L=U.pl?1:0,cur=L?g.p2:g.pat,kz=L?'z2':'pz',ko=L?'o2':'po';
-    return nav+`<div class="chips">${chip('pl','0','Primo motivo',!L)}${chip('pl','1','Secondo, sopra il primo',L)}</div>
-    <div class="pats">${[...(L?[['','Nessuno']]:[]),...keys(PATS).filter(q=>!L||q!=='tinta').map(q=>[q,PATS[q]])].map(([q,n])=>`<button class="opt" data-a="pat" data-v="${q}" aria-pressed="${cur===q}"><svg viewBox="0 -90 300 180"><rect y="-90" width="300" height="180" fill="${g.c1}"/>${q?pattern(q,300,90,cols(g),'t'+q):''}</svg><small>${n}</small></button>`).join('')}</div>
+    return nav+`<div class="chips">${chip('pl','0','Primo motivo',!L)}${chip('pl','1','Secondo, sopra il primo',L)}</div><div class="steps">${[['','Tutti'],...keys(PATG).map(q=>[q,PATG[q][0]])].map(([v,n])=>chip('pq',v,n,(U.pq||'')===v)).join('')}</div>
+    <div class="pats">${[...(L?[['','Nessuno']]:[]),...keys(PATS).filter(q=>(!L||q!=='tinta')&&(!U.pq||q==='tinta'||PATG[U.pq][1].includes(q))).map(q=>[q,PATS[q]])].map(([q,n])=>`<button class="opt" data-a="pat" data-v="${q}" aria-pressed="${cur===q}"><svg viewBox="0 -90 300 180"><rect y="-90" width="300" height="180" fill="${g.c1}"/>${q?pattern(q,300,90,cols(g),'t'+q):''}</svg><small>${n}</small></button>`).join('')}</div>
     ${two(`<div class="stackv" style="gap:4px"><b class="sm">Dove</b>${pick3('gset',kz,Z,v=>g[kz]===v)}</div>`+gr(ko,'Intensità',g,10,100,5)+gr('ps','Grandezza',g,60,260,5)+gr('pr','Rotazione',g,-90,90,5,v=>v+'°'))}${gchk('fl','Capovolgi',g)}`}
   if(gx==='scr'){
     if(!['b','m','l'].includes(U.dg))U.dg='l';const e=U.dg,on=e==='l'?g.lk!=='no':!!g[e==='b'?'sb':'sm'],N={b:'Marchio',m:'Modello',l:'Simbolo'},vis=q=>q==='l'?g.lk!=='no':g[q==='b'?'sb':'sm'];
@@ -330,17 +384,18 @@ function gfxView(m){
       +`<div class="row">${bt('flcol','Vesti il prodotto con questi colori')}${bt('fldel','Togli la bandiera')}</div><details ${U.dfl?'open':''} data-dt="dfl"><summary>Cambia nazione</summary>${grid}</details><details ${U.dp?'open':''} data-dt="dp"><summary>Posizione precisa</summary>${two(gr(q+'x',PX,g,0,100,1)+(g[q+'s']==='fas'&&lg?'':gr(q+'y',PY,g,-YM,YM,1)+gr(q+'r','Rotazione',g,-180,180,5,v=>v+'°')))}</details>`:grid}`}
   if(gx==='draw')return nav+`<div class="chips">${chip('tool','p','Pennello',U.tool==='p')}${chip('tool','s','Timbro',U.tool==='s')}${chip('tool','e','Gomma',U.tool==='e')}${!lg?'':chip('mir','','Simmetrico',U.mir)}${bt('clear','Cancella tutto','','',g.st.length?'':'Nessun segno')}</div>
    ${U.tool==='s'?`<div class="row">${keys(STAMP).map(q=>`<button class="opt lg" data-a="stamp" data-v="${q}" aria-label="${q}" aria-pressed="${U.ts===q}"><svg viewBox="-52 -52 104 104"><path d="${STAMP[q]}" fill="currentColor" fill-rule="evenodd"/></svg></button>`).join('')}</div>`:''}
-   ${U.tool==='e'?'':`<div class="row">${[...new Set([g.c1,g.c2,g.c3,...g.x,...TC])].slice(0,12).map(c=>`<button class="sw" style="background:${c}" data-a="tcol" data-v="${c}" aria-label="Colore ${c}" aria-pressed="${U.tc===c}"></button>`).join('')}<input type="color" id="t-col" value="${U.tc}" aria-label="Altro colore"></div>`}
+   ${U.tool==='e'?'':`<div class="row">${[...new Set([...gpal(),g.c1,g.c2,g.c3,...g.x,...TC])].slice(0,16).map(c=>`<button class="sw" style="background:${c}" data-a="tcol" data-v="${c}" aria-label="Colore ${c}" aria-pressed="${U.tc===c}"></button>`).join('')}<input type="color" id="t-col" value="${U.tc}" aria-label="Altro colore"></div>`}
    <div><label for="t-w">Dimensione<span class="v" id="o-tw">${U.tw}</span></label><input type="range" id="t-w" min="2" max="90" value="${U.tw}"></div>
    <div id="cv" class="${k}">${canv(m)}</div><small class="mut">${!lg?'':'Sopra la metà anteriore, sotto la posteriore. '}${k==='gogg'?'Il disegno va sulla fascia. ':''}Puoi disegnare anche sul prodotto. ${g.st.length} segni su 160.</small>`;
-  return nav+`<div class="pals">${PALS.map((p,i)=>`<button class="opt" data-a="pal" data-v="${i}" aria-label="Palette ${i+1}" aria-pressed="${p[0]===g.c1&&p[1]===g.c2&&p[2]===g.c3}">${p.map(c=>`<span style="background:${c}"></span>`).join('')}</button>`).join('')}</div>
+  return nav+`<h3>Colori del gruppo</h3><div class="row">${gpRow()}${bt('gpuse','Usa su questo prodotto','','p')}${bt('gpe',U.gpe?'Chiudi':'Modifica')}</div>${U.gpe?gpEd(m):''}
+   <h3>Palette pronte</h3><div class="pals">${palsB('pal',[g.c1,g.c2,g.c3,...g.x])}</div>
    <div class="chips">${keys(TWK).map(t=>chip('twk',t,TWK[t][0])).join('')}${chip('twk','giro','Scambia i ruoli')}</div>
    <h3>Grafica</h3><div class="cols">${col('c1','Fondo',g.c1)}${col('c2','Secondo',g.c2)}${col('c3','Terzo',g.c3)}${g.x.map((c,i)=>col('x'+i,(i+4)+'°',c,`<button class="bt x" data-a="delc" data-v="${i}" aria-label="Togli il ${i+4}° colore">×</button>`)).join('')}${bt('addc','+ Colore','','',g.x.length>=5?'Massimo otto colori':'')}</div>
    <h3>Componenti</h3><div class="cols">${PCOL[k].map(([q,n])=>col(q,n,g[q]||g.c1)).join('')}${k==='ski'&&cmOf(m)?col('cm','Ammortizzatore',g.cm||cmOf(m)):''}${k==='helm'&&visLen(m)?col('cu','Visiera',g.cu||'#3a4652'):''}</div>
    ${two(`<div class="stackv" style="gap:4px"><b class="sm">Superficie</b>${pick3('gset','fin',[['lucida','Lucida'],['opaca','Opaca'],['tex','Materica']],v=>g.fin===v)}</div>${HBOX[k]?'':`<div class="stackv" style="gap:4px"><b class="sm">${k==='boot'?'Destro e sinistro':'Il secondo del paio'}</b>${pick3('gset','mir',[['uguali','Uguale'],['inv','Colori invertiti']],v=>g.mir===v)}</div>`}`)}`;
 }
 const chip2=(a,k,v,t,on)=>`<button class="chip" data-a="${a}" data-k="${k}" data-v="${v}" aria-pressed="${!!on}">${t}</button>`;
-const undoB=m=>{const h=ghOf(m);return bt('gundo','Annulla','','',h.u.length?'':'Niente da annullare')+bt('gredo','Ripeti','','',h.r.length?'':'Niente da ripetere')};
+const undoB=m=>{const h=ghOf(m),b=(a,t,on,d)=>`<button class="bt ico" data-a="${a}" aria-label="${t}" title="${on?t:a==='gundo'?'Niente da annullare':'Niente da ripetere'}" ${on?'':'disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg></button>`;return b('gundo','Annulla',h.u.length,'M8 4 3.500 8.500 8 13M4 8.500h10a6 6 0 0 1 0 12H9')+b('gredo','Ripeti',h.r.length,'M16 4l4.500 4.500L16 13M20 8.500H10a6 6 0 0 0 0 12h5')};
 const PALS=[['#0b1d3a','#ff4d2e','#f7f3e8','#ffc52e'],['#f7f3e8','#0b6e4f','#14181b','#ffb400'],['#111111','#c7ff3d','#ffffff','#6d757c'],['#ff5fa2','#19c2d1','#ffffff','#23204f'],['#ffffff','#d8232a','#0a4fd0','#111111'],['#2b1a4f','#ff7a1a','#ffd9a0','#e2559b'],['#c9d6dc','#0e3b57','#ffffff','#ff5a36'],['#ffcf0a','#111111','#ffffff','#d8232a'],['#1f3b2d','#e6d9b0','#7ea36b','#c9753d'],['#eef1f3','#14181b','#9aa4ab','#d8232a'],['#0a4fd0','#ffffff','#0b1d3a','#19c2d1'],['#3b0f1c','#e8b7a5','#ffffff','#c2314b'],['#d9f2ee','#00805a','#ff7a1a','#0b1d3a'],['#23204f','#7a3fd1','#19c2d1','#ffffff'],['#f3d9c5','#8a3b2a','#2e4a43','#ffffff'],['#15181a','#d8232a','#eef1f3','#6d757c']];
 const canv=m=>canvases(m).map((c,i)=>`<svg class="draw" data-half="${i}" style="margin-bottom:8px" viewBox="${c.vb}">${c.g}</svg>`).join('');
 const TIP={grip:'prova Titanal, lamina race o angolo più chiuso',stab:'serve più rigidità, metallo o un raggio più lungo',agil:'accorcia il raggio o stringi il centro',float:'allarga il centro o aumenta il rocker',ease:'riduci rigidità e metallo',light:'scegli paulonia, carbonio o un attacco più leggero',pop:'frassino, bambù o carbonio danno più ritorno',damp:'aggiungi gomma o inserti viscoelastici',dur:'lamine più robuste o fianchetto dritto',glide:'passa a una soletta sinterizzata migliore'};
@@ -824,11 +879,11 @@ const negEnd=(d,c)=>{if(!c)return;if(c==='via')snack(`${dName(d)}: se ne vanno. 
 const ACT={
   ncol(v){NEW.color=v;render()},nlogo(v){NEW.logo=v;render()},nfont(v){NEW.f=v;render()},brand(){U.br=!U.br;render()},colog(v){G.co.logo=v;render()},cofont(v){const o=G.co.f||'bc';G.co.f=v;for(const m of G.models)if(!locked(m)&&m.gfx.f===o)m.gfx.f=v;render()},nfocus(v){NEW.focus=v;render()},ndiff(v){NEW.diff=v;NEW.cash=0;render()},ncash(v){NEW.cash=+v;render()},ntk(v){NEW.tk=+v;render()},nsc(v){NEW.sc=SCN[v]?v:'';NEW.sb=v==='sb'?1:0;render()},
   begin(){if(svFull())return;if(!NEW.sc&&!NEW.sb&&NEW.cash&&cashE(NEW.cash))return snack(cashE(NEW.cash));const n=NEW.name.trim()||'Nevaio';newGame({name:n,color:NEW.color,logo:NEW.logo,f:NEW.f,hq:NEW.hq,pl:NEW.pl||'',focus:NEW.focus},NEW.diff,NEW.sc,NEW.tk,NEW.sb,NEW.cash);const f=NEW.focus,m=blank(...KIND[f].s1);if(f==='ski')Object.assign(m.gfx,{pat:'vette',c1:'#ffffff',c2:NEW.color,c3:'#14181b',txt:'#14181b'});G.models.push(m);Object.assign(U,{zp:0,cme:0,sr2:'',sz2:'',bm:'',cv:'mod',qr:'',qg:'',mid:m.id,tab:'sede',view:0,step:'idea',kd:f,seg:m.seg,cmp:-1,tr:'',tz:'',sr:NEW.hq,sq:'',mz:'ap',ft:'sin'});render();top0()},
-  tab(v){const q=v.split(':');v=q[0];if(q[1])U[{fab:'fb',merc:'mt',acq:'aq',fin:'ft'}[v]]=q[1];$('#snack').textContent='';U.ds=null;U.tab=v;U.view=0;render();top0()},
+  tab(v){U.gpe=0;U.cop='';const q=v.split(':');v=q[0];if(q[1])U[{fab:'fb',merc:'mt',acq:'aq',fin:'ft'}[v]]=q[1];$('#snack').textContent='';U.ds=null;U.tab=v;U.view=0;render();top0()},
   next(v){let n=+v;const seen=new Set(G.news);for(const m of G.models)m.regfx=0;
     U.cmp=-1;while(n-->0&&!G.over){step();if(G.news.some(x=>!seen.has(x)&&x.k==='bad'))break}
     G.news.filter(x=>!seen.has(x)).slice(0,4).reverse().forEach(x=>snack(x.h));if(G.over)U.tab='sede';render()},
-  kd(v){uset('kd',v)},new(v){const m=blank(v,KIND[SEG[v].k].one.replace(/^./,c=>c.toUpperCase())+' '+(G.models.filter(m=>kind(m)===SEG[v].k).length+1));G.models.push(m);go(m,'idea')},
+  kd(v){uset('kd',v)},new(v){const m=blank(v,KIND[SEG[v].k].one.replace(/^./,c=>c.toUpperCase())+' '+(G.models.filter(m=>kind(m)===SEG[v].k).length+1));if(G.co.pal)gpDress(m);G.models.push(m);go(m,'idea')},
   newform(){U.view='new';render()},step(v){U.step=v;render();const a=$('.at'),h=$('header'),o=getComputedStyle(h).position==='sticky'?h.offsetHeight:0,y=a?a.getBoundingClientRect().top-o-12:0;if(y<0)scrollBy(0,y)},
   part(v,k){const m=cur();if(locked(m))return;const au=(k==='damp'||k==='h_vis')&&autoG(m.gfx);if(k==='shape')delete m.tx;m[k]=isNaN(v)||v===''?v:+v;if(au)placeG(m);render()},
   mseg(v){const m=cur();if(locked(m)||m.seg===v)return;const b=blank(v,m.name);G.nid--;Object.assign(m,b,{id:m.id,gfx:m.gfx,pub:m.pub});if(kind(m)==='helm'&&autoG(m.gfx))placeG(m);render()},
@@ -838,10 +893,15 @@ const ACT={
   mvol(v){const m=cur();if(!locked(m)){m.last=m.vol[v];render()}},
   ladd(){const m=cur(),[a,b,s]=LR[kind(m)],v=Math.round(+$('#l-new').value/s)*s;if(v>=a&&v<=b){m.lens[v]=0;render()}else snack(`Scegli una misura tra ${a} e ${b} cm`)},
   rauto(v){cur().lens[v]=0;render()},
-  gx(v){const g=cur()&&cur().gfx;if(v==='scr'&&U.gx!=='scr'&&U.dg==='l'&&g&&g.lk==='no')U.dg=g.sb?'b':'m';uset('gx',v)},pat(v){cur().gfx[U.pl?'p2':'pat']=v;render()},pl(v){uset('pl',+v)},lkc(v){uset('lkc',v)},gm2(){uset('gm2',1)},
-  look(v){const m=cur();m.gfx=lookG(m,LOOKS[v],U.lkc);render()},lcopy(v){const m=cur(),x=model(v);m.gfx=copyG(x,m);snack('Look copiato da '+x.name);render()},
-  lrand(){const m=cur(),l=pick(LOOKS),p=pick(PALS),q=pick(keys(PATS));m.gfx=lookG(m,{...l,pat:q,p2:Math.random()<.3?pick(['vette','bande','punti','righe']):'',o2:45,z2:pick(keys(ZONE)),f:pick(keys(FONTS)),c:p,txt:lum(p[0])>.4?'#111111':'#ffffff'});render()},
-  lall(){const m=cur(),l=G.models.filter(x=>x.id!==m.id&&canDraw(x));ask('Usare questo look su tutte le bozze?',`Cambia la grafica di ${l.map(x=>x.name).join(', ')}. Puoi annullare da ogni prodotto.`,'Usa il look',()=>{for(const x of l){ghOf(x);x.gfx=copyG(m,x);trackG(x)}snack('Look applicato');render()})},
+  gx(v){const g=cur()&&cur().gfx;if(v==='scr'&&U.gx!=='scr'&&U.dg==='l'&&g&&g.lk==='no')U.dg=g.sb?'b':'m';U.cop='';uset('gx',v)},pat(v){cur().gfx[U.pl?'p2':'pat']=v;render()},pl(v){uset('pl',+v)},lkc(v){uset('lkc',v)},gm2(){uset('gm2',1)},
+  look(v){const m=cur();m.gfx=lookG(m,LOOKS[v],lkC());render()},lk2(){uset('lk2',1)},lcopy(v){const m=cur(),x=model(v);m.gfx=useG(x,m);snack('Look copiato da '+x.name);render()},
+  lrand(){const m=cur(),l=pick(LOOKS),p=pick(PALS),q=pick(keys(PATS));m.gfx=lookG(m,{...l,pat:q,p2:Math.random()<.3?pick(['vette','bande','punti','righe']):'',o2:45,z2:pick(keys(ZONE)),f:pick(keys(FONTS)),c:p,txt:lum(p[0])>.4?'#111111':'#ffffff'},lkC()==='g'?'g':'');render()},
+  lall(){const m=cur(),l=G.models.filter(x=>x.id!==m.id&&canDraw(x));ask('Usare questo look su tutte le bozze?',`Cambia la grafica di ${l.map(x=>x.name).join(', ')}. Puoi annullare da ogni prodotto.`,'Usa il look',()=>{for(const x of l){ghOf(x);x.gfx=useG(m,x);trackG(x)}snack('Look applicato');render()})},
+  tema(v){setTema(v)},pq(v){uset('pq',v)},cop(v){uset('cop',U.cop===v?'':v)},cset(v,k){const g=cur().gfx;if(!hex(v))return;if(/^x\d$/.test(k))g.x[+k[1]]=v;else g[k]=v;render()},
+  gpe(){U.gpe=U.gpe?0:1;render()},gpuse(){gpDress(cur());render()},gpadd(){const p=gpal().slice();if(p.length<GPMAX)p.push(TC.find(c=>!p.includes(c))||'#7a3fd1');G.co.pal=p;render()},gpdel(v){const p=gpal().slice();if(p.length>2)p.splice(+v,1);G.co.pal=p;render()},gppal(v){G.co.pal=PALS[v].slice();render()},
+  gpfrom(){const g=cur().gfx;G.co.pal=[...new Set([g.c1,g.c2,g.c3,...g.x].map(c=>c.toLowerCase()))].slice(0,GPMAX);if(G.co.pal.length<2)G.co.pal.push(lum(g.c1)>.18?'#14181b':'#ffffff');snack('Colori del gruppo aggiornati');render()},
+  gpall(){const l=G.models.filter(canDraw);ask('Usare i colori del gruppo su tutte le bozze?',`Cambiano i colori di ${l.map(x=>x.name).join(', ')}. Motivi e scritte restano. Puoi annullare da ogni prodotto.`,'Usa i colori',()=>{for(const x of l){ghOf(x);gpDress(x);trackG(x)}snack('Colori del gruppo applicati');render()})},
+  gsv(){glDlg()},gla(v){const m=cur(),x=glL().find(x=>x.id===+v);if(!x)return;m.gfx=useG(x,m);snack('Grafica applicata: '+x.nm);render()},gld(v){const x=glL().find(x=>x.id===+v);if(x)ask(`Eliminare la grafica «${x.nm}»?`,'I prodotti che la usano restano come sono.','Elimina',()=>{G.gl=G.gl.filter(y=>y!==x);render()})},
   twk(v){tweakG(cur().gfx,v);render()},gundo(){backG(cur(),'u','r');render()},gredo(){backG(cur(),'r','u');render()},
   gor(v,k){const m=cur(),g=m.gfx,au=autoG(g);g.br=rotG(g,'b');g.mr=rotG(g,'m');if(g.mode==='ver')g.mode='una';g[k+'r']=+v;if(k==='b')g.lr=+v;if(au)placeG(m);render()},gnum(v,k){cur().gfx[k]=+v;render()},gset(v,k){const g=cur().gfx;if(k==='mode'){g.br=rotG(g,'b');g.mr=rotG(g,'m')}g[k]=v;if(k==='lk'&&v!=='no'&&U.dg!=='l')U.dg='l';render()},pal(v){const p=PALS[v],g=cur().gfx;Object.assign(g,{c1:p[0],c2:p[1],c3:p[2],x:p.slice(3),txt:lum(p[0])>.4?'#111111':'#ffffff',to:'',lc:''});render()},
   addc(){const x=cur().gfx.x;if(x.length<5)x.push(TC.find(c=>!x.includes(c)&&c!==cur().gfx.c1&&c!==cur().gfx.c2&&c!==cur().gfx.c3)||'#7a3fd1');render()},delc(v){cur().gfx.x.splice(+v,1);render()},
@@ -938,7 +998,7 @@ const okPlus=g=>g.models.every(m=>['zs','pz','zt','zl','zy'].every(k=>zOk(m[k]))
   &&(!g.ed||(Array.isArray(g.ed)&&g.ed.every(e=>obj(e)&&KIND[e.k]&&g.models.some(m=>m.id===e.m)&&hex(e.c)&&typeof e.a==='string'&&typeof e.nm==='string'&&['id','n','left','av','p','t','rev'].every(k=>num(e[k]))&&(e.dn===undefined||num(e.dn)))))
   &&(!g.cw||(Array.isArray(g.cw)&&g.cw.every(x=>obj(x)&&num(x.y)&&num(x.me)&&(x.b==='me'||!!BRAND[x.b]))))&&(!g.sc||(SCN[g.sc.id]&&num(g.sc.end)&&num(g.sc.done)&&(g.sc.at===undefined||num(g.sc.at))))
   &&(!g.mv||(obj(g.mv)&&placeOk(g.mv.hq,g.mv.pl)&&num(g.mv.left)&&g.mv.left>0&&g.mv.left<=6))&&(!g.rd||num(g.rd))&&(!g.tk||g.tk===1)&&(!g.sb||g.sb===1)&&(!g.si||(num(g.si)&&g.si>0))&&okDeals(g)&&okFac(g.fac)&&g.models.every(m=>m.fb===undefined||num(m.fb));
-const okSave=g=>!!(g&&(g.v===1||g.v===2)&&g.co&&hex(g.co.color)&&(Object.hasOwn(HQ,g.co.hq)||Object.hasOwn(HQOLD,g.co.hq))&&(!g.co.pl||(SEDI[g.co.hq]||[]).some(z=>z.id===g.co.pl))&&DIFF[g.diff]&&num(g.cash)&&num(g.t)&&okDiy(g)&&Array.isArray(g.models)&&g.models.every(m=>SEG[m.seg]&&num(m.id)&&num(m.price)&&okGfx(m.gfx)&&keys(m.lens).length&&keys(m.lens).every(L=>+L>0)&&PKS[SEG[m.seg].k].every(k=>okPart(g,k,m[k]))&&(m.tail_===undefined||okPart(g,'tail',m.tail_))&&(m.tx===undefined||(num(m.tx)&&m.tx>=5&&m.tx<=20))&&(m.mp===undefined||(num(m.mp)&&Math.abs(m.mp)<=80))&&(SEG[m.seg].k!=='boot'||(m.fl&&m.vol&&num(m.last)&&num(m.flex)&&num(m.lean)))&&(SEG[m.seg].k!=='pole'||num(m.dia))&&({helm:['vent','eps'],gogg:['lh','vlt']}[SEG[m.seg].k]||[]).every(q=>num(m[q])&&m[q]>=HGL[q][0]&&m[q]<=HGL[q][1]))&&Array.isArray(g.news)&&(!g.cv||(Array.isArray(g.cv.nw)&&Array.isArray(g.cv.log)&&g.cv.log.every(num)&&['ev','out','tn','bw'].every(k=>g.cv[k]&&typeof g.cv[k]==='object')))&&okNew(g)&&okPlus(g)&&okEv(g)&&clean(g));
+const okSave=g=>!!(g&&(g.v===1||g.v===2)&&g.co&&hex(g.co.color)&&(Object.hasOwn(HQ,g.co.hq)||Object.hasOwn(HQOLD,g.co.hq))&&(!g.co.pl||(SEDI[g.co.hq]||[]).some(z=>z.id===g.co.pl))&&(g.co.pal===undefined||(Array.isArray(g.co.pal)&&g.co.pal.length>=2&&g.co.pal.length<=GPMAX&&g.co.pal.every(hex)))&&(g.gl===undefined||(Array.isArray(g.gl)&&g.gl.length<=GLMAX&&g.gl.every(x=>obj(x)&&num(x.id)&&typeof x.nm==='string'&&Object.hasOwn(SEG,x.seg)&&okGfx(x.gfx))))&&DIFF[g.diff]&&num(g.cash)&&num(g.t)&&okDiy(g)&&Array.isArray(g.models)&&g.models.every(m=>SEG[m.seg]&&num(m.id)&&num(m.price)&&okGfx(m.gfx)&&keys(m.lens).length&&keys(m.lens).every(L=>+L>0)&&PKS[SEG[m.seg].k].every(k=>okPart(g,k,m[k]))&&(m.tail_===undefined||okPart(g,'tail',m.tail_))&&(m.tx===undefined||(num(m.tx)&&m.tx>=5&&m.tx<=20))&&(m.mp===undefined||(num(m.mp)&&Math.abs(m.mp)<=80))&&(SEG[m.seg].k!=='boot'||(m.fl&&m.vol&&num(m.last)&&num(m.flex)&&num(m.lean)))&&(SEG[m.seg].k!=='pole'||num(m.dia))&&({helm:['vent','eps'],gogg:['lh','vlt']}[SEG[m.seg].k]||[]).every(q=>num(m[q])&&m[q]>=HGL[q][0]&&m[q]<=HGL[q][1]))&&Array.isArray(g.news)&&(!g.cv||(Array.isArray(g.cv.nw)&&Array.isArray(g.cv.log)&&g.cv.log.every(num)&&['ev','out','tn','bw'].every(k=>g.cv[k]&&typeof g.cv[k]==='object')))&&okNew(g)&&okPlus(g)&&okEv(g)&&clean(g));
 function load(g){G=migrate(g);syncComp();U.ds=null;Object.assign(U,{nm:'',ph:null,no:null,cmp:-1,cme:0,fp:0});GH={};U.mid=0;U.tab='sede';if(!U.sr)U.sr=G.co.hq;render()}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&ACT[b.dataset.a])return ACT[b.dataset.a](b.dataset.v,b.dataset.k);
@@ -958,6 +1018,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
   else if(d.vol){const old=m.vol[d.vol];m.vol[d.vol]=+t.value;if(volOf(m.last)===d.vol)m.last=+t.value;$('#vo-'+d.vol).textContent=t.value+' mm';live2(m)}
   else if(d.len){m.lens[d.len]=+t.value;const x=dims(m,+d.len);$('#lr-'+d.len).innerHTML='<b>'+v1(x.R)+' m</b>';$('#ld-'+d.len).textContent=`${v1(x.tip)} / ${v1(x.waist)} / ${v1(x.tail)}`;live2(m)}
   else if(d.g){if(/^x\d$/.test(d.g))m.gfx.x[+d.g[1]]=t.value;else m.gfx[d.g]=t.value;live2(m)}
+  else if(d.gp)gpSet(+d.gp,t.value);
   else if(d.gn){const k=d.gn.slice(2);m.gfx[k]=+t.value;$('#o-g_'+k).textContent=t.value+(['pr','lr'].includes(k)?'°':k==='ln'?'':'%');live2(m)}
   else if(t.id==='t-w'){U.tw=+t.value;$('#o-tw').textContent=U.tw}else if(t.id==='t-col')U.tc=t.value;
   else if(d.pr){const x=model(d.pr);x.price=+t.value;$('#po-'+d.pr).textContent=eu(x.price)}
@@ -978,7 +1039,7 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(t.id==='n
   else if(d.gc){cur().gfx[d.gc]=t.checked?1:0;render()}else if(d.gs){cur().gfx[d.gs]=t.value;render()}
   else if(t.id==='g-file'&&t.files[0])upload(t.files[0]);
   else if(d.u){if(d.u==='sr')U.pg=1;uset(d.u,t.value)}else if(d.la){uset('la',+t.value)}
-  else if(d.len||d.g||d.pr||d.wh||d.vol||d.r==='price'||d.r==='flex'||t.id==='t-col')render();else if(G)save()});
+  else if(d.len||d.g||d.gp||d.pr||d.wh||d.vol||d.r==='price'||d.r==='flex'||t.id==='t-col')render();else if(G)save()});
 /* Il logo caricato viene ridotto e trasformato in PNG: nessun file esterno resta collegato */
 function upload(f){
   if(f.size>8e6)return snack('File troppo grande: massimo 8 MB');const u=URL.createObjectURL(f),i=new Image();i.onerror=()=>{URL.revokeObjectURL(u);snack('Immagine non leggibile: prova con un PNG o un SVG')};
@@ -1017,6 +1078,8 @@ function selBox(){
 /* Aggiorna solo il contenuto degli SVG: l'elemento con il puntatore catturato resta al suo posto */
 function redraw(m){const put=(q,l,p)=>l.forEach((c,i)=>{const s=document.querySelector(`${q} [data-half="${p}${i}"]`);if(s){s.setAttribute('viewBox',c.vb);s.innerHTML=c.g}});put('#side',sides(m),'s');if($('#cv'))put('#cv',canvases(m),'');selBox()}
 addEventListener('resize',()=>{if(G&&U.tab==='spon')drawMap()});
+/* Se il dispositivo cambia tema e il giocatore non ha scelto, si aggiornano tasto e mappa */
+matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',()=>{if(!temaV()&&!$('#dlg').open)render()});
 for(const v of ['pointerover','pointerdown'])document.addEventListener(v,e=>{const q=e.target.dataset?.read;if(q)e.target.closest('figure').querySelector('output').textContent=q});
 
 function start(d){
