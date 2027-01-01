@@ -23,7 +23,7 @@ const mountX=(L,s)=>L*.565-(s.mp||0);
 
 /* ---- Motivi: L lunghezza, H mezza altezza, c(i) colori a rotazione ---- */
 const PATS={tinta:'Tinta unita',diag:'Diagonali',vette:'Vette',onde:'Onde',lampo:'Saetta',blocchi:'Blocchi',sfuma:'Sfumato',chev:'Frecce',punti:'Punti',topo:'Curve di livello',legno:'Legno a vista',raggi:'Raggi',camo:'Mimetico',scacchi:'Scacchi',fiamme:'Fiamme',esa:'Esagoni',bande:'Bande',righe:'Righe sottili',tri:'Triangoli',neve:'Fiocchi',pixel:'Pixel',mosaico:'Vetrata',spruzzi:'Spruzzi',rombi:'Rombi',rete:'Carbonio'};
-function pattern(k,L,H,c,id){
+function pattern(k,L,H,c,id,v){
   const u=H/90,R=(n,f)=>Array.from({length:Math.max(0,Math.round(n))},(_,i)=>f(i)).join(''),poly=(p,f)=>`<path d="${p}" fill="${f}"/>`,n=L/H,h=i=>{const x=Math.sin(i*127.1+11.7)*43758.5;return x-Math.floor(x)};
   switch(k){
    case 'diag':return R(5,i=>poly(`M${L*.5+i*62*u} ${-H}h${(34-i*5)*u}l${-150*u} ${2*H}h${-(34-i*5)*u}z`,c(i)))+poly(`M0 ${-H}H${L*.13}L${L*.05} ${H}H0z`,c(0));
@@ -50,7 +50,7 @@ function pattern(k,L,H,c,id){
    case 'spruzzi':return R(n*16,i=>{const j=i%5,x=L*[.1,.3,.55,.78,.95][j]+(h(i)-.5)*H*2.6*h(i+2),y=(h(i+40)*2-1)*H;return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(2+Math.pow(h(i+8),4)*30*u).toFixed(1)}" fill="${c(j)}"/>`});
    case 'rombi':{const w=H*1.1,q=Math.ceil(L/w)+1;return R(q*3,i=>{const x=(i%q)*w,y=-H+Math.floor(i/q)*H;return `<path d="M${x} ${y-H*.42}l${w*.42} ${H*.42}l${-w*.42} ${H*.42}l${-w*.42} ${-H*.42}z" fill="${c(i)}"/>`})}
    case 'rete':return `<pattern id="n${id}" width="${16*u}" height="${16*u}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${8*u}" height="${8*u}" fill="${c(0)}"/><rect x="${8*u}" y="${8*u}" width="${8*u}" height="${8*u}" fill="${c(1)}"/></pattern><rect y="${-H}" width="${L}" height="${2*H}" fill="url(#n${id})"/>`;
-  }return '';
+  }return Object.hasOwn(PATX,k)?PATX[k]({L,H,c,id,v,w:u,u:n<3?u*.6:u,n,h,R,poly}):'';
 }
 const STAMP={stella:'M0-50 14-16 50-15 21 7 31 42 0 21-31 42-21 7-50-15-14-16Z',saetta:'M10-50-30 8-4 8-12 50 30-12 4-12Z',vetta:'M-50 38-12-38 4-10 14-26 50 38ZM-12-38-24-14-14-18-8-8 2-14Z',fiocco:'M-4-50h8v32l22-22 6 6-28 28v2h2l28-28 6 6-22 22h32v8h-32l22 22-6 6-28-28h-2v2l28 28-6 6-22-22v32h-8v-32l-22 22-6-6 28-28v-2h-2l-28 28-6-6 22-22h-32v-8h32l-22-22 6-6 28 28h2v-2l-28-28 6-6 22 22Z',fiamma:'M0-50C10-24 34-14 30 16 28 38 12 50 0 50-18 50-32 36-30 14-28 0-18-6-16-22-8-14-6-6-4 0 4-14 4-32 0-50Z',goccia:'M0-50C22-14 32 0 32 18A32 32 0 0 1-32 18C-32 0-22-14 0-50Z',cerchio:'M0-46A46 46 0 1 1 0 46 46 46 0 1 1 0-46M0-26A26 26 0 1 0 0 26 26 26 0 1 0 0-26',rombo:'M0-50 28 0 0 50-28 0Z',cuore:'M0 44C-58 4-46-40-20-40-8-40 0-30 0-22 0-30 8-40 20-40 46-40 58 4 0 44Z'};
 const ZONE={tutto:'Ovunque',av:'Davanti',ce:'Centro',di:'Dietro',es:'Alle estremità'};
@@ -82,7 +82,7 @@ function art(m,S,id,o={}){
   let g=m.gfx;if(o.inv)g={...g,c1:g.c2,c2:g.c1,to:'',txt:g.txt.toLowerCase()===g.c2.toLowerCase()?g.c1:g.txt,lc:g.lc.toLowerCase()===g.c2.toLowerCase()?g.c1:g.lc,cu:g.cu===g.c1?g.c2:g.cu};
   const {L,H}=S,c=cols(g),F=fontOf(g.f),lay=(k,sc,rot,op,z,i)=>{if(!k||k==='tinta')return '';
     const zs={av:[[0,.34]],ce:[[.33,.34]],di:[[.66,.34]],es:[[0,.22],[.78,.22]]}[z],q=`${id}z${i}`,t=`translate(${L/2} 0) rotate(${rot}) scale(${sc/100*(g.fl?-1:1)} ${sc/100}) translate(${-L/2} 0)`;
-    return `${zs?`<clipPath id="${q}">${zs.map(([a,b])=>`<rect x="${L*a}" y="${-H}" width="${L*b}" height="${2*H}"/>`).join('')}</clipPath>`:''}<g ${zs?`clip-path="url(#${q})"`:''} opacity="${op/100}"><g transform="${t}">${pattern(k,L,H,i?Object.assign(j=>c(j+1),{n:c.n,a:c.a}):c,id+i)}</g></g>`};
+    return `${zs?`<clipPath id="${q}">${zs.map(([a,b])=>`<rect x="${L*a}" y="${-H}" width="${L*b}" height="${2*H}"/>`).join('')}</clipPath>`:''}<g ${zs?`clip-path="url(#${q})"`:''} opacity="${op/100}"><g transform="${t}">${pattern(k,L,H,i?Object.assign(j=>c(j+1),{n:c.n,a:c.a}):c,id+i,isL(S.k))}</g></g>`};
   const co=(G&&!o.co?G.co.name:o.co||'').toUpperCase(),nm=m.name.toUpperCase(),tc=esc(g.txt),out=esc(g.to||g.c1);
   const text=(t,x,y,z,key)=>{if(!t)return '';const R0=rotG(g,key?'b':'m');if(R0&&S.k==='ski'&&!(key&&g.mode==='rip')){const w=acrossW(S,x/100,y/100),b=wrapT(t,w/F[2],S.fs*z/100);if(b.l.length>1)return b.l.map((q,i)=>`<text x="0" y="${b.fs*.35}" text-anchor="middle" font-size="${b.fs.toFixed(1)}" stroke-width="${(b.fs*.16).toFixed(1)}" transform="translate(${(x/100*L+(i-(b.l.length-1)/2)*b.fs*1.05).toFixed(1)} ${y/100*H}) rotate(-90)">${esc(q)}</text>`).join('')}
     const R=rotG(g,key?'b':'m'),fs0=S.fs*z/100,fs=Math.min(fs0,(R&&isL(S.k)?acrossW(S,x/100,y/100):(key?S.mw:S.mn)*Math.max(1,z/100))/(t.length*F[2]+.01)),at=(X,Y,r)=>`<text x="0" y="${fs*.35}" text-anchor="middle" font-size="${fs.toFixed(1)}" stroke-width="${(fs*.16).toFixed(1)}" transform="translate(${X} ${Y})${r?` rotate(${r})`:''}">${esc(t)}</text>`,Y=y/100*H;
