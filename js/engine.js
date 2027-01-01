@@ -294,7 +294,7 @@ const mIdx=()=>G.t%12, yr=()=>2027+Math.floor(G.t/12), dateS=(t=G.t)=>MESI[t%12]
 const GF0={c1:'#d8232a',c2:'#ffffff',c3:'#111111',x:[],pat:'diag',ps:100,pr:0,po:100,pz:'tutto',fl:0,p2:'',o2:100,z2:'tutto',txt:'#ffffff',to:'',f:'bc',mode:'una',sb:1,bs:100,bx:29,by:0,sm:1,mz:85,mx:85,my:0,lk:'',lx:13,ly:0,lz:100,lr:0,lc:'',lb:'no',ln:1,img:'',cs:'#16191b',cb:'#1d2023',ct:'#17191b',cu:'',fin:'lucida',mir:'uguali',st:[]};
 /* Posizioni di partenza di testi e logo su ogni prodotto */
 const GFK={ski:{},boot:{pat:'sfuma',c3:'#23282c',bx:57,by:67,bs:100,mx:69,my:-9,mz:80,lx:69,ly:-30,cs:'#d9dfe3',cb:'#23282c',ct:'#23282c'},pole:{pat:'bande',bx:38,mx:72,lx:22,lz:85,cs:'#16191b',cb:'#16191b',ct:'#16191b'},
-  helm:{pat:'tinta',c3:'#23282c',bx:60,by:-4,bs:100,mx:72,my:17,mz:62,lx:30,ly:-5,lz:100,cs:'#1b1f22',cb:'#1b1f22',ct:'#1b1f22',cu:'#3a4652'},gogg:{pat:'tinta',c3:'#23282c',bx:8.5,by:0,bs:100,mx:91.5,my:0,mz:85,lx:50,ly:-84,lz:55,lk:'no',cs:'#1b1f22',cb:'#e0662a',ct:'#1b1f22'}};
+  helm:{pat:'tinta',c3:'#23282c',bx:60,by:-4,bs:100,mx:72,my:17,mz:62,lx:30,ly:-5,lz:100,cs:'#1b1f22',cb:'#1b1f22',ct:'#1b1f22',cu:'#3a4652'},gogg:{pat:'tinta',c3:'#23282c',bx:8.5,by:0,bs:100,mx:91.5,my:0,mz:85,lx:18.3,ly:0,lz:50,lk:'no',cs:'#1b1f22',cb:'#e0662a',ct:'#1b1f22'}};
 /* Con la visiera il logo sale sopra la cerniera e il marchio arretra */
 const HLAY={no:{bx:60,by:-4,mx:72,my:17,lx:30,ly:-5},si:{bx:66,by:-2,mx:75,my:18,lx:46,ly:-40}};
 function blank(seg,name){
@@ -702,7 +702,7 @@ function sponsors(mi){
   G.sp=G.sp.filter(s=>{if(s.end>G.t)return true;if(s.auto){s.end+=12*s.y;return true}say('Sponsorizzazione scaduta',plName(s.k==='s'?'school':'r',s.z));return false});
   for(const s of G.sp){const r=spReg(s);if(!G.open[r])continue;const si=seasonIdx(r);
     if(si>=11||si<=3){if(s.k==='r'){const f=visits(RZ[s.z])/TV[r];G.aware[r]=clamp(G.aware[r]+.05*Math.pow(f,.85)*[1,1.7,3][s.l]*(1-G.aware[r]),.004,.95)}else{G.aware[r]=clamp(G.aware[r]+teachers(SC[s.z])*6e-6/Math.max(.02,REG[r].s)*(1-G.aware[r]),.004,.95);G.rep=clamp(G.rep+.04,5,90)}}
-    if(s.k==='r'&&s.l>=1&&si===9){let n=0;for(const k in KIND){const m=live().filter(m=>kind(m)===k&&['ea','pi','am','jr'].includes(like(m.seg))&&m.stock).sort((a,b)=>b.stock-a.stock)[0];if(m)n+=sell(m,Math.min(Math.round(visits(RZ[s.z])/4000)+4,Math.floor(m.stock*.5)),exVat(m.price,r)*.5,r,'nolo',2)}if(n)say(`${RZ[s.z][1]} rinnova il noleggio`,`${n} dei tuoi prodotti per la stagione.`,'good')}}
+    if(s.k==='r'&&s.l>=1&&si===9){let n=0;for(const k in KIND){if(k==='gogg')continue;const m=live().filter(m=>kind(m)===k&&['ea','pi','am','jr'].includes(like(m.seg))&&m.stock).sort((a,b)=>b.stock-a.stock)[0];if(m)n+=sell(m,Math.min(Math.round(visits(RZ[s.z])/4000)+4,Math.floor(m.stock*.5)),exVat(m.price,r)*.5,r,'nolo',2)}if(n)say(`${RZ[s.z][1]} rinnova il noleggio`,`${n} dei tuoi prodotti per la stagione.`,'good')}}
 }
 /* ---- Acquisizioni ---- */
 let bEst=null;

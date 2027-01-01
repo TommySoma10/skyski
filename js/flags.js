@@ -91,8 +91,10 @@ function flagG(k,sh,b,id){
 }
 /* Fino a tre bandiere per prodotto. h, i e j sono le iniziali delle loro proprietà: k nazione, x y posizione, z grandezza, r verso, s forma, b bordo */
 const FSL=['h','i','j'], hasF=(g,q)=>Object.hasOwn(FLAG,g[q+'k']||'');
-const FPOS={ski:{h:[76,0],i:[20,0],j:[95,0]},boot:{h:[62,8],i:[21,66],j:[70,-44]},pole:{h:[55,0],i:[86,0],j:[30,0]},helm:{h:[84,-14],i:[20,-10],j:[50,-60]},gogg:{h:[12,0],i:[88,0],j:[6,0]}};
-const flagNew=(g,q,k,kd)=>{const [x,y]=FPOS[kd][q];Object.assign(g,{[q+'k']:k,[q+'x']:x,[q+'y']:y,[q+'z']:100,[q+'r']:isL(kd)?-90:0,[q+'s']:'ret',[q+'b']:'#ffffff'})};
+const FPOS={ski:{h:[76,0],i:[20,0],j:[95,0]},boot:{h:[62,8],i:[21,66],j:[70,-44]},pole:{h:[55,0],i:[86,0],j:[30,0]},helm:{h:[41,-4],i:[53,-29],j:[44,-48,70]},helmv:{h:[58,-30],i:[70,-28,70],j:[59,16,70]},gogg:{h:[81.4,0],i:[18.6,0],j:[91.5,23,70]}};
+/* Con la visiera la parte davanti del casco è coperta */
+const flK=m=>kind(m)==='helm'&&visLen(m)?'helmv':kind(m);
+const flagNew=(g,q,k,kd)=>{const [x,y,z]=FPOS[kd][q];Object.assign(g,{[q+'k']:k,[q+'x']:x,[q+'y']:y,[q+'z']:z||100,[q+'r']:kd!=='helmv'&&isL(kd)?-90:0,[q+'s']:'ret',[q+'b']:'#ffffff'})};
 /* La fascia copre tutta la larghezza del prodotto; di traverso o per il lungo, la grandezza cambia solo l'altra misura */
 function flagsG(g,S,id){return FSL.map(q=>{if(!hasF(g,q))return '';
   const k=g[q+'k'],z=S.lz*g[q+'z']/100,b=g[q+'b']||'',w=FLAG[k][1],X=(g[q+'x']/100*S.L).toFixed(1);
